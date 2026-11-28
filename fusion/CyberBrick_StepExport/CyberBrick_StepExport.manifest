@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "",
+	"description": {
+		"": "CyberBrick remote: import the module STEP files once and save them as STL for scripts/align_step.py."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

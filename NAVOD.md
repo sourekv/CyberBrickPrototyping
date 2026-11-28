@@ -1,0 +1,105 @@
+# CyberBrick Prototyping Remote Control
+
+Parametrická deska ovladače pro moduly Bambu Lab CyberBrick s jednotnými pozicemi. Inspirace: deska od MalcTheOracle (`podklady/PrototypingRemote_OneButtonRocker.3mf`).
+
+## Jak to funguje
+
+- Deska je mřížka stejných **pozic**. Do každé pozice jde přišroubovat kterýkoli z těchto prvků: dvouosý joystick XA011, jednoosý joystick XA009, tlačítko XA008, třípolohová kolébka XA010 nebo vysílač XA003 + XA005.
+- Každý prvek leží v pozici na svém místě, aby jeho díry padly na společnou sadu 9 děr. Prvek se přišroubuje šrouby M2,5x6 (AA050) přímo do desky.
+- Pozice má mělké lůžko desky plošného spoje a pod ním jednu souvislou dutinu se všemi rohy zaoblenými (vlevo nahoře 1 mm, jinde 1,5 mm): svislé hrany vlevo a vpravo, vpravo jeden odskok kolem nožiček joysticku a tlačítka, nahoře ústí do lůžka, dole sahá pod vysílač. Dutina obsahuje vývody všech prvků. Materiál kolem ní tvoří okraj lůžka a bloky s dírami pro šrouby, kolem děr zůstává aspoň 1 mm. Tvar je v `scripts/prepare_slot.py` (CAV_POLY), skript ho zkontroluje.
+- Vnější rohy lůžek pozic a vypínačů jsou zaoblené (BedRound 3 mm). Kde je roh desky plošného spoje blízko, zaoblení se samo zmenší: pozice dole 2,5 mm, vypínač vlevo 0,6 mm. Spočítá to `scripts/prepare_slot.py` ze skutečných obrysů desek, náhled `nahledy/zaobleni_luzek.png`. Rohy bloků s dírami, kde se kanály kříží, mají stejný poloměr jako roh lůžka; kde se dutina otevírá do kanálu, jsou zaoblené 1,5 mm. Všechny rohy kanálů jsou zaoblené: konce u okraje mřížky poloměrem 3 mm (kanály nad a pod mřížkou 2,75 mm). Kde konec kanálu leží na hraně lůžka pozice, je roh zaoblený jen pod lůžkem (výplň lícuje s horní plochou bloků) a nahoře zůstává rovná hrana lůžka, jinak by tam zůstal tenký břit. Rohy lůžek, které leží přímo na hraně kanálu, jsou ostré (zaoblení by nechalo tenký břit), roh bloku tam zaoblí zaoblení křížení. Tenká místa nahoře i pod lůžky hledá `scripts/check_thin_top.py`.
+- Kabely: mezery mezi pozicemi jsou celé vyříznuté jako kanály (bez tenkých stěn), svislé jen mezi nejnižší a nejvyšší řadou kanálů. Dutina pozice se otevírá nahoru a dolů do kanálu (horní řada do kanálu nad mřížkou, dolní do kanálu pod ní). Deska plošného spoje leží na blocích s dírami a drží ji šrouby. Nad mřížkou a pod ní vede kanál přes celou šířku mřížky, ten dolní se stěnou k lůžkům baterie a vypínače. Ta jsou bez kanálů, kabely baterie i vypínače vedou horem (konektory vypínače jsou na horní straně).
+- Závěrečné okno skriptu ukazuje verzi skriptu. Když neodpovídá poslední úpravě, Fusion spustil starší načtenou verzi: skript zastavit nebo Fusion restartovat a spustit znovu.
+- Vypínač XA007 a baterie mají vlastní lůžka v jedné řadě pod pozicemi (blíž k uživateli), vypínač hned vedle baterie. Výchozí jsou dvě baterie 14500 (BatteryType 1, BatteryType2 1), každá s vlastním vypínačem a páskem: baterie u levého a pravého kraje, vypínače mezi nimi; pravá skupina je zrcadlová (vypínač otočený o 180 stupňů, díra pro šroub vlevo). Každý vysílač tak má vlastní napájení. Box 3x AAA má vypínač vestavěný, lůžko vypínače vedle něj není (např. BatteryType2 2 = vlevo 14500 s vypínačem, vpravo box AAA). BatteryType2 0 = jedna baterie uprostřed.
+- Lůžko vypínače má pod deskou plošného spoje stejně jako pozice jednu dutinu: obdélník se zaoblenými rohy (14,1 x 29,6 mm, poloměr 1,5 mm). Díra pro šroub je v plném materiálu vpravo od dutiny, kolem díry zůstává 1,15 mm.
+- Baterii drží pásek se suchým zipem (14 mm široký, asi 1 mm silný). Vede přes baterii, dolů dvěma otvory 2 x 15 mm těsně vedle dlouhých stran lůžka (zasahují 2,5 mm do lůžka, kde je oblouk lůžka protíná asi pod 45 stupni, takže nezůstane tenké žebro; vnější rohy zaoblené). Řada baterie je od mřížky tak daleko, aby mezi otvorem a kanálem zůstala stěna 2,5 mm (po zkosení 1,5 mm). a pod deskou drážkou hlubokou 1,5 mm. Hrana, přes kterou se pásek ohýbá z otvoru do drážky, je zaoblená (0,8 mm), takže deska leží rovně. Dno lůžka je kvůli drážce o 1,5 mm výš (2,7 mm). Vypnout jde parametrem Strap. Horní hrana lůžka baterie i otvorů pro pásek je zkosená 1 mm (BatteryChamfer).
+- Lůžko baterie 14500 kopíruje její průřez jako u desky MalcTheOracle: rovné dno a po stranách oblouky o poloměru zaoblení baterie (7,37 mm) plus vůle, konce rovné. Box 3x AAA má obdélníkové lůžko jen na tělo (62,9 x 37 mm plus vůle), vycentrované na tělo; samotný box (bez vypínače) stojí uprostřed volného místa mezi druhou skupinou a krajem desky. Box leží vzhůru nohama, aby jeho vestavěný vypínač byl nahoře, a je otočený kabelem ke středu desky (k vypínači a vysílačům); kabel vede nad deskou.
+- Pozice má 34,6 x 32,1 mm. Výchozí deska (4 x 3 pozice pro 4 joysticky, 4 tlačítka, 2 kolébky a 2 vysílače, dvě baterie 14500 s vypínačem) má 177 x 167 x 10 mm (s jednou baterií 169 x 167 mm, se 14500 a boxem AAA 169 x 173 mm).
+- Ukázkové osazení má vysílače v dolní řadě hned nad vypínačem a baterií, aby napájecí kabel byl krátký (od vypínače k bližšímu vysílači asi 16 mm po hranách, k druhému 58 mm; přívod baterie má 108 mm). Spočítá to `scripts/cable_reach.py`.
+
+Kam který prvek položit (posun středu desky plošného spoje od středu pozice, X vpravo, Y od uživatele):
+
+| Prvek | Posun (mm) | Použité díry (mm) |
+|---|---|---|
+| Joystick (oba typy) | 0 / +2,5 | (-14; 0), (14; 0) |
+| Tlačítko | +2,5 / 0 | (-9; 0), (14; 0) |
+| Kolébka | 0 / +4,25 | (-10,5; 6,5), (10,5; 6,5) |
+| Vysílač | 0 / 0 | (±14; ±12,5) |
+
+## Spuštění ve Fusion
+
+1. Utilities > Add-Ins > Scripts and Add-Ins > ikona + (Create/Link) > vybrat složku `fusion/CyberBrick_Remote`.
+2. Spustit skript `CyberBrick_Remote`. Vznikne nový design s výchozí sestavou.
+3. Úprava: Modify > Change Parameters, změnit hodnoty, pak skript spustit znovu (při aktivním designu). Vznikne nový design s novými hodnotami.
+4. Komponenty: `Deska_ovladace` (těleso `Deska`), zkušební díly `Zkusebni_dil_...` a `Ukazka_osazeni` (jen náhled součástek, oranžově, netisknout). Ukázka používá zjednodušené meshe ze STL (rychlé a malé); s ShowModules 2 tělesa ze STEP.
+5. Tisk: pravý klik na těleso `Deska` > Save As Mesh.
+6. Zkušební díly: skript vytvoří samostatný díl na každou součást použitou na desce, každý typ jednou: `Zkusebni_dil_Pozice` (díry pro šrouby a vůle desek, 45 x 48 mm), `Zkusebni_dil_Vypinac` (31 x 43 mm), `Zkusebni_dil_Baterie_14500` (lůžko s páskem, 62 x 39 mm) a `Zkusebni_dil_Box_AAA` (74 x 48 mm). Komponenta i těleso mají stejný název, leží ve sloupci vpravo od desky, se stejnými parametry. Tisk: pravý klik na těleso > Save As Mesh, název souboru stejný jako těleso (kontrola `check_stl.py` najde všechny `Zkusebni_dil*.stl`). TestPiece 0 = bez zkušebních dílů.
+7. Ukázka ze STEP (ShowModules 2), jednou předem: STEP od Bambu má jiný počátek a natočení než STL, ze kterých se počítala deska. Proto:
+   1. Ve Fusion přidat a spustit skript `fusion/CyberBrick_StepExport` (stejně jako v bodě 1). Importuje STEP každého modulu a uloží ho jako STL do `podklady/step_stl` (pár minut, otevírá a zavírá dočasné designy).
+   2. Spustit `python scripts/align_step.py`. Srovná každý STEP s původním STL a zapíše převod do `moduly/moduly.json`; vypíše odchylku (má být pod 0,2 mm).
+   3. Ve Fusion nastavit ShowModules 2 a spustit `CyberBrick_Remote`. Moduly bez převodu se vloží jako mesh a závěrečné okno je vyjmenuje.
+
+## Parametry
+
+| Parametr | Výchozí | Význam |
+|---|---|---|
+| SlotColumns | 4 | počet sloupců pozic |
+| SlotRows | 3 | počet řad pozic |
+| SwitchCount | 1 | počet vypínačů vedle každé baterie 14500 (box AAA má vypínač vestavěný) |
+| BatteryType | 1 | baterie vlevo (nebo jediná uprostřed): 0 žádná, 1 = 14500 7,4 V PC003, 2 = box 3x AAA XA012 |
+| BatteryType2 | 1 | baterie vpravo, zrcadlově: 0 žádná (jedna baterie uprostřed), 1 = 14500, 2 = box 3x AAA |
+| BoardThickness | 10 mm | tloušťka desky |
+| FloorThickness | 1,2 mm | nejtenčí dno pod dutinami a baterií |
+| PcbRecess | 1,6 mm | hloubka lůžka desky plošného spoje |
+| Clearance | 0,3 mm | vůle kolem desek plošných spojů a baterie |
+| BedRound | 3 mm | zaoblení rohů lůžek pozic a vypínačů (kde to deska plošného spoje vyžaduje, menší) a stejně i vnějších rohů stěn mezi kanály a konců kanálů (0 = ostré) |
+| Ledge | 1,2 mm | okraj lůžka, na kterém leží deska plošného spoje nad dutinou |
+| BossDiameter | 6 mm | sloupek pod montážní dírou (v pozici se zmenší, kde by zasáhl do vývodů) |
+| ScrewHoleDiameter | 2,2 mm | díra pro šroub M2,5 (závit se vyřízne do plastu) |
+| ScrewHoleDepth | 6 mm | hloubka díry pro šroub |
+| CavityMargin | 0,6 mm | rezerva pod vývody v dutině (dutina je hluboká podle vysílače, 6,8 mm) |
+| ModuleGap | 7 mm | mezera mezi pozicemi a lůžky (vede v ní kanál) |
+| Passages | 1 | 1 = kanály pro kabely přes celé mezery, dutiny do nich otevřené, 0 = bez kanálů |
+| ChannelWidth | 4 mm | kanály nad mřížkou a pod ní jsou široké ModuleGap / 2 + ChannelWidth / 2, stěna k lůžkům baterie a vypínače je (ModuleGap - ChannelWidth) / 2 |
+| EdgeMargin | 5 mm | okraj desky |
+| RectOutline | 1 | obrys desky: 1 = obdélník se zaoblenými rohy, 0 = obálka prvků se zkosenými rohy |
+| EdgeChamfer | 1 mm | zkosení horní a spodní obvodové hrany desky, 0 = bez zkosení |
+| ShowModules | 1 | ukázka osazení: 0 = jen deska, 1 = zjednodušené meshe (rychlé), 2 = tělesa ze STEP (přesná, na kontrolu kolizí; jednou připravit, viz Spuštění ve Fusion bod 7) |
+| Strap | 1 | 1 = pásek se suchým zipem přes baterii (otvory vedle lůžka a drážka zespodu), 0 = bez pásku |
+| StrapWidth | 14 mm | šířka pásku (otvor je o 1 mm delší) |
+| StrapSlot | 2 mm | šířka otvoru pro pásek |
+| StrapDepth | 1,5 mm | hloubka drážky pro pásek na spodku desky, o tolik výš leží baterie |
+| BatteryChamfer | 1 mm | zkosení horní hrany lůžka baterie a otvorů pro pásek, 0 = bez |
+| StrapRound | 0,8 mm | zaoblení hrany, přes kterou se pásek ohýbá do drážky, 0 = bez |
+| TestPiece | 1 | zkušební díly vpravo od desky: 0 = žádné, 1 = samostatný díl na každou součást použitou na desce (pozice, vypínač, baterie 14500, box AAA; stejné typy jen jednou) |
+
+## Skripty
+
+| Skript | Co dělá |
+|---|---|
+| `scripts/download_cad.ps1` | stáhne CAD modely součástek z Bambu wiki do `podklady/cad` |
+| `scripts/measure_parts.py` | rozměry STL součástek |
+| `scripts/analyze_pcbs.py` | obrysy desek a díry (`podklady/pcb_analyza.json`) |
+| `scripts/prepare_modules.py` | data modulů a zjednodušené náhledy do `fusion/CyberBrick_Remote/moduly` |
+| `scripts/common_slot_search.py` | hledá posunutí prvků pro společnou sadu děr |
+| `scripts/common_slot.py` | kontrola jednotné pozice, obrázek `nahledy/jednotna_pozice.png` |
+| `scripts/prepare_slot.py` | data jednotné pozice `fusion/CyberBrick_Remote/moduly/pozice.json` (díry, dutina pozice, dutina vypínače) |
+| `scripts/find_connectors.py` | výpis těles modulů, hledání konektorů |
+| `scripts/preview_slot_posts.py` | obrázek dutiny pozice a lůžka vypínače `nahledy/pozice_sloupky.png` |
+| `scripts/preview_boss_options.py` | porovnání variant sloupků `nahledy/moznosti_sloupku.png` |
+| `scripts/preview_bed_corners.py` | zaoblení rohů lůžek proti obrysům desek `nahledy/zaobleni_luzek.png` |
+| `scripts/cable_reach.py` | délka přívodu baterie a vzdálenosti k vypínači a vysílačům |
+| `scripts/check_stl.py` | kontrola exportu z Fusion: rozměry, uzavřenost, tenká místa v řezech |
+| `scripts/check_thin_top.py` | hledá tenká místa (pod 0,8 mm) nahoře a pod lůžky, na desce i zkušebním dílu |
+| `scripts/check_sketch_profiles.py` | kontrola, že náčrty kanálů neuzavírají navíc plochu (simulace profilů Fusion) |
+| `scripts/preview_battery_bed.py` | průřez lůžkem baterie `nahledy/luzko_baterie.png` |
+| `scripts/ref_battery_bed.py` | rozbor lůžka baterie v referenční desce `nahledy/ref_baterie.png` |
+| `fusion/CyberBrick_StepExport` | Fusion skript: STEP modulů uloží jako STL do `podklady/step_stl` (pro ShowModules 2) |
+| `scripts/align_step.py` | srovná STEP s STL, zapíše převod STEP do rámce desky (`step_to_board`) |
+| `scripts/preview_modules.py` | obrázek modulů `nahledy/moduly.png` |
+| `scripts/preview_layout.py` | obrázek sestav desky `nahledy/rozlozeni.png` |
+| `scripts/mesh_info.py` | rozměry meshe z 3MF |
+
+Pořadí při změně dat: `prepare_modules.py`, pak `prepare_slot.py`; pro ukázku ze STEP navíc `CyberBrick_StepExport` ve Fusion a `align_step.py`.
+
+Jak zadávat úpravy: `ZADANI.md`. Jak vyplnit `layout.py` (výchozí parametry a ukázkové osazení): `UPRAVA_LAYOUT.md`.

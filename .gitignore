@@ -1,0 +1,13 @@
+# podklady od Bambu (CAD modulu) a cizi modely: velke, daji se stahnout znovu (viz NAVOD.md)
+podklady/cad/
+podklady/step_stl/
+podklady/*.3mf
+podklady/OneButtonRocker_3mf/
+
+# exporty z Fusion pro tisk (vznikaji znovu ze skriptu)
+/*.stl
+/*.3mf
+
+# Python
+__pycache__/
+*.pyc
