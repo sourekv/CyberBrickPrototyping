@@ -1,5 +1,7 @@
 # Jak vyplnit layout.py
 
+Česky | [English](UPRAVA_LAYOUT_EN.md)
+
 Soubor `fusion/CyberBrick_Remote/layout.py` určuje výchozí sestavu desky. Ručně se v něm mění jen dvě místa: **PARAMS** (výchozí hodnoty parametrů) a **PREVIEW** (který modul ukázka osazení dá do které pozice). Zbytek souboru je výpočet, ten neměnit.
 
 ## Kdy se změna v layout.py projeví

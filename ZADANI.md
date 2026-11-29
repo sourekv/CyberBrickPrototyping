@@ -1,5 +1,7 @@
 # Jak zadávat úpravy desky
 
+Česky | [English](ZADANI_EN.md)
+
 Postup, se kterým stačí méně kol úprav.
 
 1. **Konečný stav, ne první krok.** Napiš, co musí platit na konci: co musí zůstat plné (díry, okraj lůžka), co musí být volné (vývody pod deskou), kudy vedou kabely a co není potřeba.

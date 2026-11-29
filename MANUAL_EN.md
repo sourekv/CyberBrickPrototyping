@@ -161,4 +161,4 @@ It checks that the box fits the bed and the strap holds it.
 
 Order after a data change: `prepare_modules.py`, then `prepare_slot.py`; for the STEP sample also `CyberBrick_StepExport` in Fusion and `align_step.py`.
 
-How to request changes: `ZADANI.md`. How to fill in `layout.py` (default parameters and sample fitting): `UPRAVA_LAYOUT.md` (both in Czech).
+How to request changes: [ZADANI_EN.md](ZADANI_EN.md). How to fill in `layout.py` (default parameters and sample fitting): [UPRAVA_LAYOUT_EN.md](UPRAVA_LAYOUT_EN.md).
