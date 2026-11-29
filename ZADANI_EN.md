@@ -1,6 +1,6 @@
 # How to request board changes
 
-[Česky](ZADANI.md) | English
+[Česky](ZADANI_CZ.md) | English
 
 A way of asking that needs fewer rounds of changes.
 

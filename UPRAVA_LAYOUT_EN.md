@@ -1,6 +1,6 @@
 # How to fill in layout.py
 
-[Česky](UPRAVA_LAYOUT.md) | English
+[Česky](UPRAVA_LAYOUT_CZ.md) | English
 
 The file `fusion/CyberBrick_Remote/layout.py` sets the default board assembly. Only two places in it are edited by hand: **PARAMS** (default parameter values) and **PREVIEW** (which module the sample fitting puts into which slot). The rest of the file is computation; do not change it.
 

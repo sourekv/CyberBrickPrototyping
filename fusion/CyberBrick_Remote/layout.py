@@ -15,7 +15,7 @@ one row below the grid: one battery group in the middle, or two (BatteryLeft, Ba
 sides, the right one mirrored. A 14500 gets SwitchCount switches next to it, the 3x AAA box none
 (its switch is built in).
 
-What to edit here (see UPRAVA_LAYOUT.md): PARAMS (defaults of a new design) and PREVIEW (which
+What to edit here (see UPRAVA_LAYOUT_CZ.md): PARAMS (defaults of a new design) and PREVIEW (which
 module the sample fitting puts in which slot).
 """
 import math

@@ -159,4 +159,4 @@ Ověří se, že box jde do lůžka a pásek ho drží.
 
 Pořadí při změně dat: `prepare_modules.py`, pak `prepare_slot.py`; pro ukázku ze STEP navíc `CyberBrick_StepExport` ve Fusion a `align_step.py`.
 
-Jak zadávat úpravy: `ZADANI.md`. Jak vyplnit `layout.py` (výchozí parametry a ukázkové osazení): `UPRAVA_LAYOUT.md`.
+Jak zadávat úpravy: `ZADANI_CZ.md`. Jak vyplnit `layout.py` (výchozí parametry a ukázkové osazení): `UPRAVA_LAYOUT_CZ.md`.
