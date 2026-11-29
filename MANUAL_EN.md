@@ -95,7 +95,7 @@ There is no screw hole. It checks that the battery fits the bed and the strap pa
 
 It checks that the box fits the bed and the strap holds it.
 
-**Printing the strap groove:** the groove ceiling (1.5 mm above the bed plate, about 16 x 33 mm) prints as a bridge over air. It rests on both sides of the groove, 16 mm apart, and its ends open into the strap slots. The slicer bridges it without supports; no supports are needed under it. The rounded edge at the slots (StrapRound) is a small overhang of up to 0.2 mm.
+**Printing the strap groove:** the groove is as wide as the slots (15 mm) and has the same shape at its ends, so the slot walls run straight down from the top to the bed plate without an overhang. The groove ceiling (1.5 mm above the bed plate, about 15 x 33 mm) prints as a bridge over air. It rests on both sides of the groove, 15 mm apart, and its ends open into the strap slots. The slicer bridges it without supports; no supports are needed under it. The rounded edge at the slots (StrapRound) is a small overhang of up to 0.2 mm.
 
 ## Parameters
 

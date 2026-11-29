@@ -34,7 +34,7 @@ if HERE not in sys.path:
 import layout as L          # noqa: E402
 
 MOD_DIR = os.path.join(HERE, "moduly")
-VERSION = "2026-11-29 s (okno s nastavenim pred generovanim)"
+VERSION = "2026-11-29 t (drazka pasku zarovnana s otvory az k podlozce)"
 K = 0.1                     # mm -> cm (Fusion internal units)
 CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
 NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
@@ -402,7 +402,7 @@ def build_board(comp, mods, slot, placed, poly, p, warn, name="Deska"):
             sk.done()
             extrude(comp, sk.profiles(), -H, CUT, body, "Otvory_pasku")
             sk = Sk(comp, 0.0, "Drazka_pasku")
-            sk.rect(*groove)
+            sk.path(L.strap_groove_path(groove, p))
             sk.done()
             extrude(comp, sk.profiles(), p["StrapDepth"], CUT, body, "Drazka_pasku")
             strap_fillet(comp, body, (0, slots_[1][3], 0, slots_[0][1]), groove, p, warn)

@@ -67,7 +67,8 @@ for ax, (title, over) in zip(axs.flat, CONFIGS):
             draw_mesh(ax, q["code"], q["x"], q["y"], turn=bool(q.get("flip")))
             sl, gr = L.strap_rects(q, mods, p) if mods[q["code"]]["kind"] == "battery" else ([], None)
             if gr:
-                ax.add_patch(plt.Rectangle(gr[:2], gr[2] - gr[0], gr[3] - gr[1], fill=False, color="m", lw=0.8, ls="--"))
+                ax.plot(*zip(*(L.path_outline(L.strap_groove_path(gr, p)) + L.path_outline(L.strap_groove_path(gr, p))[:1])),
+                        color="m", lw=0.8, ls="--")
             for sp in (L.strap_slot_paths(sl, p) if sl else []):
                 ax.fill(*zip(*L.path_outline(sp)), color="m", lw=0, zorder=3)
             ax.text(q["x"], q["y"], q["code"], ha="center", va="center", fontsize=8, color="r")

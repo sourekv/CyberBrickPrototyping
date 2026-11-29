@@ -586,5 +586,13 @@ def strap_rects(q, mods, p):
     # close to the bed edge would cut them at a flat angle and leave a thin rib
     ov = STRAP_INTO
     slots = [(q["x"] - hl, y1 - ov, q["x"] + hl, y1 + t), (q["x"] - hl, y0 - t, q["x"] + hl, y0 + ov)]
-    g = hl + 0.5    # groove a little longer than the slots (no tangent contact with their round ends)
-    return slots, (q["x"] - g, y0 - t, q["x"] + g, y1 + t)
+    # the groove is as wide as the slots and ends at their outer edges, so at both ends its walls
+    # continue the slot walls straight down to the build plate (no overhanging ledge)
+    return slots, (q["x"] - hl, y0 - t, q["x"] + hl, y1 + t)
+
+
+def strap_groove_path(groove, p):
+    """Path of the strap groove: the corners are rounded like the outer corners of the slots
+    (radius half the slot width), so at the ends the groove outline matches the slots exactly."""
+    r = p["StrapSlot"] / 2
+    return bed_path(groove, [r] * 4, {"BedRound": r})

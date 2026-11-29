@@ -93,7 +93,7 @@ Na desce je pravá skupina zrcadlová, tam je díra vlevo.
 
 Ověří se, že box jde do lůžka a pásek ho drží.
 
-**Tisk drážky pro pásek:** strop drážky (1,5 mm nad podložkou, asi 16 x 33 mm) se tiskne jako most přes vzduch. Opírá se o oba boky drážky, vzdálené 16 mm, a konce ústí do otvorů pro pásek. Slicer ho natáhne bez podpěr, podpěry pod ním nejsou potřeba. Zaoblená hrana u otvorů (StrapRound) je malý převis do 0,2 mm.
+**Tisk drážky pro pásek:** drážka je stejně široká jako otvory (15 mm) a na koncích má stejný tvar, takže stěny otvorů jdou svisle od horní plochy až k podložce bez převisu. Strop drážky (1,5 mm nad podložkou, asi 15 x 33 mm) se tiskne jako most přes vzduch. Opírá se o oba boky drážky, vzdálené 15 mm, a konce ústí do otvorů pro pásek. Slicer ho natáhne bez podpěr, podpěry pod ním nejsou potřeba. Zaoblená hrana u otvorů (StrapRound) je malý převis do 0,2 mm.
 
 ## Parametry
 
