@@ -43,6 +43,8 @@ Kam který prvek položit (posun středu desky plošného spoje od středu pozic
 
 Díly jsou v tisku natočené stejně jako na desce: X vpravo, Y od uživatele (horní okraj dílu je dál od uživatele). Mapa děr dílu Pozice je v `nahledy/diry_zkusebnich_dilu.png` (vytvoří `scripts/preview_test_holes.py`).
 
+![Mapa děr zkušebního dílu Pozice](nahledy/diry_zkusebnich_dilu.png)
+
 **Zkušební díl Pozice** (`Zkusebni_dil_Pozice`): mělké lůžko desky plošného spoje, pod ním dutina pro vývody prvků (svislý pruh uprostřed, vpravo s odskokem) a 9 děr pro šrouby M2,5. Souřadnice jsou od středu pozice v mm, písmena shora dolů a zleva doprava:
 
 | Díra | Poloha (X; Y) | Prvek |
