@@ -39,6 +39,55 @@ Kam který prvek položit (posun středu desky plošného spoje od středu pozic
    2. Spustit `python scripts/align_step.py`. Srovná každý STEP s původním STL a zapíše převod do `moduly/moduly.json`; vypíše odchylku (má být pod 0,2 mm).
    3. Spustit `CyberBrick_Remote` a v okně zvolit Ukázka osazení: tělesa ze STEP. Moduly bez převodu se vloží jako mesh a závěrečné okno je vyjmenuje.
 
+## Otvory zkušebních dílů a prvky
+
+Díly jsou v tisku natočené stejně jako na desce: X vpravo, Y od uživatele (horní okraj dílu je dál od uživatele). Mapa děr dílu Pozice je v `nahledy/diry_zkusebnich_dilu.png` (vytvoří `scripts/preview_test_holes.py`).
+
+**Zkušební díl Pozice** (`Zkusebni_dil_Pozice`): mělké lůžko desky plošného spoje, pod ním dutina pro vývody prvků (svislý pruh uprostřed, vpravo s odskokem) a 9 děr pro šrouby M2,5. Souřadnice jsou od středu pozice v mm, písmena shora dolů a zleva doprava:
+
+| Díra | Poloha (X; Y) | Prvek |
+|---|---|---|
+| A | (-14; 12,5) | vysílač XA003 + XA005 |
+| B | (14; 12,5) | vysílač |
+| C | (-10,5; 6,5) | kolébka XA010 |
+| D | (10,5; 6,5) | kolébka |
+| E | (-14; 0) | joystick XA011 i XA009 |
+| F | (-9; 0) | tlačítko XA008 |
+| G | (14; 0) | joystick i tlačítko (společná díra) |
+| H | (-14; -12,5) | vysílač |
+| I | (14; -12,5) | vysílač |
+
+Prvek se do pozice přišroubuje takto:
+- vysílač: 4 rohové díry A, B, H, I, deska leží uprostřed lůžka;
+- joystick: E a G, deska posunutá o 2,5 mm od uživatele;
+- tlačítko: F a G, deska posunutá o 2,5 mm vpravo;
+- kolébka: C a D, deska posunutá o 4,25 mm od uživatele.
+
+Na zkušebním dílu se tak ověří:
+- díry pro šroub (ScrewHoleDiameter): šroub M2,5 musí jít zašroubovat a držet;
+- vůle lůžka kolem desek (Clearance): nejtěsnější je vysílač, ten zabere celé lůžko 34 x 31 mm;
+- dutina: vývody všech prvků se do ní vejdou.
+
+**Zkušební díl Vypínač** (`Zkusebni_dil_Vypinac`):
+- lůžko desky XA007, konektory nahoře;
+- pod lůžkem dutina 14,1 x 29,6 mm pro vývody;
+- jedna díra pro šroub M2,5 vpravo od dutiny (7,25 mm od středu lůžka).
+
+Na desce je pravá skupina zrcadlová, tam je díra vlevo.
+
+**Zkušební díl Baterie 14500** (`Zkusebni_dil_Baterie_14500`):
+- lůžko kopírující průřez baterie;
+- nad lůžkem a pod ním (podél dlouhých stran) dva průchozí otvory 2 x 15 mm pro pásek se suchým zipem (StrapSlot, StrapWidth);
+- zespodu je spojuje drážka hluboká 1,5 mm (StrapDepth).
+
+Žádná díra pro šroub tu není. Ověří se, že baterie jde do lůžka a pásek projde otvory a drážkou, aniž by se díl na stole kolébal.
+
+**Zkušební díl Box AAA** (`Zkusebni_dil_Box_AAA`):
+- jen obdélníkové lůžko na tělo boxu XA012 (62,9 x 37 mm plus vůle), bez děr a bez pásku;
+- box se vkládá vzhůru nohama (vestavěný vypínač nahoře), kabel vede nad deskou.
+
+Ověří se, že box jde do lůžka a nevypadne.
+
 ## Parametry
 
 | Parametr | Výchozí | Význam |
@@ -98,6 +147,7 @@ Kam který prvek položit (posun středu desky plošného spoje od středu pozic
 | `scripts/align_step.py` | srovná STEP s STL, zapíše převod STEP do rámce desky (`step_to_board`) |
 | `scripts/preview_modules.py` | obrázek modulů `nahledy/moduly.png` |
 | `scripts/preview_layout.py` | obrázek sestav desky `nahledy/rozlozeni.png` |
+| `scripts/preview_test_holes.py` | mapa děr zkušebního dílu Pozice a prvků k nim `nahledy/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | rozměry meshe z 3MF |
 
 Pořadí při změně dat: `prepare_modules.py`, pak `prepare_slot.py`; pro ukázku ze STEP navíc `CyberBrick_StepExport` ve Fusion a `align_step.py`.
