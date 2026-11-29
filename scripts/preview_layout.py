@@ -29,10 +29,10 @@ def draw_mesh(ax, code, x, y, alpha=0.12, turn=False):
 
 
 CONFIGS = [
-    ("BatteryCount 2, BatteryType 1: 2x 14500 s vypinacem", {"BatteryCount": 2, "BatteryType": 1, "BatteryType2": 0}),
-    ("BatteryCount 2, BatteryType 1, BatteryType2 2: 14500 a box AAA", {"BatteryCount": 2, "BatteryType": 1, "BatteryType2": 2}),
-    ("BatteryCount 1, BatteryType 1: jedna 14500", {"BatteryCount": 1, "BatteryType": 1}),
-    ("2 x 3 pozice, BatteryCount 2, BatteryType 2: 2x AAA", {"SlotColumns": 2, "SlotRows": 3, "BatteryCount": 2, "BatteryType": 2, "BatteryType2": 0}),
+    ("BatteryLeft 1, BatteryRight 1: 2x 14500 s vypinacem", {"BatteryLeft": 1, "BatteryRight": 1}),
+    ("BatteryLeft 1, BatteryRight 2: 14500 a box AAA", {"BatteryLeft": 1, "BatteryRight": 2}),
+    ("BatteryLeft 1, BatteryRight 0: jedna 14500 uprostred", {"BatteryLeft": 1, "BatteryRight": 0}),
+    ("2 x 3 pozice, BatteryLeft 2, BatteryRight 2: 2x AAA", {"SlotColumns": 2, "SlotRows": 3, "BatteryLeft": 2, "BatteryRight": 2}),
     ("Zkusebni dil: pozice", {"_test": "SLOT"}),
     ("Zkusebni dil: vypinac", {"_test": "SW"}),
     ("Zkusebni dil: baterie 14500", {"_test": "BAT"}),

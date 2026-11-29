@@ -33,7 +33,7 @@ if HERE not in sys.path:
 import layout as L          # noqa: E402
 
 MOD_DIR = os.path.join(HERE, "moduly")
-VERSION = "2026-11-29 q (baterie: BatteryCount a BatteryType)"
+VERSION = "2026-11-29 r (baterie: BatteryLeft a BatteryRight)"
 K = 0.1                     # mm -> cm (Fusion internal units)
 CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
 NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
@@ -51,11 +51,17 @@ def read_params():
                 p = d.userParameters.itemByName(k)
                 if p:
                     vals[k] = p.value * 10.0 if unit_ == "mm" else p.value
-            if not d.userParameters.itemByName("BatteryCount") and d.userParameters.itemByName("BatteryType"):
-                # design from before BatteryCount: BatteryType 0 = no battery, BatteryType2 0 = single
-                t1, t2 = int(round(vals["BatteryType"])), int(round(vals["BatteryType2"]))
-                vals["BatteryCount"] = 0 if not t1 else (2 if t2 else 1)
-                vals["BatteryType"] = t1 or 1
+            up = d.userParameters
+            old = {k: int(round(up.itemByName(k).value)) for k in ("BatteryCount", "BatteryType", "BatteryType2")
+                   if up.itemByName(k)}
+            if not up.itemByName("BatteryLeft") and "BatteryType" in old:
+                # older designs: BatteryType (left) and BatteryType2 (right, 0 = none or, with
+                # BatteryCount, 0 = same type)
+                t1, t2 = old["BatteryType"], old.get("BatteryType2", 0)
+                if "BatteryCount" in old:
+                    n = old["BatteryCount"]
+                    t1, t2 = (t1 if n >= 1 else 0), ((t2 or t1) if n >= 2 else 0)
+                vals["BatteryLeft"], vals["BatteryRight"] = t1, t2
     except Exception:
         pass
     return vals

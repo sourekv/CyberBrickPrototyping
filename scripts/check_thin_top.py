@@ -59,6 +59,6 @@ def check(name, p, test=None):
 p = L.defaults()
 n = check("deska", p)
 for bt in ((1, 1), (1, 2), (2, 2), (1, 0)):          # every test piece of every battery set
-    p = dict(L.defaults(), BatteryCount=1 if bt[1] == 0 else 2, BatteryType=bt[0], BatteryType2=bt[1])
+    p = dict(L.defaults(), BatteryLeft=bt[0], BatteryRight=bt[1])
     n += sum(check(f"zkusebni dil {L.TEST_NAMES[t]} ({bt[0]}, {bt[1]})", p, t) for t in L.test_pieces(mods, slot, p))
 sys.exit(1 if n else 0)
