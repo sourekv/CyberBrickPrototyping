@@ -1,6 +1,6 @@
 # Jak zadávat úpravy desky
 
-Česky | [English](ZADANI_EN.md)
+Česky | [English](CHANGE_REQUESTS_EN.md)
 
 Postup, se kterým stačí méně kol úprav.
 
