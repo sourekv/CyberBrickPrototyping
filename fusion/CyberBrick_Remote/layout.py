@@ -11,7 +11,7 @@ holes hit the common hole set (moduly/pozice.json, made by scripts/prepare_slot.
 A slot is a PCB recess with one cavity under it; the material left around it are the blocks with
 the screw holes. Cable channels fill the whole gaps between the slots and run above and below the
 grid; the cavities open into them. The power switch XA007 and the batteries have their own beds in
-one row below the grid: one battery group in the middle, or two (BatteryType, BatteryType2) at the
+one row below the grid: one battery group in the middle, or two (BatteryCount 2) at the
 sides, the right one mirrored. A 14500 gets SwitchCount switches next to it, the 3x AAA box none
 (its switch is built in).
 
@@ -24,8 +24,9 @@ PARAMS = {        # name: (default, unit, comment)
     "SlotColumns": (4, "", "Pocet sloupcu pozic"),
     "SlotRows": (3, "", "Pocet rad pozic"),
     "SwitchCount": (1, "", "Pocet vypinacu XA007 vedle kazde baterie 14500 (box AAA ma vypinac vestaveny)"),
-    "BatteryType": (1, "", "Baterie vlevo (nebo jedina uprostred): 0 = zadna, 1 = 14500 7,4 V PC003, 2 = box 3x AAA XA012"),
-    "BatteryType2": (2, "", "Baterie vpravo, zrcadlove: 0 = zadna (jedna baterie uprostred), 1 = 14500, 2 = box 3x AAA"),
+    "BatteryCount": (2, "", "Pocet baterii: 0 = zadna, 1 = jedna uprostred, 2 = dve, u kazdeho kraje jedna (prava zrcadlove)"),
+    "BatteryType": (1, "", "Typ baterie: 1 = 14500 7,4 V PC003 (s vypinacem XA007), 2 = box 3x AAA XA012 (vypinac vestaveny)"),
+    "BatteryType2": (2, "", "Jen pri BatteryCount 2, jina prava baterie: 0 = stejna jako BatteryType, 1 = 14500, 2 = box 3x AAA"),
     "BoardThickness": (10.0, "mm", "Tloustka desky"),
     "FloorThickness": (1.2, "mm", "Nejmensi tloustka dna pod dutinami a baterii"),
     "PcbRecess": (1.6, "mm", "Hloubka luzka pro desku plosneho spoje (1,6 = zarovnano s povrchem)"),
@@ -53,6 +54,14 @@ PARAMS = {        # name: (default, unit, comment)
 }
 
 BATTERY_CODES = {1: "BAT", 2: "AAA"}
+
+
+def battery_codes(p):
+    """[left (or single), right] battery codes from BatteryCount, BatteryType and BatteryType2."""
+    n = max(0, min(2, int(round(p.get("BatteryCount", 2)))))
+    t1 = BATTERY_CODES.get(int(round(p["BatteryType"])), "BAT")
+    t2 = BATTERY_CODES.get(int(round(p.get("BatteryType2", 0))), t1)
+    return [t1 if n >= 1 else None, t2 if n == 2 else None]
 SLOT_MODULES = ["J2", "J1", "BTN", "RCK", "TX"]
 # sample fitting for the preview: slots numbered bottom row first, left to right
 # transmitters in the bottom row, next to the power switch (short power cable)
@@ -96,8 +105,7 @@ def layout(mods, slot, p, test=None):
     cols = max(0, int(round(p["SlotColumns"])))
     rows = max(0, int(round(p["SlotRows"])))
     n_sw = max(0, int(round(p["SwitchCount"])))
-    bats = [BATTERY_CODES.get(int(round(p["BatteryType"]))),
-            BATTERY_CODES.get(int(round(p.get("BatteryType2", 0))))]
+    bats = battery_codes(p)
     if test:        # separate test piece of one part: "SLOT", "SW", "BAT" or "AAA"
         cols = rows = 1 if test == "SLOT" else 0
         n_sw = 1 if test == "SW" else 0

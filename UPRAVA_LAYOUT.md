@@ -27,8 +27,9 @@ Hodnoty bez jednotky jsou celá čísla (počty a volby), hodnoty s `"mm"` jsou 
 |---|---|---|
 | SlotColumns | počet sloupců pozic | 1 a víc |
 | SlotRows | počet řad pozic | 1 a víc |
-| BatteryType | baterie vlevo (nebo jediná uprostřed) | 0 žádná, 1 = 14500 7,4 V, 2 = box 3x AAA |
-| BatteryType2 | baterie vpravo, zrcadlově | 0 žádná (pak je jedna baterie uprostřed), 1 = 14500, 2 = box 3x AAA |
+| BatteryCount | 1. krok: kolik baterií | 0 žádná, 1 = jedna uprostřed, 2 = u každého kraje jedna |
+| BatteryType | 2. krok: jaký typ | 1 = 14500 7,4 V (s vypínačem), 2 = box 3x AAA (vypínač vestavěný) |
+| BatteryType2 | jen pro dvě různé baterie: typ vpravo | 0 = stejný jako BatteryType, 1 = 14500, 2 = box 3x AAA |
 | SwitchCount | vypínače vedle každé baterie 14500 | obvykle 1; box AAA vypínač nedostane, má ho vestavěný |
 | TestPiece | zkušební díly vedle desky | 0 žádné, 1 = samostatný díl na každou součást použitou na desce (stejné typy jen jednou) |
 | ShowModules | ukázka osazení | 0 ne, 1 = zjednodušené meshe (rychlé), 2 = tělesa ze STEP (přesná, na kontrolu kolizí; jednou připravit, viz NAVOD.md, Spuštění ve Fusion bod 7) |
@@ -37,10 +38,10 @@ Příklady:
 
 | Chci | Nastavit |
 |---|---|
-| dvě baterie 14500, každá s vypínačem | BatteryType 1, BatteryType2 1, SwitchCount 1 |
-| vlevo 14500 s vypínačem, vpravo box AAA | BatteryType 1, BatteryType2 2 |
-| jedna baterie 14500 uprostřed | BatteryType 1, BatteryType2 0 |
-| dva boxy AAA, žádný vypínač | BatteryType 2, BatteryType2 2 |
+| dvě baterie 14500, každá s vypínačem | BatteryCount 2, BatteryType 1, BatteryType2 0 |
+| vlevo 14500 s vypínačem, vpravo box AAA | BatteryCount 2, BatteryType 1, BatteryType2 2 |
+| jedna baterie 14500 uprostřed | BatteryCount 1, BatteryType 1 |
+| dva boxy AAA, žádný vypínač | BatteryCount 2, BatteryType 2, BatteryType2 0 |
 | menší deska 3 x 2 pozice | SlotColumns 3, SlotRows 2 |
 
 ### Výroba (podle zkušebního tisku)
@@ -92,7 +93,7 @@ python scripts/preview_layout.py
 python scripts/check_thin_top.py
 ```
 
-1. `preview_layout.py` nakreslí sestavy do `nahledy/rozlozeni.png`. Pro vlastní sestavu přidat řádek do `CONFIGS` v tom skriptu, např. `("Moje sestava", {"SlotColumns": 3, "BatteryType2": 2}),`.
+1. `preview_layout.py` nakreslí sestavy do `nahledy/rozlozeni.png`. Pro vlastní sestavu přidat řádek do `CONFIGS` v tom skriptu, např. `("Moje sestava", {"SlotColumns": 3, "BatteryCount": 1}),`.
 2. `check_thin_top.py` musí hlásit 0 tenkých míst.
 3. Pak Fusion (nový design, spustit skript), export STL a kontrola:
 

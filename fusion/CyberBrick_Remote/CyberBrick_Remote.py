@@ -33,7 +33,7 @@ if HERE not in sys.path:
 import layout as L          # noqa: E402
 
 MOD_DIR = os.path.join(HERE, "moduly")
-VERSION = "2026-11-28 p (bez zavitovych vlozek, samostatne zkusebni dily)"
+VERSION = "2026-11-29 q (baterie: BatteryCount a BatteryType)"
 K = 0.1                     # mm -> cm (Fusion internal units)
 CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
 NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
@@ -51,6 +51,11 @@ def read_params():
                 p = d.userParameters.itemByName(k)
                 if p:
                     vals[k] = p.value * 10.0 if unit_ == "mm" else p.value
+            if not d.userParameters.itemByName("BatteryCount") and d.userParameters.itemByName("BatteryType"):
+                # design from before BatteryCount: BatteryType 0 = no battery, BatteryType2 0 = single
+                t1, t2 = int(round(vals["BatteryType"])), int(round(vals["BatteryType2"]))
+                vals["BatteryCount"] = 0 if not t1 else (2 if t2 else 1)
+                vals["BatteryType"] = t1 or 1
     except Exception:
         pass
     return vals
