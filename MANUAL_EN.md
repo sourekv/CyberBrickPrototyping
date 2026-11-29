@@ -1,0 +1,164 @@
+# CyberBrick Prototyping Remote Control
+
+[Česky](NAVOD_CZ.md) | English
+
+A parametric remote control base board for Bambu Lab CyberBrick modules, built from identical slots. Inspired by the board by MalcTheOracle (`podklady/PrototypingRemote_OneButtonRocker.3mf`).
+
+Names of Fusion components, bodies and script files are Czech (for example `Deska_ovladace` = remote board, `Zkusebni_dil` = test piece). They are kept as they are, with the English meaning given where they first appear.
+
+## How it works
+
+- The board is a grid of identical **slots**. Any of these modules can be screwed into any slot: dual-axis joystick XA011, single-axis joystick XA009, button XA008, three-position rocker XA010 or transmitter XA003 + XA005.
+- Each module sits at its own offset in the slot so that its holes hit a common set of 9 holes. The module is fastened with M2.5x6 screws (AA050) directly into the board.
+- A slot has a shallow recess for the PCB and below it one continuous cavity with all corners rounded (1 mm top left, 1.5 mm elsewhere): straight sides left and right, one step on the right around the joystick and button pins, open into the recess at the top, reaching under the transmitter at the bottom. The cavity holds the pins of all modules. The material around it forms the recess ledge and the blocks with the screw holes, with at least 1 mm around each hole. The shape is in `scripts/prepare_slot.py` (CAV_POLY), and the script checks it.
+- The outer corners of the slot and switch recesses are rounded (BedRound 3 mm). Where a PCB corner is close, the radius shrinks by itself: 2.5 mm at the bottom of a slot, 0.6 mm on the left of the switch. `scripts/prepare_slot.py` computes this from the real PCB outlines, preview `nahledy/zaobleni_luzek.png`. Where channels cross, the corners of the screw blocks have the same radius as the recess corner; where the cavity opens into a channel they are rounded 1.5 mm. All channel corners are rounded: the ends at the grid edge with 3 mm (channels above and below the grid 2.75 mm). Where a channel end lies on the edge of a slot recess, the corner is rounded only below the recess (the fill is flush with the top of the blocks) and the straight recess edge stays at the top, otherwise a thin blade would remain. Recess corners lying right on a channel edge are sharp (rounding would leave a thin blade); the crossing rounding rounds the block corner there. `scripts/check_thin_top.py` looks for thin spots at the top and below the recesses.
+- Cables: the gaps between slots are cut out entirely as channels (no thin walls), the vertical ones only between the lowest and the highest row channel. The slot cavity opens up and down into a channel (the top row into the channel above the grid, the bottom row into the one below it). The PCB rests on the blocks with the holes and is held by the screws. Above and below the grid a channel runs across the full grid width, the lower one with a wall towards the battery and switch beds. Those have no channels; the battery and switch cables run over the top (the switch connectors are on its upper side).
+- The final message of the script shows the script version. If it does not match the latest change, Fusion ran an older loaded copy: stop the script or restart Fusion and run it again.
+- The power switch XA007 and the batteries have their own beds in one row below the slots (closer to the user), the switch right next to the battery. Batteries are set per side: BatteryLeft and BatteryRight, each 0 = none, 1 = 14500, 2 = 3x AAA box. Two 14500 batteries each have their own switch and strap: the batteries at the left and right edges, the switches between them; the right group is mirrored (switch turned by 180 degrees, screw hole on the left). So each transmitter has its own power supply. The 3x AAA box has a built-in switch, so there is no switch bed next to it. For example BatteryLeft 1 and BatteryRight 2 = 14500 with switch on the left, AAA box on the right. If only one side is set, the battery is centred.
+- Like a slot, the switch bed has one cavity below the PCB: a rectangle with rounded corners (14.1 x 29.6 mm, radius 1.5 mm). The screw hole is in solid material to the right of the cavity, with 1.15 mm left around it.
+- The battery is held by a velcro strap (14 mm wide, about 1 mm thick). It runs over the battery, down through two 2 x 15 mm slots right next to the long sides of the bed (they reach 2.5 mm into the bed, where the bed arc meets them at about 45 degrees, so no thin rib remains; outer corners rounded). The battery row is far enough from the grid to leave a 2.5 mm wall between the slot and the channel (1.5 mm after the chamfer). Under the board the strap runs in a 1.5 mm deep groove. The edge where the strap bends from the slot into the groove is rounded (0.8 mm), so the board lies flat. Because of the groove, the bed floor is 1.5 mm higher (2.7 mm). The Strap parameter turns it off. The top edge of the battery bed and the strap slots is chamfered 1 mm (BatteryChamfer).
+- The 14500 bed follows the battery cross-section like the MalcTheOracle board: a flat floor with arcs on the sides of the battery corner radius (7.37 mm) plus clearance, straight ends. The 3x AAA box has a rectangular bed for the body only (62.9 x 37 mm plus clearance), centred on the body; a lone box (without a switch) sits in the middle of the free space between the other group and the board edge. The box lies upside down so its built-in switch is on top, and is turned with its cable towards the board centre (towards the switch and the transmitters); the cable runs over the board.
+- A slot is 34.6 x 32.1 mm. The default board (4 x 3 slots for 4 joysticks, 4 buttons, 2 rockers and 2 transmitters, two 14500 batteries with switches) is 177 x 167 x 10 mm (with one battery 169 x 167 mm, with a 14500 and an AAA box 169 x 173 mm).
+- The sample fitting has the transmitters in the bottom row right above the switch and the battery so the power cable is short (from the switch to the nearer transmitter about 16 mm along the edges, to the other one 58 mm; the battery lead is 108 mm). Computed by `scripts/cable_reach.py`.
+
+Where to place each module (offset of the PCB centre from the slot centre, X to the right, Y away from the user):
+
+| Module | Offset (mm) | Holes used (mm) |
+|---|---|---|
+| Joystick (both types) | 0 / +2.5 | (-14; 0), (14; 0) |
+| Button | +2.5 / 0 | (-9; 0), (14; 0) |
+| Rocker | 0 / +4.25 | (-10.5; 6.5), (10.5; 6.5) |
+| Transmitter | 0 / 0 | (±14; ±12.5) |
+
+## Running in Fusion
+
+1. Utilities > Add-Ins > Scripts and Add-Ins > + icon (Create/Link) > choose the folder `fusion/CyberBrick_Remote`.
+2. Run the script `CyberBrick_Remote`. A settings window opens: at the top Sestava (assembly: slots, left and right battery, switches, sample fitting, test pieces), below it the collapsed groups Výroba (manufacturing) and Rozměry a tvar (dimensions and shape). Hovering over an item shows its description. The Vygenerovat (Generate) button creates a new design. The window labels are in Czech.
+3. Changes: run the script again while the generated design is active. The window offers its values; change what is needed and Generate. In an empty design it offers the defaults from `layout.py`. The values are also stored in the design as parameters (Modify > Change Parameters).
+4. Components: `Deska_ovladace` (remote board, body `Deska`), test pieces `Zkusebni_dil_...` and `Ukazka_osazeni` (sample fitting, a preview of the parts only, orange, do not print). The sample uses simplified meshes from STL (fast and small); with ShowModules 2 bodies from STEP.
+5. Printing: right click on the body `Deska` > Save As Mesh.
+6. Test pieces: the script creates a separate piece for each part used on the board, each type once: `Zkusebni_dil_Pozice` (slot: screw holes and PCB clearance, 45 x 48 mm), `Zkusebni_dil_Vypinac` (switch, 31 x 43 mm), `Zkusebni_dil_Baterie_14500` (bed with strap, 62 x 39 mm) and `Zkusebni_dil_Box_AAA` (74 x 48 mm). Component and body have the same name, they lie in a column to the right of the board and use the same parameters. Printing: right click on the body > Save As Mesh, file name the same as the body (`check_stl.py` finds all `Zkusebni_dil*.stl`). TestPiece 0 = no test pieces.
+7. Sample fitting from STEP (ShowModules 2), once beforehand: the Bambu STEP files have a different origin and orientation than the STL files the board was computed from. Therefore:
+   1. In Fusion add and run the script `fusion/CyberBrick_StepExport` (as in step 1). It imports the STEP of each module and saves it as STL to `podklady/step_stl` (a few minutes, it opens and closes temporary designs).
+   2. Run `python scripts/align_step.py`. It matches each STEP to the original STL and writes the transform to `moduly/moduly.json`; it prints the deviation (should be below 0.2 mm).
+   3. Run `CyberBrick_Remote` and choose Ukázka osazení (sample fitting): tělesa ze STEP (bodies from STEP) in the window. Modules without a transform are inserted as meshes and the final message lists them.
+
+## Test piece holes and modules
+
+The pieces are oriented in print as on the board: X to the right, Y away from the user (the top edge of the piece is farther from the user). The hole map of the Pozice piece is in `nahledy/diry_zkusebnich_dilu.png` (made by `scripts/preview_test_holes.py`; labels in Czech: vysílač = transmitter, kolébka = rocker, tlačítko = button, dutina = cavity).
+
+![Hole map of the Pozice test piece](nahledy/diry_zkusebnich_dilu.png)
+
+**Test piece Pozice (slot)** (`Zkusebni_dil_Pozice`): a shallow PCB recess, below it the cavity for the module pins (vertical strip in the middle, with a step on the right) and 9 holes for M2.5 screws. Coordinates are from the slot centre in mm, letters top to bottom and left to right:
+
+| Hole | Position (X; Y) | Module |
+|---|---|---|
+| A | (-14; 12.5) | transmitter XA003 + XA005 |
+| B | (14; 12.5) | transmitter |
+| C | (-10.5; 6.5) | rocker XA010 |
+| D | (10.5; 6.5) | rocker |
+| E | (-14; 0) | joystick XA011 and XA009 |
+| F | (-9; 0) | button XA008 |
+| G | (14; 0) | joystick and button (shared hole) |
+| H | (-14; -12.5) | transmitter |
+| I | (14; -12.5) | transmitter |
+
+A module is screwed into the slot like this:
+- transmitter: the 4 corner holes A, B, H, I, the PCB sits in the middle of the recess;
+- joystick: E and G, PCB shifted 2.5 mm away from the user;
+- button: F and G, PCB shifted 2.5 mm to the right;
+- rocker: C and D, PCB shifted 4.25 mm away from the user.
+
+The test piece checks:
+- the screw holes (ScrewHoleDiameter): an M2.5 screw must go in and hold;
+- the recess clearance around the PCBs (Clearance): the tightest is the transmitter, which fills the whole 34 x 31 mm recess;
+- the cavity: the pins of all modules fit in it.
+
+**Test piece Vypínač (switch)** (`Zkusebni_dil_Vypinac`):
+- recess for the XA007 PCB, connectors on top;
+- below the recess a 14.1 x 29.6 mm cavity for the pins;
+- one M2.5 screw hole to the right of the cavity (7.25 mm from the recess centre).
+
+On the board the right group is mirrored, there the hole is on the left.
+
+**Test piece Baterie 14500 (battery)** (`Zkusebni_dil_Baterie_14500`):
+- a bed following the battery cross-section;
+- above and below the bed (along the long sides) two through slots 2 x 15 mm for the velcro strap (StrapSlot, StrapWidth);
+- on the bottom a 1.5 mm deep groove joins them (StrapDepth).
+
+There is no screw hole. It checks that the battery fits the bed and the strap passes through the slots and the groove without the piece rocking on the table.
+
+**Test piece Box AAA** (`Zkusebni_dil_Box_AAA`):
+- a rectangular bed for the body of the XA012 box (62.9 x 37 mm plus clearance), no screw holes;
+- like the 14500, two strap slots above and below the bed and a groove on the bottom;
+- the box goes in upside down (built-in switch on top), the cable runs over the board.
+
+It checks that the box fits the bed and the strap holds it.
+
+**Printing the strap groove:** the groove ceiling (1.5 mm above the bed plate, about 16 x 33 mm) prints as a bridge over air. It rests on both sides of the groove, 16 mm apart, and its ends open into the strap slots. The slicer bridges it without supports; no supports are needed under it. The rounded edge at the slots (StrapRound) is a small overhang of up to 0.2 mm.
+
+## Parameters
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| SlotColumns | 4 | number of slot columns |
+| SlotRows | 3 | number of slot rows |
+| SwitchCount | 1 | number of switches next to each 14500 battery (the AAA box has a built-in switch) |
+| BatteryLeft | 1 | battery on the left: 0 none, 1 = 14500 7.4 V PC003 (with switch XA007), 2 = 3x AAA box XA012 (built-in switch) |
+| BatteryRight | 2 | battery on the right, mirrored: 0 none, 1 = 14500, 2 = 3x AAA box; if only one side is set, the battery is centred |
+| BoardThickness | 10 mm | board thickness |
+| FloorThickness | 1.2 mm | thinnest floor under the cavities and the battery |
+| PcbRecess | 1.6 mm | depth of the PCB recess |
+| Clearance | 0.3 mm | clearance around the PCBs and the battery |
+| BedRound | 3 mm | corner radius of the slot and switch recesses (smaller where the PCB needs it), and likewise of the outer corners of the walls between channels and of the channel ends (0 = sharp) |
+| Ledge | 1.2 mm | recess ledge the PCB rests on above the cavity |
+| BossDiameter | 6 mm | boss under a mounting hole (reduced in the slot where it would hit the pins) |
+| ScrewHoleDiameter | 2.2 mm | hole for an M2.5 screw (the screw cuts its thread into the plastic) |
+| ScrewHoleDepth | 6 mm | screw hole depth |
+| CavityMargin | 0.6 mm | reserve below the pins in the cavity (the cavity depth follows the transmitter, 6.8 mm) |
+| ModuleGap | 7 mm | gap between slots and beds (a channel runs in it) |
+| Passages | 1 | 1 = cable channels across the whole gaps with the cavities open into them, 0 = no channels |
+| ChannelWidth | 4 mm | the channels above and below the grid are ModuleGap / 2 + ChannelWidth / 2 wide, the wall to the battery and switch beds is (ModuleGap - ChannelWidth) / 2 |
+| EdgeMargin | 5 mm | board margin |
+| RectOutline | 1 | board outline: 1 = rectangle with rounded corners, 0 = hull of the modules with chamfered corners |
+| EdgeChamfer | 1 mm | chamfer of the top and bottom outer edge of the board, 0 = none |
+| ShowModules | 1 | sample fitting: 0 = board only, 1 = simplified meshes (fast), 2 = bodies from STEP (exact, for collision checks; prepare once, see Running in Fusion step 7) |
+| Strap | 1 | 1 = velcro strap over the battery (slots next to the bed and a groove on the bottom), 0 = no strap |
+| StrapWidth | 14 mm | strap width (the slot is 1 mm longer) |
+| StrapSlot | 2 mm | strap slot width |
+| StrapDepth | 1.5 mm | depth of the strap groove on the bottom of the board; the battery lies this much higher |
+| BatteryChamfer | 1 mm | chamfer of the top edge of the battery bed and the strap slots, 0 = none |
+| StrapRound | 0.8 mm | radius of the edge where the strap bends into the groove, 0 = none |
+| TestPiece | 1 | test pieces to the right of the board: 0 = none, 1 = a separate piece for each part used on the board (slot, switch, 14500 battery, AAA box; each type only once) |
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `scripts/download_cad.ps1` | downloads the CAD models of the parts from the Bambu wiki to `podklady/cad` |
+| `scripts/measure_parts.py` | dimensions of the part STLs |
+| `scripts/analyze_pcbs.py` | PCB outlines and holes (`podklady/pcb_analyza.json`) |
+| `scripts/prepare_modules.py` | module data and simplified previews to `fusion/CyberBrick_Remote/moduly` |
+| `scripts/common_slot_search.py` | searches module offsets for a common hole set |
+| `scripts/common_slot.py` | check of the common slot, image `nahledy/jednotna_pozice.png` |
+| `scripts/prepare_slot.py` | common slot data `fusion/CyberBrick_Remote/moduly/pozice.json` (holes, slot cavity, switch cavity) |
+| `scripts/find_connectors.py` | lists module bodies, finds connectors |
+| `scripts/preview_slot_posts.py` | image of the slot cavity and the switch bed `nahledy/pozice_sloupky.png` |
+| `scripts/preview_boss_options.py` | comparison of boss variants `nahledy/moznosti_sloupku.png` |
+| `scripts/preview_bed_corners.py` | recess corner radii against the PCB outlines `nahledy/zaobleni_luzek.png` |
+| `scripts/cable_reach.py` | battery lead length and distances to the switch and the transmitters |
+| `scripts/check_stl.py` | check of the Fusion export: dimensions, closed mesh, thin spots in sections |
+| `scripts/check_thin_top.py` | looks for thin spots (below 0.8 mm) at the top and below the beds, on the board and the test pieces |
+| `scripts/check_sketch_profiles.py` | checks that the channel sketches do not close extra areas (simulation of Fusion profiles) |
+| `scripts/preview_battery_bed.py` | section through the battery bed `nahledy/luzko_baterie.png` |
+| `scripts/ref_battery_bed.py` | analysis of the battery bed in the reference board `nahledy/ref_baterie.png` |
+| `fusion/CyberBrick_StepExport` | Fusion script: saves the module STEP files as STL to `podklady/step_stl` (for ShowModules 2) |
+| `scripts/align_step.py` | matches STEP to STL, writes the STEP transform into the board frame (`step_to_board`) |
+| `scripts/preview_modules.py` | image of the modules `nahledy/moduly.png` |
+| `scripts/preview_layout.py` | image of board layouts `nahledy/rozlozeni.png` |
+| `scripts/preview_test_holes.py` | hole map of the Pozice test piece and the modules for each hole `nahledy/diry_zkusebnich_dilu.png` |
+| `scripts/mesh_info.py` | mesh dimensions from a 3MF |
+
+Order after a data change: `prepare_modules.py`, then `prepare_slot.py`; for the STEP sample also `CyberBrick_StepExport` in Fusion and `align_step.py`.
+
+How to request changes: `ZADANI.md`. How to fill in `layout.py` (default parameters and sample fitting): `UPRAVA_LAYOUT.md` (both in Czech).
