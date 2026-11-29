@@ -10,8 +10,9 @@ around the cavity carries the screw holes. Cable passages are cut through the wa
 between neighbouring slots and down to the battery and switch beds. The power switch XA007 and the battery (14500 7.4 V PC003 or the 3x AAA box
 XA012) have their own beds.
 
-Counts and dimensions are User Parameters (Modify > Change Parameters). Change them and run the
-script again while the design is active - it reads the values and builds a fresh design.
+The script opens a settings window filled with the active design's User Parameters (or the
+defaults from layout.py); Vygenerovat builds a fresh design that stores the values as User
+Parameters again, so running the script in it offers them for the next change.
 The layout is in layout.py, module dimensions in moduly/moduly.json and the slot in
 moduly/pozice.json (made by scripts/prepare_modules.py and scripts/prepare_slot.py from the
 official CyberBrick CAD files).
@@ -33,7 +34,7 @@ if HERE not in sys.path:
 import layout as L          # noqa: E402
 
 MOD_DIR = os.path.join(HERE, "moduly")
-VERSION = "2026-11-29 r (baterie: BatteryLeft a BatteryRight)"
+VERSION = "2026-11-29 s (okno s nastavenim pred generovanim)"
 K = 0.1                     # mm -> cm (Fusion internal units)
 CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
 NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
@@ -581,17 +582,138 @@ def add_preview(design, root, mods, slot, placed, p, warn):
                     "(spustit CyberBrick_StepExport a scripts/align_step.py)")
 
 
+CMD_ID = "CyberBrickRemoteSetup"
+EVENT_ID = "CyberBrickRemoteGenerate"
+_handlers = []              # Fusion keeps only weak references to event handlers
+_chosen = {}
+
+
+def add_dialog_inputs(inputs, vals):
+    """Settings window: one input per parameter, filled with vals (layout.DIALOG_*)."""
+    inputs.addTextBoxCommandInput("verze", "Verze", VERSION, 1, True)
+    for gi, (title, expanded, keys) in enumerate(L.dialog_groups()):
+        grp = inputs.addGroupCommandInput(f"skupina{gi}", title)
+        grp.isExpanded = expanded
+        ch = grp.children
+        for k in keys:
+            label = L.DIALOG_LABELS.get(k, k)
+            unit_, comment = L.PARAMS[k][1], L.PARAMS[k][2]
+            v = vals[k]
+            if k in L.DIALOG_CHOICES:
+                inp = ch.addDropDownCommandInput(k, label, adsk.core.DropDownStyles.TextListDropDownStyle)
+                for i, text in enumerate(L.DIALOG_CHOICES[k]):
+                    inp.listItems.add(text, i == int(round(v)), "")
+            elif k in L.DIALOG_CHECKS:
+                inp = ch.addBoolValueInput(k, label, True, "", bool(int(round(v))))
+            elif unit_ == "mm":
+                inp = ch.addValueInput(k, label, "mm", adsk.core.ValueInput.createByReal(v * K))
+            else:
+                lo, hi = L.DIALOG_LIMITS.get(k, (0, 20))
+                inp = ch.addIntegerSpinnerCommandInput(k, label, lo, hi, 1, int(round(v)))
+            inp.tooltip = comment
+
+
+def dialog_values(inputs):
+    vals = {}
+    for k, (_, unit_, _) in L.PARAMS.items():
+        inp = inputs.itemById(k)
+        if k in L.DIALOG_CHOICES:
+            vals[k] = adsk.core.DropDownCommandInput.cast(inp).selectedItem.index
+        elif k in L.DIALOG_CHECKS:
+            vals[k] = 1 if adsk.core.BoolValueCommandInput.cast(inp).value else 0
+        elif unit_ == "mm":
+            vals[k] = adsk.core.ValueCommandInput.cast(inp).value * 10.0
+        else:
+            vals[k] = adsk.core.IntegerSpinnerCommandInput.cast(inp).value
+    return vals
+
+
+class _Created(adsk.core.CommandCreatedEventHandler):
+    def notify(self, args):
+        try:
+            cmd = args.command
+            cmd.okButtonText = "Vygenerovat"
+            cmd.setDialogInitialSize(420, 560)
+            for h, ev in ((_Execute(), cmd.execute), (_Destroy(), cmd.destroy)):
+                ev.add(h)
+                _handlers.append(h)
+            add_dialog_inputs(cmd.commandInputs, read_params())
+        except Exception:
+            ui.messageBox("Chyba okna:\n{}".format(traceback.format_exc()))
+
+
+class _Execute(adsk.core.CommandEventHandler):
+    def notify(self, args):
+        try:
+            _chosen["vals"] = dialog_values(args.command.commandInputs)
+        except Exception:
+            ui.messageBox("Chyba okna:\n{}".format(traceback.format_exc()))
+
+
+class _Destroy(adsk.core.CommandEventHandler):
+    def notify(self, args):
+        # generate only after the command has ended (it makes a new document)
+        if "vals" in _chosen:
+            app.fireCustomEvent(EVENT_ID, "")
+        else:
+            finish()
+
+
+class _Generate(adsk.core.CustomEventHandler):
+    def notify(self, args):
+        try:
+            generate(_chosen.pop("vals"))
+        finally:
+            finish()
+
+
+def finish():
+    try:
+        app.unregisterCustomEvent(EVENT_ID)
+    except Exception:
+        pass
+    d = ui.commandDefinitions.itemById(CMD_ID)
+    if d:
+        d.deleteMe()
+    adsk.terminate()
+
+
 def run(context):
+    """Opens the settings window (filled from the active design's parameters, else layout.py);
+    Vygenerovat builds a new design with those values."""
     global app, ui
     app = adsk.core.Application.get()
     ui = app.userInterface
     try:
         importlib.reload(L)
+        _chosen.clear()
+        old = ui.commandDefinitions.itemById(CMD_ID)
+        if old:
+            old.deleteMe()
+        try:
+            app.unregisterCustomEvent(EVENT_ID)
+        except Exception:
+            pass
+        gen = _Generate()
+        app.registerCustomEvent(EVENT_ID).add(gen)
+        _handlers.append(gen)
+        cdef = ui.commandDefinitions.addButtonDefinition(CMD_ID, "Deska ovladače CyberBrick",
+                                                         "Nastavení desky a zkušebních dílů")
+        created = _Created()
+        cdef.commandCreated.add(created)
+        _handlers.append(created)
+        cdef.execute()
+        adsk.autoTerminate(False)
+    except Exception:
+        ui.messageBox("Chyba:\n{}".format(traceback.format_exc()))
+
+
+def generate(vals):
+    try:
         with open(os.path.join(MOD_DIR, "moduly.json"), encoding="utf-8") as fh:
             mods = json.load(fh)
         with open(os.path.join(MOD_DIR, "pozice.json"), encoding="utf-8") as fh:
             slot = json.load(fh)
-        vals = read_params()
         placed, poly = L.layout(mods, slot, vals)
         warn = []
 
@@ -638,7 +760,7 @@ def run(context):
         msg = (f"Verze skriptu: {VERSION}\n"
                f"Deska ovladace: {max(xs) - min(xs):.1f} x {max(ys) - min(ys):.1f} x {vals['BoardThickness']:g} mm, "
                f"pozic {n_slots}.\n{test_info}\nKazda pozice bere joystick, tlacitko, kolebku i vysilac:\n{offs}\n\n"
-               "Zmena poctu a rozmeru: Modify > Change Parameters, pak skript spustit znovu.\n"
+               "Zmena: skript spustit znovu, okno nabidne hodnoty aktivniho designu.\n"
                "Tisk: pravy klik na teleso Deska nebo Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni je jen nahled).")
         if warn:
             msg += "\n\nPOZOR:\n" + "\n".join(warn)

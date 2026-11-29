@@ -4,10 +4,11 @@ Soubor `fusion/CyberBrick_Remote/layout.py` určuje výchozí sestavu desky. Ru�
 
 ## Kdy se změna v layout.py projeví
 
-Fusion skript vezme parametry z **aktivního designu**. Hodnoty z `layout.py` použije jen pro parametr, který v designu ještě není.
+Běžné změny sestavy se dělají v **okně**, které skript otevře při spuštění (Sestava, Výroba, Rozměry a tvar). Okno se předvyplní hodnotami z **aktivního designu**; hodnoty z `layout.py` použije jen pro parametr, který v designu ještě není (např. v prázdném designu).
 
-- **Nová sestava:** změnit `layout.py`, ve Fusion otevřít nový prázdný design (File > New Design) a spustit skript. Vznikne design s novými výchozími hodnotami.
-- **Úprava existující sestavy:** `layout.py` neměnit, ve Fusion Modify > Change Parameters, změnit hodnotu a spustit skript znovu při aktivním designu.
+- **Úprava sestavy:** `layout.py` neměnit, ve Fusion spustit skript (při aktivním vygenerovaném designu), v okně změnit hodnoty, Vygenerovat.
+- **Jiné výchozí hodnoty natrvalo:** změnit `layout.py`, ve Fusion otevřít nový prázdný design (File > New Design) a spustit skript, okno nabídne nové výchozí hodnoty.
+- **Popisky okna** (názvy, texty seznamů, skupiny) jsou v `layout.py` v `DIALOG_LABELS`, `DIALOG_CHOICES` a `DIALOG_GROUPS`.
 
 ## PARAMS
 
@@ -17,7 +18,7 @@ Každý řádek má tvar:
 "Nazev": (vychozi_hodnota, "jednotka", "popis"),
 ```
 
-Měnit jen **výchozí hodnotu** (první číslo). Název ani jednotku neměnit, popis se zobrazí ve Fusion v Change Parameters.
+Měnit jen **výchozí hodnotu** (první číslo). Název ani jednotku neměnit, popis se zobrazí v okně po najetí myší na položku.
 
 Hodnoty bez jednotky jsou celá čísla (počty a volby), hodnoty s `"mm"` jsou milimetry s desetinnou tečkou (`2.2`, ne `2,2`).
 
@@ -94,7 +95,7 @@ python scripts/check_thin_top.py
 
 1. `preview_layout.py` nakreslí sestavy do `nahledy/rozlozeni.png`. Pro vlastní sestavu přidat řádek do `CONFIGS` v tom skriptu, např. `("Moje sestava", {"SlotColumns": 3, "BatteryRight": 0}),`.
 2. `check_thin_top.py` musí hlásit 0 tenkých míst.
-3. Pak Fusion (nový design, spustit skript), export STL a kontrola:
+3. Pak Fusion (spustit skript, v okně Vygenerovat), export STL a kontrola:
 
 ```powershell
 python scripts/check_stl.py

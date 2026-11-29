@@ -67,6 +67,51 @@ PREVIEW = ["J2", "TX", "TX", "J2",
            "BTN", "BTN", "BTN", "BTN"]
 
 
+# settings window shown when the script starts (CyberBrick_Remote.py): label of each parameter,
+# texts of the drop-down lists (value = position in the list) and the groups; every parameter
+# not named in DIALOG_GROUPS goes to the last, collapsed group
+DIALOG_LABELS = {
+    "SlotColumns": "Sloupce pozic", "SlotRows": "Řady pozic",
+    "BatteryLeft": "Baterie vlevo", "BatteryRight": "Baterie vpravo",
+    "SwitchCount": "Vypínače u baterie 14500", "ShowModules": "Ukázka osazení",
+    "TestPiece": "Zkušební díly", "ScrewHoleDiameter": "Díra pro šroub M2,5",
+    "ScrewHoleDepth": "Hloubka díry pro šroub", "Clearance": "Vůle kolem desek",
+    "StrapWidth": "Šířka pásku", "StrapSlot": "Šířka otvoru pro pásek",
+    "StrapDepth": "Hloubka drážky pro pásek", "Strap": "Pásek přes baterii",
+    "BatteryChamfer": "Zkosení lůžka baterie", "StrapRound": "Zaoblení hrany pro pásek",
+    "EdgeChamfer": "Zkosení obvodu desky", "BedRound": "Zaoblení rohů lůžek",
+    "BoardThickness": "Tloušťka desky", "FloorThickness": "Nejmenší tloušťka dna",
+    "PcbRecess": "Hloubka lůžka desky modulu", "Ledge": "Okraj pod deskou modulu",
+    "BossDiameter": "Průměr sloupku pod dírou", "CavityMargin": "Rezerva pod vývody",
+    "ModuleGap": "Mezera mezi pozicemi", "Passages": "Kanály pro kabely",
+    "ChannelWidth": "Šířka kanálu pod mřížkou", "EdgeMargin": "Okraj desky",
+    "RectOutline": "Obdélníkový obrys desky",
+}
+BATTERY_CHOICES = ["žádná", "14500 7,4 V (s vypínačem)", "box 3x AAA (vypínač vestavěný)"]
+DIALOG_CHOICES = {
+    "BatteryLeft": BATTERY_CHOICES,
+    "BatteryRight": BATTERY_CHOICES,
+    "ShowModules": ["ne, jen deska", "zjednodušené meshe (rychlé)", "tělesa ze STEP (přesné)"],
+}
+DIALOG_CHECKS = ["TestPiece", "Strap", "Passages", "RectOutline"]       # 0 / 1
+DIALOG_LIMITS = {"SlotColumns": (0, 10), "SlotRows": (0, 10), "SwitchCount": (0, 3)}
+DIALOG_GROUPS = [
+    ("Sestava", True, ["SlotColumns", "SlotRows", "BatteryLeft", "BatteryRight", "SwitchCount",
+                       "ShowModules", "TestPiece"]),
+    ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
+                                                "StrapDepth", "BatteryChamfer", "EdgeChamfer", "BedRound",
+                                                "StrapRound"]),
+    ("Rozměry a tvar (měnit jen výjimečně)", False, []),
+]
+
+
+def dialog_groups():
+    """[(title, expanded, [parameter names])], the last group gets every parameter not listed."""
+    named = {k for _, _, ks in DIALOG_GROUPS for k in ks}
+    rest = [k for k in PARAMS if k not in named]
+    return [(t, e, ks or rest) for t, e, ks in DIALOG_GROUPS]
+
+
 def defaults():
     return {k: v[0] for k, v in PARAMS.items()}
 
