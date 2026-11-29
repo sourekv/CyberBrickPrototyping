@@ -83,10 +83,13 @@ Na desce je pravá skupina zrcadlová, tam je díra vlevo.
 Žádná díra pro šroub tu není. Ověří se, že baterie jde do lůžka a pásek projde otvory a drážkou, aniž by se díl na stole kolébal.
 
 **Zkušební díl Box AAA** (`Zkusebni_dil_Box_AAA`):
-- jen obdélníkové lůžko na tělo boxu XA012 (62,9 x 37 mm plus vůle), bez děr a bez pásku;
+- obdélníkové lůžko na tělo boxu XA012 (62,9 x 37 mm plus vůle), bez děr pro šrouby;
+- stejně jako u baterie 14500 dva otvory pro pásek nad lůžkem a pod ním a drážka zespodu;
 - box se vkládá vzhůru nohama (vestavěný vypínač nahoře), kabel vede nad deskou.
 
-Ověří se, že box jde do lůžka a nevypadne.
+Ověří se, že box jde do lůžka a pásek ho drží.
+
+**Tisk drážky pro pásek:** strop drážky (1,5 mm nad podložkou, asi 16 x 33 mm) se tiskne jako most přes vzduch. Opírá se o oba boky drážky, vzdálené 16 mm, a konce ústí do otvorů pro pásek. Slicer ho natáhne bez podpěr, podpěry pod ním nejsou potřeba. Zaoblená hrana u otvorů (StrapRound) je malý převis do 0,2 mm.
 
 ## Parametry
 
