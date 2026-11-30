@@ -34,7 +34,7 @@ if HERE not in sys.path:
 import layout as L          # noqa: E402
 
 MOD_DIR = os.path.join(HERE, "moduly")
-VERSION = "2026-11-30 z3 (zpet na z: konce kanalu u bloku zaoblene, tvar S)"
+VERSION = "2026-11-30 z4 (zaobleny konec kanalu az nahoru k bloku, tvar S souvisle)"
 K = 0.1                     # mm -> cm (Fusion internal units)
 CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
 NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
@@ -540,6 +540,14 @@ def build_board(comp, mods, slot, placed, poly, p, warn, name="Deska"):
                 sk.path(c)
             sk.done()
             extrude(comp, sk.profiles(), -(rec + depth), CUT, body, "Zaobleni_kanalu")
+        fills = L.channel_end_fills(placed, mods, slot, p)
+        if fills:
+            # the rounded channel ends at the raised blocks go up to the block top as well
+            sk = Sk(comp, H, "Konce_kanalu_k_blokum")
+            for c in fills:
+                sk.path(c)
+            sk.done()
+            extrude(comp, sk.profiles(), L.pcb_seat(p) - H, JOIN, body, "Konce_kanalu_k_blokum")
     return body
 
 
