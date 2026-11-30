@@ -606,30 +606,6 @@ def _channel_corner_radii(rect, placed, mods, slot, p):
     return radii
 
 
-def channel_end_fills(placed, mods, slot, p):
-    """With the raised blocks (CableGap): the material left in the rounded corners of the channel
-    ends that lie at a block corner (square minus quarter circle). It is raised up to the module
-    PCB like the blocks, so the S of the channel end rounding and the block rounding runs up to
-    the block top. Returns paths for Sk.path."""
-    if post_height(p) <= 0:
-        return []
-    bed_corners = [(x, y) for q in placed if q["code"] == "SLOT"
-                   for r in [item_rect(q, mods, slot, p)] for x in (r[0], r[2]) for y in (r[1], r[3])]
-    out = []
-    for rect in passages(placed, mods, slot, p):
-        x0, y0, x1, y1 = rect
-        rs = _channel_corner_radii(rect, placed, mods, slot, p)
-        for (cx, cy, sx, sy), r in zip(((x0, y0, -1, -1), (x1, y0, 1, -1), (x1, y1, 1, 1), (x0, y1, -1, 1)), rs):
-            if r < 0.1 or not any(abs(cx - bx) < 0.01 and abs(cy - by) < 0.01 for bx, by in bed_corners):
-                continue
-            ux, uy = cx - sx * r, cy - sy * r          # centre of the channel corner arc
-            k = r / math.sqrt(2)
-            a, b = (ux, cy), (cx, uy)                    # arc ends on the two channel edges
-            out.append([("line", a, (cx, cy)), ("line", (cx, cy), b),
-                        ("arc", b, (ux + sx * k, uy + sy * k), a)])
-    return out
-
-
 def cut_path(rect, placed, mods, slot, p):
     """Channel rectangle as a path (cut over the full depth) with its free corners rounded."""
     return bed_path(rect, _channel_corner_radii(rect, placed, mods, slot, p), p)
