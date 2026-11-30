@@ -16,6 +16,9 @@ Postup, se kterým stačí méně kol úprav.
    - řádek s verzí ze závěrečného okna,
    - snímek shora a jeden šikmý,
    - při chybě celý text chyby, hlavně poslední řádek.
+9. **Ke každému snímku aspoň jedna věta.** „Tohle je špatně“, nebo „takhle to má být“. Snímek bez textu se dá vyložit obojím způsobem.
+10. **Neurčité slovo spojit s plochou a cílem.** „Zarovnané“, „souvislé“, „průchozí“ znamená víc věcí. Ve Fusion vyber plochu nebo hranu (zbarví se modře), pošli snímek a napiš o kolik nebo kam: „modrou plošku o 1,6 mm výš“, „až k horní ploše desky“, „až k sousední stěně“.
+11. **Celý cíl najednou.** Když se mění tvar ve více krocích, napiš na začátku všechno, co má platit, například: „kabel pod moduly, bloky souvislé až nahoru, všechny rohy 3 mm, žádné schody ani špičky“. Postupně přidávané požadavky mění předchozí a stejná místa se předělávají několikrát.
 
 ## Slovník
 

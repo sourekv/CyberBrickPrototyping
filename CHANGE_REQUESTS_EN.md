@@ -16,6 +16,9 @@ A way of asking that needs fewer rounds of changes.
    - the version line from the final message,
    - one view from the top and one at an angle,
    - on an error, the full error text, especially the last line.
+9. **At least one sentence with every screenshot.** "This is wrong" or "this is how it should be". A screenshot without text can be read either way.
+10. **Tie a vague word to a face and a target.** "Flush", "continuous", "passable" can mean several things. Select the face or edge in Fusion (it turns blue), send a screenshot and say by how much or where to: "the blue face 1.6 mm higher", "up to the top surface of the board", "up to the neighbouring wall".
+11. **The whole goal at once.** When a shape changes in several steps, state everything that must hold at the start, for example: "cable below the modules, blocks continuous up to the top, all corners 3 mm, no steps or cusps". Requirements added one by one change the earlier ones and the same spots get reworked several times.
 
 ## Vocabulary
 
