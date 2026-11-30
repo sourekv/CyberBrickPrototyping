@@ -23,7 +23,7 @@ Parametrické tištěné díly pro moduly Bambu Lab CyberBrick, generované skri
 |---|---|
 | `fusion/` | Fusion skripty výrobků a společný kód `fusion/common`: geometrie (`cb_geometry.py`), stavba ve Fusion a okno nastavení (`cb_fusion.py`), data a sítě modulů (`moduly/`) |
 | `scripts/` | příprava dat a kontroly, společné pro všechny výrobky |
-| `podklady/` | CAD od Bambu (`cad/`, stahuje `scripts/download_cad.ps1`), později `sound/` z projektu `cyberbrick_sound` |
+| `podklady/` | CAD od Bambu (`cad/`, stahuje `scripts/download_cad.ps1`) a `sound/`: štít a ozvučnice zvukového modulu z projektu `cyberbrick_sound` (`scripts/import_sound.py`) |
 | `nahledy/` | obrázky náhledů |
 
 ## Přejmenování složky

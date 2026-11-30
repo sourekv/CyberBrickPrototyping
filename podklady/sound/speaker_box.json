@@ -1,0 +1,73 @@
+{
+ "frame": "mm; box standing on its bottom, z = 0 the bottom, axis of the cylinder at x = y = 0",
+ "speaker": {
+  "rim_d": 39.7,
+  "depth": 20.65,
+  "note": "40 mm speaker, face up in the top of the box"
+ },
+ "boxes_ml": {
+  "15": {
+   "outer_d": 44.4,
+   "thread_d": 46.8,
+   "total_h": 39.176,
+   "with_cap_h": 49.476,
+   "cable_hole": {
+    "z": 20.676,
+    "d": 5.0,
+    "direction": "+x (through the wall, one side)"
+   },
+   "stl_extents": [
+    46.72,
+    46.64,
+    39.18
+   ]
+  },
+  "30": {
+   "outer_d": 44.4,
+   "thread_d": 46.8,
+   "total_h": 53.831,
+   "with_cap_h": 64.131,
+   "cable_hole": {
+    "z": 35.331,
+    "d": 5.0,
+    "direction": "+x (through the wall, one side)"
+   },
+   "stl_extents": [
+    46.72,
+    46.64,
+    53.83
+   ]
+  }
+ },
+ "cap": {
+  "d": 51.5,
+  "h": 10.0,
+  "opening_d": 37.0
+ },
+ "scad_values": {
+  "rim_d": 39.7,
+  "rim_t": 2.55,
+  "tabs_d": 39.97,
+  "speaker_h": 20.65,
+  "magnet_d": 34.45,
+  "basket_d": 35.5,
+  "tab_w": 23.26,
+  "box_volume_ml": 30.0,
+  "bottom": 3.0,
+  "fit": 0.4,
+  "notch_side": 1.0,
+  "notch_radial": 0.8,
+  "rim_proud": 0.3,
+  "cable_hole_d": 5.0,
+  "cable_hole_drop": 10.5,
+  "thread_len": 8.0,
+  "pitch": 2.5,
+  "thread_depth": 1.2,
+  "thread_gap": 0.35,
+  "thread_r": 23.4,
+  "cap_top": 2.0,
+  "cap_wall": 2.0,
+  "cap_opening_d": 37.0,
+  "chamfer": 0.6
+ }
+}

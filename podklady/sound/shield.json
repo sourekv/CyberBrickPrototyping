@@ -1,0 +1,769 @@
+{
+ "frame": "mm; origin = centre of the four mounting holes, x right, y up (seen from above), z = 0 bottom of the shield board",
+ "board": {
+  "outline": [
+   [
+    -14.5,
+    -13.5
+   ],
+   [
+    -14.5,
+    13.5
+   ],
+   [
+    -14.471,
+    13.793
+   ],
+   [
+    -14.386,
+    14.074
+   ],
+   [
+    -14.247,
+    14.333
+   ],
+   [
+    -14.061,
+    14.561
+   ],
+   [
+    -13.833,
+    14.747
+   ],
+   [
+    -13.574,
+    14.886
+   ],
+   [
+    -13.293,
+    14.971
+   ],
+   [
+    -13.0,
+    15.0
+   ],
+   [
+    13.0,
+    15.0
+   ],
+   [
+    13.293,
+    14.971
+   ],
+   [
+    13.574,
+    14.886
+   ],
+   [
+    13.833,
+    14.747
+   ],
+   [
+    14.061,
+    14.561
+   ],
+   [
+    14.247,
+    14.333
+   ],
+   [
+    14.386,
+    14.074
+   ],
+   [
+    14.471,
+    13.793
+   ],
+   [
+    14.5,
+    13.5
+   ],
+   [
+    14.5,
+    -13.5
+   ],
+   [
+    14.471,
+    -13.793
+   ],
+   [
+    14.386,
+    -14.074
+   ],
+   [
+    14.247,
+    -14.333
+   ],
+   [
+    14.061,
+    -14.561
+   ],
+   [
+    13.833,
+    -14.747
+   ],
+   [
+    13.574,
+    -14.886
+   ],
+   [
+    13.293,
+    -14.971
+   ],
+   [
+    13.0,
+    -15.0
+   ],
+   [
+    -13.0,
+    -15.0
+   ],
+   [
+    -13.293,
+    -14.971
+   ],
+   [
+    -13.574,
+    -14.886
+   ],
+   [
+    -13.833,
+    -14.747
+   ],
+   [
+    -14.061,
+    -14.561
+   ],
+   [
+    -14.247,
+    -14.333
+   ],
+   [
+    -14.386,
+    -14.074
+   ],
+   [
+    -14.471,
+    -13.793
+   ]
+  ],
+  "bbox": [
+   -14.5,
+   -15.0,
+   14.5,
+   15.0
+  ],
+  "w": 29.0,
+  "h": 30.0,
+  "thickness": 1.6
+ },
+ "holes": [
+  {
+   "ref": "MH1",
+   "x": -11.5,
+   "y": 12.0,
+   "d": 2.7
+  },
+  {
+   "ref": "MH2",
+   "x": 11.5,
+   "y": 12.0,
+   "d": 2.7
+  },
+  {
+   "ref": "MH3",
+   "x": -11.5,
+   "y": -12.0,
+   "d": 2.7
+  },
+  {
+   "ref": "MH4",
+   "x": 11.5,
+   "y": -12.0,
+   "d": 2.7
+  }
+ ],
+ "connectors": {
+  "J1": {
+   "what": "input S, V, G (servo cable to receiver port S4)",
+   "x": -2.54,
+   "y": 10.85,
+   "courtyard": [
+    -4.34,
+    9.05,
+    4.31,
+    21.4
+   ],
+   "opens_to": "top"
+  },
+  "J2": {
+   "what": "speaker, JST SH 1.0 mm 2-pin",
+   "x": 2.5,
+   "y": -11.85,
+   "courtyard": [
+    -0.4,
+    -15.13,
+    5.4,
+    -8.57
+   ],
+   "opens_to": "bottom"
+  }
+ },
+ "power_led": {
+  "ref": "LED1",
+  "x": -11.75,
+  "y": -0.05,
+  "note": "red power LED on the shield, beside the Zero (visible from above)"
+ },
+ "zero": {
+  "what": "ESP32-S3-Zero in the sockets J3 and J4 (not drawn in KiCad)",
+  "bbox": [
+   -9.0,
+   -11.75,
+   9.0,
+   11.75
+  ],
+  "z_bottom": 10.1,
+  "z_top": 11.1,
+  "usb_c": {
+   "edge": "top",
+   "x": 0.0,
+   "y": 11.75,
+   "w": 9.0,
+   "h": 3.3,
+   "overhang": 1.0,
+   "z_centre": 12.75
+  },
+  "buttons_zone": [
+   -9.0,
+   4.75,
+   9.0,
+   11.75
+  ],
+  "rgb_led": "status RGB LED on the top face of the Zero",
+  "approx": "Zero thickness, USB-C size and the Boot / Reset zone are typical values, not from the sources"
+ },
+ "parts": {
+  "C1": {
+   "footprint": "CP_EIA-6032-28_Kemet-C",
+   "value": "100u",
+   "side": "top",
+   "x": 12.0,
+   "y": -0.75,
+   "rot": 90.0,
+   "courtyard": [
+    10.15,
+    -4.5,
+    13.85,
+    3.0
+   ]
+  },
+  "C2": {
+   "footprint": "C_0805_2012Metric",
+   "value": "10u",
+   "side": "top",
+   "x": -2.67,
+   "y": -0.67,
+   "rot": 90.0,
+   "courtyard": [
+    -3.65,
+    -2.37,
+    -1.69,
+    1.03
+   ]
+  },
+  "C3": {
+   "footprint": "C_0603_1608Metric",
+   "value": "100n",
+   "side": "top",
+   "x": 0.53,
+   "y": -3.8,
+   "rot": 0.0,
+   "courtyard": [
+    -0.95,
+    -4.53,
+    2.01,
+    -3.07
+   ]
+  },
+  "C4": {
+   "footprint": "C_0603_1608Metric",
+   "value": "100p",
+   "side": "top",
+   "x": 1.89,
+   "y": -5.65,
+   "rot": 0.0,
+   "courtyard": [
+    0.41,
+    -6.38,
+    3.37,
+    -4.92
+   ]
+  },
+  "C5": {
+   "footprint": "C_0603_1608Metric",
+   "value": "100p",
+   "side": "top",
+   "x": 4.47,
+   "y": -6.73,
+   "rot": 90.0,
+   "courtyard": [
+    3.74,
+    -8.21,
+    5.2,
+    -5.25
+   ]
+  },
+  "C6": {
+   "footprint": "C_0603_1608Metric",
+   "value": "100n",
+   "side": "top",
+   "x": 2.89,
+   "y": -0.63,
+   "rot": 90.0,
+   "courtyard": [
+    2.16,
+    -2.11,
+    3.62,
+    0.85
+   ]
+  },
+  "C7": {
+   "footprint": "C_0603_1608Metric",
+   "value": "100n",
+   "side": "top",
+   "x": 4.73,
+   "y": -0.69,
+   "rot": 90.0,
+   "courtyard": [
+    4.0,
+    -2.17,
+    5.46,
+    0.79
+   ]
+  },
+  "D1": {
+   "footprint": "D_SOD-123",
+   "value": "Schottky 1A",
+   "side": "top",
+   "x": 2.66,
+   "y": 3.73,
+   "rot": 90.0,
+   "courtyard": [
+    1.51,
+    1.38,
+    3.81,
+    6.08
+   ]
+  },
+  "D2": {
+   "footprint": "D_SOD-123",
+   "value": "Schottky 1A",
+   "side": "top",
+   "x": -3.14,
+   "y": 3.43,
+   "rot": 0.0,
+   "courtyard": [
+    -5.49,
+    2.28,
+    -0.79,
+    4.58
+   ]
+  },
+  "F1": {
+   "footprint": "Fuse_1206_3216Metric",
+   "value": "0.5A PTC",
+   "side": "top",
+   "x": 1.28,
+   "y": 7.57,
+   "rot": 0.0,
+   "courtyard": [
+    -1.0,
+    6.45,
+    3.56,
+    8.69
+   ]
+  },
+  "FB1": {
+   "footprint": "L_0603_1608Metric",
+   "value": "ferrite 600R@100MHz",
+   "side": "top",
+   "x": 1.1,
+   "y": -7.47,
+   "rot": 0.0,
+   "courtyard": [
+    -0.38,
+    -8.2,
+    2.58,
+    -6.74
+   ]
+  },
+  "FB2": {
+   "footprint": "L_0603_1608Metric",
+   "value": "ferrite 600R@100MHz",
+   "side": "top",
+   "x": 3.85,
+   "y": -3.45,
+   "rot": 0.0,
+   "courtyard": [
+    2.37,
+    -4.18,
+    5.33,
+    -2.72
+   ]
+  },
+  "J1": {
+   "footprint": "PinHeader_1x03_P2.54mm_Horizontal",
+   "value": "Servo input S-V-G",
+   "side": "top",
+   "x": -2.54,
+   "y": 10.85,
+   "rot": 90.0,
+   "courtyard": [
+    -4.34,
+    9.05,
+    4.31,
+    21.4
+   ]
+  },
+  "J2": {
+   "footprint": "JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal",
+   "value": "Speaker JST SH 1.0",
+   "side": "top",
+   "x": 2.5,
+   "y": -11.85,
+   "rot": 0.0,
+   "courtyard": [
+    -0.4,
+    -15.13,
+    5.4,
+    -8.57
+   ]
+  },
+  "J3": {
+   "footprint": "PinSocket_1x09_P2.54mm_Vertical",
+   "value": "Zero left: 5V GND 3V3 IO1 IO2 IO3 IO4 IO5 IO6",
+   "side": "top",
+   "x": -7.62,
+   "y": 10.16,
+   "rot": 0.0,
+   "courtyard": [
+    -9.42,
+    -11.94,
+    -5.87,
+    11.96
+   ]
+  },
+  "J4": {
+   "footprint": "PinSocket_1x09_P2.54mm_Vertical",
+   "value": "Zero right: TX RX IO13..IO7 (unused)",
+   "side": "top",
+   "x": 7.62,
+   "y": 10.16,
+   "rot": 0.0,
+   "courtyard": [
+    5.82,
+    -11.94,
+    9.37,
+    11.96
+   ]
+  },
+  "JP1": {
+   "footprint": "SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm",
+   "value": "GAIN 15 dB",
+   "side": "top",
+   "x": -3.02,
+   "y": -13.28,
+   "rot": 0.0,
+   "courtyard": [
+    -4.67,
+    -14.53,
+    -1.37,
+    -12.03
+   ]
+  },
+  "JP2": {
+   "footprint": "SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm",
+   "value": "SD_MODE (L+R)/2",
+   "side": "top",
+   "x": -2.42,
+   "y": -8.57,
+   "rot": 0.0,
+   "courtyard": [
+    -4.07,
+    -9.82,
+    -0.77,
+    -7.32
+   ]
+  },
+  "LED1": {
+   "footprint": "LED_0603_1608Metric",
+   "value": "green",
+   "side": "top",
+   "x": -11.75,
+   "y": -0.05,
+   "rot": 90.0,
+   "courtyard": [
+    -12.48,
+    -1.53,
+    -11.02,
+    1.43
+   ]
+  },
+  "R1": {
+   "footprint": "R_0603_1608Metric",
+   "value": "1k",
+   "side": "top",
+   "x": -2.95,
+   "y": 7.93,
+   "rot": 0.0,
+   "courtyard": [
+    -4.43,
+    7.2,
+    -1.47,
+    8.66
+   ]
+  },
+  "R2": {
+   "footprint": "R_0603_1608Metric",
+   "value": "100k",
+   "side": "top",
+   "x": -4.77,
+   "y": 0.43,
+   "rot": 90.0,
+   "courtyard": [
+    -5.5,
+    -1.05,
+    -4.04,
+    1.91
+   ]
+  },
+  "R3": {
+   "footprint": "R_0603_1608Metric",
+   "value": "1k",
+   "side": "top",
+   "x": -11.75,
+   "y": 3.15,
+   "rot": 90.0,
+   "courtyard": [
+    -12.48,
+    1.67,
+    -11.02,
+    4.63
+   ]
+  },
+  "R4": {
+   "footprint": "R_0603_1608Metric",
+   "value": "100k",
+   "side": "top",
+   "x": -6.53,
+   "y": -13.28,
+   "rot": 0.0,
+   "courtyard": [
+    -8.01,
+    -14.01,
+    -5.05,
+    -12.55
+   ]
+  },
+  "R5": {
+   "footprint": "R_0603_1608Metric",
+   "value": "1M",
+   "side": "top",
+   "x": -2.6,
+   "y": -10.93,
+   "rot": 0.0,
+   "courtyard": [
+    -4.08,
+    -11.66,
+    -1.12,
+    -10.2
+   ]
+  },
+  "R6": {
+   "footprint": "R_0402_1005Metric",
+   "value": "33R",
+   "side": "top",
+   "x": -0.85,
+   "y": -1.45,
+   "rot": 90.0,
+   "courtyard": [
+    -1.32,
+    -2.38,
+    -0.38,
+    -0.52
+   ]
+  },
+  "R7": {
+   "footprint": "R_0402_1005Metric",
+   "value": "33R",
+   "side": "top",
+   "x": -5.03,
+   "y": -8.23,
+   "rot": 90.0,
+   "courtyard": [
+    -5.5,
+    -9.16,
+    -4.56,
+    -7.3
+   ]
+  },
+  "R8": {
+   "footprint": "R_0402_1005Metric",
+   "value": "33R",
+   "side": "top",
+   "x": -5.02,
+   "y": -10.45,
+   "rot": 90.0,
+   "courtyard": [
+    -5.49,
+    -11.38,
+    -4.55,
+    -9.52
+   ]
+  },
+  "TP1": {
+   "footprint": "TestPoint_Pad_D1.0mm",
+   "value": "5V",
+   "side": "bottom",
+   "x": -5.6,
+   "y": -14.15,
+   "rot": 0.0,
+   "courtyard": [
+    -6.6,
+    -15.15,
+    -4.6,
+    -13.15
+   ]
+  },
+  "TP2": {
+   "footprint": "TestPoint_Pad_D1.0mm",
+   "value": "3V3",
+   "side": "bottom",
+   "x": -3.6,
+   "y": -14.15,
+   "rot": 0.0,
+   "courtyard": [
+    -4.6,
+    -15.15,
+    -2.6,
+    -13.15
+   ]
+  },
+  "TP3": {
+   "footprint": "TestPoint_Pad_D1.0mm",
+   "value": "GND",
+   "side": "bottom",
+   "x": -1.6,
+   "y": -14.15,
+   "rot": 0.0,
+   "courtyard": [
+    -2.6,
+    -15.15,
+    -0.6,
+    -13.15
+   ]
+  },
+  "TP4": {
+   "footprint": "TestPoint_Pad_D1.0mm",
+   "value": "IO1",
+   "side": "bottom",
+   "x": 0.4,
+   "y": -14.15,
+   "rot": 0.0,
+   "courtyard": [
+    -0.6,
+    -15.15,
+    1.4,
+    -13.15
+   ]
+  },
+  "TP5": {
+   "footprint": "TestPoint_Pad_D1.0mm",
+   "value": "BCLK",
+   "side": "bottom",
+   "x": 2.4,
+   "y": -14.15,
+   "rot": 0.0,
+   "courtyard": [
+    1.4,
+    -15.15,
+    3.4,
+    -13.15
+   ]
+  },
+  "TP6": {
+   "footprint": "TestPoint_Pad_D1.0mm",
+   "value": "LRC",
+   "side": "bottom",
+   "x": 4.4,
+   "y": -14.15,
+   "rot": 0.0,
+   "courtyard": [
+    3.4,
+    -15.15,
+    5.4,
+    -13.15
+   ]
+  },
+  "TP7": {
+   "footprint": "TestPoint_Pad_D1.0mm",
+   "value": "DIN",
+   "side": "bottom",
+   "x": 6.4,
+   "y": -14.15,
+   "rot": 0.0,
+   "courtyard": [
+    5.4,
+    -15.15,
+    7.4,
+    -13.15
+   ]
+  },
+  "TVS1": {
+   "footprint": "D_SOD-323",
+   "value": "ESD diode 5 V",
+   "side": "top",
+   "x": -2.98,
+   "y": 5.89,
+   "rot": 0.0,
+   "courtyard": [
+    -4.58,
+    4.94,
+    -1.38,
+    6.84
+   ]
+  },
+  "U1": {
+   "footprint": "TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm",
+   "value": "MAX98357AETE+",
+   "side": "top",
+   "x": -3.41,
+   "y": -4.84,
+   "rot": 90.0,
+   "courtyard": [
+    -5.51,
+    -6.94,
+    -1.31,
+    -2.74
+   ]
+  }
+ },
+ "heights": {
+  "stl_bounds": [
+   [
+    -14.5,
+    -15.0,
+    -1.505
+   ],
+   [
+    14.5,
+    20.89,
+    10.095
+   ]
+  ],
+  "parts_top_z": 10.095,
+  "parts_bottom_z": -1.505,
+  "note": "from the KiCad STL of the shield with its parts (without the Zero); z = 0 bottom of the board"
+ }
+}
