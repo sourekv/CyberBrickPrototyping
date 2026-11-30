@@ -38,7 +38,7 @@ Where to place each module (offset of the PCB centre from the slot centre, X to 
 3. Changes: run the script again while the generated design is active. The window offers its values; change what is needed and Generate. In an empty design it offers the defaults from `layout.py`. The values are also stored in the design as parameters (Modify > Change Parameters).
 4. Components: `Deska_ovladace` (remote board, body `Deska`), test pieces `Zkusebni_dil_...` and `Ukazka_osazeni` (sample fitting, a preview of the parts only, orange, do not print). The sample uses simplified meshes from STL (fast and small); with ShowModules 2 bodies from STEP.
 5. Printing: right click on the body `Deska` > Save As Mesh.
-6. Test pieces: the script creates a separate piece for each part used on the board, each type once: `Zkusebni_dil_Pozice` (slot: screw holes and PCB clearance, 45 x 48 mm), `Zkusebni_dil_Vypinac` (switch, 31 x 43 mm), `Zkusebni_dil_Baterie_14500` (bed with strap, 62 x 39 mm) and `Zkusebni_dil_Box_AAA` (74 x 48 mm). Component and body have the same name, they lie in a column to the right of the board and use the same parameters. Printing: right click on the body > Save As Mesh, file name the same as the body (`check_stl.py` finds all `Zkusebni_dil*.stl`). TestPiece 0 = no test pieces.
+6. Test pieces: the script creates a separate piece for each part used on the board, each type once: `Zkusebni_dil_Pozice` (slot: screw holes and PCB clearance, 45 x 48 mm), `Zkusebni_dil_Vypinac` (switch, 31 x 43 mm), `Zkusebni_dil_Baterie_14500` (bed with strap, 62 x 39 mm) and `Zkusebni_dil_Box_AAA` (74 x 48 mm). Component and body have the same name, they lie in a column to the right of the board and use the same parameters. Printing: right click on the body > Save As Mesh, file name the same as the body (`check_stl.py` finds all `Zkusebni_dil*.stl`). TestPiece 0 = no test pieces, TestPiece 2 = all four pieces, even when the part is not on the board (for example the AAA box for a board with two 14500 batteries).
 7. Sample fitting from STEP (ShowModules 2), once beforehand: the Bambu STEP files have a different origin and orientation than the STL files the board was computed from. Therefore:
    1. In Fusion add and run the script `fusion/CyberBrick_StepExport` (as in step 1). It imports the STEP of each module and saves it as STL to `podklady/step_stl` (a few minutes, it opens and closes temporary designs).
    2. Run `python scripts/align_step.py`. It matches each STEP to the original STL and writes the transform to `moduly/moduly.json`; it prints the deviation (should be below 0.2 mm).
@@ -135,7 +135,7 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | StrapDepth | 1.5 mm | depth of the strap groove on the bottom of the board; the battery lies this much higher |
 | BatteryChamfer | 1 mm | chamfer of the top edge of the battery bed and the strap slots, 0 = none |
 | StrapRound | 0.8 mm | radius of the edge where the strap bends into the groove, 0 = none |
-| TestPiece | 1 | test pieces to the right of the board: 0 = none, 1 = a separate piece for each part used on the board (slot, switch, 14500 battery, AAA box; each type only once) |
+| TestPiece | 1 | test pieces to the right of the board: 0 = none, 1 = a separate piece for each part used on the board (each type only once), 2 = all pieces (slot, switch, 14500 battery, AAA box), even those not on the board |
 
 ## Scripts
 

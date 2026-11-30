@@ -50,7 +50,7 @@ PARAMS = {        # name: (default, unit, comment)
     "StrapDepth": (1.5, "mm", "Hloubka drazky pro pasek na spodku desky (o tolik vys lezi baterie)"),
     "BatteryChamfer": (1.0, "mm", "Zkoseni horni hrany luzka baterie a otvoru pro pasek (0 = bez)"),
     "StrapRound": (0.8, "mm", "Zaobleni hrany, pres kterou se pasek ohyba do drazky (0 = bez)"),
-    "TestPiece": (1, "", "Zkusebni dily vedle desky: 0 = zadne, 1 = samostatny dil na kazdou soucast pouzitou na desce (pozice, vypinac, baterie 14500, box AAA)"),
+    "TestPiece": (1, "", "Zkusebni dily vedle desky: 0 = zadne, 1 = samostatny dil na kazdou soucast pouzitou na desce, 2 = vsechny dily (pozice, vypinac, baterie 14500, box AAA) i kdyz nejsou na desce"),
 }
 
 BATTERY_CODES = {1: "BAT", 2: "AAA"}
@@ -93,8 +93,9 @@ DIALOG_CHOICES = {
     "BatteryLeft": BATTERY_CHOICES,
     "BatteryRight": BATTERY_CHOICES,
     "ShowModules": ["ne, jen deska", "zjednodušené meshe (rychlé)", "tělesa ze STEP (přesné)"],
+    "TestPiece": ["žádné", "díly použité na desce", "všechny díly (i box AAA, 14500, vypínač)"],
 }
-DIALOG_CHECKS = ["TestPiece", "Strap", "Passages", "RectOutline"]       # 0 / 1
+DIALOG_CHECKS = ["Strap", "Passages", "RectOutline"]       # 0 / 1
 DIALOG_LIMITS = {"SlotColumns": (0, 10), "SlotRows": (0, 10), "SwitchCount": (0, 3)}
 DIALOG_GROUPS = [
     ("Sestava", True, ["SlotColumns", "SlotRows", "BatteryLeft", "BatteryRight", "SwitchCount",
@@ -133,10 +134,13 @@ TEST_NAMES = {"SLOT": "Pozice", "SW": "Vypinac", "BAT": "Baterie_14500", "AAA": 
 
 
 def test_pieces(mods, slot, p):
-    """Parts used on the board, each once, in the order slot, switch, 14500, AAA box: one separate
-    test piece is made for each of them (TestPiece 1)."""
-    if int(round(p.get("TestPiece", 0))) < 1:
+    """Parts for the separate test pieces, each once, in the order slot, switch, 14500, AAA box:
+    TestPiece 1 = the parts used on the board, 2 = all of them."""
+    mode = int(round(p.get("TestPiece", 0)))
+    if mode < 1:
         return []
+    if mode >= 2:
+        return list(TEST_NAMES)
     used = {q["code"] for q in layout(mods, slot, p)[0]}
     return [c for c in TEST_NAMES if c in used]
 
