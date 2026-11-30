@@ -99,6 +99,8 @@ It checks that the box fits the bed and the strap holds it.
 
 ## Parameters
 
+The default values of the Výroba (manufacturing) group (screw holes, clearance, strap) were verified by printing a full board on 30 Nov 2026: the modules, the switch and the battery with the strap fit without changes.
+
 | Parameter | Default | Meaning |
 |---|---|---|
 | SlotColumns | 4 | number of slot columns |

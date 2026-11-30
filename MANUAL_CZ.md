@@ -97,6 +97,8 @@ Ověří se, že box jde do lůžka a pásek ho drží.
 
 ## Parametry
 
+Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověřené tiskem celé desky 30. 11. 2026: moduly, vypínač i baterie s páskem sedí bez úprav.
+
 | Parametr | Výchozí | Význam |
 |---|---|---|
 | SlotColumns | 4 | počet sloupců pozic |
