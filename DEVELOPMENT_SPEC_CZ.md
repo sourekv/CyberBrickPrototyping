@@ -1,0 +1,148 @@
+# Zadání: rozvoj projektu a platforma pro zvukový modul
+
+Česky | [English](DEVELOPMENT_SPEC_EN.md)
+
+Stav 30. 11. 2026. Zadání pro další práci: přejmenování projektu, společný kód pro více výrobků, rozvoj dálkového ovladače a nový výrobek, platforma pro testování zvukového modulu z projektu `cyberbrick_sound`.
+
+## Cíl
+
+1. Z projektu „CyberBrick Prototyping Remote Control“ se stane společný projekt pro tištěné díly CyberBrick s více výrobky. První dva: **dálkový ovladač** (hotový, ověřený tiskem) a **platforma pro testování zvukového modulu** (nová).
+2. Výrobky sdílejí kód, data modulů a kontrolní skripty ve `fusion/common` a `scripts/`. Každý výrobek má vlastní Fusion skript, okno nastavení a verzi.
+3. Ovladač se přesunem nezmění: deska i zkušební díly vyjdou stejně jako ve verzi z6.
+
+## Výchozí stav
+
+**Dálkový ovladač** (`fusion/CyberBrick_Remote`, verze z6):
+
+- Celá výchozí deska je vytištěná a osazená. Moduly, vypínač i baterie 14500 s páskem sedí, výchozí hodnoty skupiny Výroba platí.
+- Ověřené jsou i zkušební díly Box AAA a Pozice se zvýšenými bloky (CableGap 4,5 mm).
+- Data modulů: `moduly/moduly.json`, `moduly/pozice.json` a zjednodušené sítě `moduly/*.stl`. Vyrábí je `scripts/prepare_modules.py` a `scripts/prepare_slot.py` z oficiálních CAD od Bambu (`scripts/download_cad.ps1`).
+
+**Zvukový modul** (projekt `..\cyberbrick_sound`, samostatný git, licence hardware CERN-OHL-S-2.0):
+
+- Štít rev A: deska 29 x 30 mm, čtyři díry 2,7 mm s roztečí 23,0 x 24,0 mm, 3 mm od okrajů. Je to **stejný půdorys a stejné díry jako štít přijímače XA004**.
+- Na štítu sedí v patici ESP32-S3-Zero (18 x 23,5 mm), celá sestava je vysoká asi 14 mm.
+- J1 je pravoúhlý kolík S, V, G na straně s USB. Kabel z něj vede do konektoru S4 přijímače a přivádí data i napájení.
+- J2 je JST SH 1,0 mm pro reproduktor, na protější straně. Kabel IC007 má 20 cm.
+- USB-C a tlačítka Boot/Reset desky Zero musí zůstat přístupné. Stavová RGB LED a červená LED napájení mají být vidět.
+- Ozvučnice pro 40mm reproduktor (`hardware/speaker_box/`): válec se závitovým víčkem, průměr 46,7 mm, výška 53,8 mm (30 ml) nebo 39,2 mm (15 ml), víčko 51,5 x 10 mm. Kabel vychází bokem.
+- Odběr modulu je asi 57 mA naprázdno a 105 mA při plném plynu, napájení jde z konektoru S4 přijímače (4,94 V).
+
+**Přijímač XA003 + XA004**: model CAD stahuje `scripts/download_cad.ps1` (commit 9102038). Půdorys je 29 x 30 mm, výška sestavy 21,5 mm.
+
+## Etapa 1: přejmenování projektu
+
+Nový název: **`CyberBrickPrototyping`**, složka `..\CyberBrickPrototyping`.
+
+1. Složku přejmenovat ve chvíli, kdy v ní neběží žádná konverzace Claude ani Fusion. Git historie zůstane, protože se přejmenuje celá složka i s `.git`.
+2. Ve Fusion odpojit `fusion/CyberBrick_Remote` a `fusion/CyberBrick_StepExport` ze staré cesty a znovu připojit z nové (Scripts and Add-Ins > ikona +).
+3. Paměť Claude pro projekt je uložená podle cesty ke složce. Soubory z `%USERPROFILE%\.claude\projects\<path>\memory\` zkopírovat do složky nové cesty a pokračovat v konverzaci otevřené v nové složce.
+4. Dokumentaci rozdělit:
+   - `README_CZ.md` / `README_EN.md`: přehled projektu, seznam výrobků, společné části a odkazy;
+   - `MANUAL_CZ.md` / `MANUAL_EN.md` zůstane návodem k dálkovému ovladači, nadpis „Dálkový ovladač“;
+   - nový návod `SOUND_PLATFORM_CZ.md` / `SOUND_PLATFORM_EN.md`;
+   - `CHANGE_REQUESTS` a `LAYOUT_EDITING` platí pro oba výrobky, slovník doplnit o nové pojmy.
+5. Absolutní cesty ve skriptech a dokumentech nahradit relativními. Výskyty najde `git grep "Prototyping Remote"`.
+6. Ve výchozích hodnotách Fusion se nic nemění. Komponenty `Deska_ovladace` a `Zkusebni_dil_...` zůstanou, jak jsou.
+
+Hotovo, když: skripty ve Fusion jdou spustit z nové cesty, `git log` ukazuje celou historii a v repozitáři nezůstala stará cesta.
+
+## Etapa 2: společný kód `fusion/common`
+
+Fusion načítá skript jen z jeho vlastní složky. Každý skript si proto na začátku přidá do `sys.path` složku `../common`.
+
+Přesune se do `fusion/common`:
+
+- data a sítě modulů: `moduly/` (`moduly.json`, `pozice.json`, `*.stl`);
+- geometrie a výpočty, které nejsou vázané na ovladač: obrysy cest (`cavity_path`, `flip_path`, `item_radii`), lůžko vypínače, lůžko baterie 14500 a boxu AAA, pásek, zaoblení a zkosení, kanály a zvýšené bloky;
+- stavba těles ve Fusion, která se opakuje: kreslení cest, vytažení, zaoblení, vzhled ukázky osazení, import sítí a STEP, okno nastavení (sestavené z `DIALOG_*` daného výrobku), závěrečné okno s verzí.
+
+Ve `fusion/CyberBrick_Remote` zůstane jen to, co patří ovladači: `layout.py` s PARAMS, PREVIEW, mřížkou pozic a umístěním baterií a skript, který z toho postaví desku.
+
+Skripty v `scripts/` zůstávají společné a dostanou parametr výrobku, kde je to potřeba (`check_stl.py`, `check_thin_top.py`, `cable_reach.py`, `preview_layout.py`).
+
+Pravidla:
+
+- **Ovladač se nesmí změnit.** Před přesunem uložit referenci: náhled `nahledy/rozlozeni.png`, výstup `check_thin_top.py` a síť desky a zkušebních dílů z náhledového výpočtu. Po přesunu porovnat. Ve Fusion pak jedno spuštění s výchozími hodnotami a STL porovnat s `Deska_ovladace.stl` z verze z6 (`check_stl.py`, odchylka 0).
+- `VERSION` ovladače se změní jen v textu (např. „2026-12 a, společný kód“). Geometrie zůstává z6.
+- `CyberBrick_StepExport` a `align_step.py` začnou pracovat se společnými daty modulů.
+
+Hotovo, když: ovladač vyjde stejně (porovnání výše) a druhý skript může načíst společné části bez kopírování.
+
+## Etapa 3: rozvoj dálkového ovladače
+
+Bez změny tvaru ověřeného tiskem. Body k rozhodnutí jsou označené.
+
+1. **Ovládání pro zvukový modul.** Konfigurace kamionu `Truck_with_Engine_Sound_Data.json` používá tyto ovládací prvky:
+   - L3 (levá páčka nahoru a dolů): plyn;
+   - L1 (levý třípolohový přepínač na rameni): zapalování;
+   - R1 (pravá páčka na rameni): klakson;
+   - L2: automatický start programu na přijímači;
+   - K1 dlouze: ruční start programu.
+
+   Na prototypovém ovladači odpovídá třípolohovému přepínači kolébka XA010, páčce joystick. Přidat do PREVIEW ukázkové osazení „Zvuk“: dvouosý joystick (L2, L3), kolébka (L1), jednoosý joystick nebo tlačítko (R1), tlačítko (K1) a vysílač. K tomu tabulku, který modul se zapojí do kterého konektoru vysílače. **K rozhodnutí:** jestli rozložení odpovídá skutečnému ovladači CyberBrick (levá a pravá strana), nebo stačí libovolné.
+2. **`cable_reach.py` pro obě baterie.** Teď počítá jen s první baterií.
+3. **Ukázka osazení ze STEP (ShowModules 2).** Postup existuje, ale zatím ho nikdo nespustil. Po etapě 2 spustit a ověřit odchylku pod 0,2 mm.
+4. **Nový typ lůžka „Pozice přijímače“** (vznikne pro platformu, viz etapa 4) může nabídnout i ovladač, třeba pro přijímač na stole při ladění. **K rozhodnutí:** jestli ho na ovladači chceš.
+
+## Etapa 4: platforma pro testování zvukového modulu
+
+Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREVIEW, DIALOG_*), komponenta `Platforma_zvuku`, zkušební díly `Zkusebni_dil_...` stejně jako u ovladače.
+
+**Účel:** zvukový modul běží na stole s přijímačem, reproduktorem a napájením, bez modelu. Platforma slouží k ladění firmwaru a zvukových sad, k měření odběru a k dlouhé zkoušce napájení (bod „Long power test with the motor running“ v `roadmap.md` projektu `cyberbrick_sound`).
+
+**Součásti a lůžka** (položky označené „k rozhodnutí“ ještě nejsou potvrzené):
+
+| Součást | Lůžko | Poznámka |
+|---|---|---|
+| Přijímač XA003 + XA004 | nová „pozice přijímače“: 29 x 30 mm, 4 díry pro M2,5 s roztečí 23 x 24 mm, dutina pod deskou pro vývody, zvýšené bloky podle CableGap | konektory S1 až S4, M1, M2 a napájecí vstup XH musí zůstat přístupné, vstup napájení z vypínače |
+| Štít zvukového modulu rev A | stejná pozice přijímače | J1 a USB-C k okraji desky, aby šel připojit kabel k počítači; J2 k ozvučnici; LED vidět shora |
+| Ozvučnice 30 ml nebo 15 ml | kolébka nebo kruhové lůžko pro válec 46,7 mm, pevně (pásek se suchým zipem jako u baterie, nebo objímka) | otvor reproduktoru volný; **k rozhodnutí:** ozvučnice ležící nebo stojící |
+| Baterie a vypínač | lůžka z ovladače (14500 s vypínačem XA007, nebo box AAA) | **k rozhodnutí:** typ a počet |
+| Motor nebo servo na M1 / S1 | volitelně | **k rozhodnutí:** pro zkoušku napájení s motorem v chodu |
+
+**Rozložení a kabely:**
+
+- Kabel z J1 do S4 je krátký, pozice přijímače a zvukového modulu leží vedle sebe a konektory k sobě. Kabel z J2 do ozvučnice má nejvýš 20 cm (IC007).
+- Kabely vedou kanály jako na ovladači, napájecí kabel z vypínače do přijímače zespodu nebo dutinou pod moduly (CableGap).
+- USB-C desky Zero vede k okraji platformy, aby šel zapojit kabel bez sundání modulu. Boot/Reset musí jít stisknout.
+- Ozvučnice nesmí být zakrytá a nesmí přenášet chvění do desek. **K rozhodnutí:** jestli ji oddělit pryží.
+
+**Parametry** (návrh, pojmenování jako u ovladače):
+
+| Parametr | Výchozí | Význam |
+|---|---|---|
+| SoundModules | 1 | počet zvukových modulů (každý s vlastním přijímačem) |
+| SpeakerBox | 30 | ozvučnice: 30 ml, 15 ml, 0 = jen reproduktor bez ozvučnice |
+| Battery | 1 | 0 žádná (napájení z USB), 1 = 14500 s vypínačem, 2 = box AAA |
+| Motor | 0 | 1 = lůžko pro motor nebo servo na zkoušku napájení |
+| CableGap, BedRound, Clearance, ScrewHoleDiameter a ostatní z Výroby | jako ovladač | stejné hodnoty ověřené tiskem |
+| TestPiece | 1 | zkušební díly: pozice přijímače, ozvučnice |
+
+**Podklady:**
+
+- přijímač: oficiální CAD (`podklady/cad/cad_remote_control_receiver-xa003-xa004`), zpracovat `prepare_modules.py` do `fusion/common/moduly`;
+- štít zvukového modulu: obrys a díry z `hardware/shield/shield.kicad_pcb` projektu `cyberbrick_sound`, výšky součástek z exportu STEP přes `kicad-cli` (jako v `tools/make_shield_3d_kicad.py`); zkopírovat do `podklady/` s poznámkou o původu a licenci CERN-OHL-S-2.0;
+- ozvučnice: rozměry ze `speaker_box.scad` a STL v `hardware/speaker_box/`.
+
+**Postup:**
+
+1. Náhled rozložení (`scripts/preview_layout.py` pro platformu) a schválení.
+2. Zkušební díl pozice přijímače, tisk a zkouška se štítem i přijímačem.
+3. Celá platforma ve Fusion, kontrola `check_stl.py` a `check_thin_top.py`, tisk.
+
+Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvučnice a napájení, kabely vedou v kanálech, USB-C a Boot/Reset jdou použít a modul hraje podle ovladače.
+
+## Etapa 5: propojení s projektem cyberbrick_sound
+
+- V `cyberbrick_sound` se platforma uvede v `docs/roadmap.md` (test fixture) a v `hardware/README.md` jako odkaz na tento projekt, ne jako kopie.
+- Rozměry štítu a ozvučnice se berou z `cyberbrick_sound`. Když se změní (štít rev B a další, nová ozvučnice), aktualizuje je skript v tomto projektu, ne ruční přepis.
+- **K rozhodnutí:** licence tohoto projektu. Platforma používá rozměry hardwaru pod CERN-OHL-S-2.0.
+
+## Otevřené otázky
+
+1. Součásti platformy: baterie, vypínač, motor nebo servo, jedna nebo dvě ozvučnice.
+2. Ozvučnice ležící, nebo stojící, a jestli ji oddělit od desky.
+3. Ukázkové osazení ovladače „Zvuk“: rozložení podle skutečného ovladače CyberBrick, nebo libovolné.
+4. Pozice přijímače i na ovladači.
+5. Licence projektu.

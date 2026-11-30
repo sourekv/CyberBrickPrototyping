@@ -1,0 +1,148 @@
+# Specification: project development and a sound module test platform
+
+[Česky](DEVELOPMENT_SPEC_CZ.md) | English
+
+State of 2026-11-30. Specification for the next work: renaming the project, shared code for several products, development of the remote control, and a new product: a platform for testing the sound module of the `cyberbrick_sound` project.
+
+## Goal
+
+1. "CyberBrick Prototyping Remote Control" becomes a shared project for printed CyberBrick parts with several products. The first two: the **remote control** (finished, verified by printing) and the **sound module test platform** (new).
+2. The products share code, module data and check scripts in `fusion/common` and `scripts/`. Each product has its own Fusion script, settings window and version.
+3. The move does not change the remote: the board and the test pieces come out the same as in version z6.
+
+## Starting point
+
+**Remote control** (`fusion/CyberBrick_Remote`, version z6):
+
+- The full default board has been printed and fitted. The modules, the switch and the 14500 battery with its strap fit, and the Výroba (manufacturing) defaults hold.
+- The Box AAA test piece and the Pozice (slot) test piece with raised blocks (CableGap 4.5 mm) are verified as well.
+- Module data: `moduly/moduly.json`, `moduly/pozice.json` and the simplified meshes `moduly/*.stl`. `scripts/prepare_modules.py` and `scripts/prepare_slot.py` make them from Bambu's official CAD (`scripts/download_cad.ps1`).
+
+**Sound module** (project `..\cyberbrick_sound`, its own git, hardware licence CERN-OHL-S-2.0):
+
+- Shield rev A: board 29 x 30 mm, four 2.7 mm holes 23.0 x 24.0 mm apart, 3 mm from the edges. This is **the same outline and the same holes as the XA004 receiver shield**.
+- An ESP32-S3-Zero (18 x 23.5 mm) sits on the shield in a socket; the whole stack is about 14 mm tall.
+- J1 is a right-angle S, V, G header at the USB end. Its cable goes to the receiver's S4 header and carries both data and power.
+- J2 is a JST SH 1.0 mm speaker connector at the opposite end. The IC007 cable is 20 cm long.
+- The Zero's USB-C and Boot/Reset buttons must stay reachable. The status RGB LED and the red power LED should be visible.
+- Speaker box for the 40 mm speaker (`hardware/speaker_box/`): a cylinder with a screw cap, diameter 46.7 mm, height 53.8 mm (30 ml) or 39.2 mm (15 ml), cap 51.5 x 10 mm. The cable leaves through the side.
+- The module draws about 57 mA idle and 105 mA at full throttle, powered from the receiver's S4 header (4.94 V).
+
+**Receiver XA003 + XA004**: `scripts/download_cad.ps1` fetches its CAD model (commit 9102038). Outline 29 x 30 mm, stack height 21.5 mm.
+
+## Stage 1: renaming the project
+
+New name: **`CyberBrickPrototyping`**, folder `..\CyberBrickPrototyping`.
+
+1. Rename the folder while no Claude conversation and no Fusion runs in it. The git history stays, because the whole folder is renamed including `.git`.
+2. In Fusion, unlink `fusion/CyberBrick_Remote` and `fusion/CyberBrick_StepExport` from the old path and link them again from the new one (Scripts and Add-Ins > + icon).
+3. Claude's project memory is stored by folder path. Copy the files from `%USERPROFILE%\.claude\projects\<path>\memory\` into the folder of the new path and continue the conversation opened in the new folder.
+4. Split the documentation:
+   - `README_CZ.md` / `README_EN.md`: project overview, list of products, shared parts and links;
+   - `MANUAL_CZ.md` / `MANUAL_EN.md` stays the remote control manual, titled "Remote control";
+   - a new manual `SOUND_PLATFORM_CZ.md` / `SOUND_PLATFORM_EN.md`;
+   - `CHANGE_REQUESTS` and `LAYOUT_EDITING` apply to both products; add the new terms to the glossary.
+5. Replace absolute paths in scripts and documents with relative ones. `git grep "Prototyping Remote"` finds them.
+6. Nothing changes in the Fusion defaults. The `Deska_ovladace` and `Zkusebni_dil_...` components stay as they are.
+
+Done when: the Fusion scripts run from the new path, `git log` shows the whole history and the old path is gone from the repository.
+
+## Stage 2: shared code in `fusion/common`
+
+Fusion loads a script only from its own folder. Each script therefore adds `../common` to `sys.path` at its start.
+
+Moved to `fusion/common`:
+
+- module data and meshes: `moduly/` (`moduly.json`, `pozice.json`, `*.stl`);
+- geometry and calculations not tied to the remote: path outlines (`cavity_path`, `flip_path`, `item_radii`), the switch bed, the 14500 and AAA box beds, the strap, fillets and chamfers, channels and raised blocks;
+- repeated Fusion body building: drawing paths, extrudes, fillets, the sample fitting appearance, mesh and STEP import, the settings window (built from the product's `DIALOG_*`), the final message box with the version.
+
+`fusion/CyberBrick_Remote` keeps only what belongs to the remote: `layout.py` with PARAMS, PREVIEW, the slot grid and the battery placement, and the script that builds the board from it.
+
+The scripts in `scripts/` stay shared and get a product argument where needed (`check_stl.py`, `check_thin_top.py`, `cable_reach.py`, `preview_layout.py`).
+
+Rules:
+
+- **The remote must not change.** Before the move save a reference: the preview `nahledy/rozlozeni.png`, the output of `check_thin_top.py` and the mesh of the board and test pieces from the preview calculation. Compare after the move. Then one Fusion run with the defaults and compare the STL with `Deska_ovladace.stl` of version z6 (`check_stl.py`, difference 0).
+- The remote's `VERSION` changes only in its text (for example "2026-12 a, shared code"). The geometry stays z6.
+- `CyberBrick_StepExport` and `align_step.py` switch to the shared module data.
+
+Done when: the remote comes out the same (comparison above) and a second script can load the shared parts without copying them.
+
+## Stage 3: developing the remote control
+
+No change to the shape verified by printing. Points to decide are marked.
+
+1. **Controls for the sound module.** The truck configuration `Truck_with_Engine_Sound_Data.json` uses these controls:
+   - L3 (left stick up and down): throttle;
+   - L1 (left 3-position shoulder switch): ignition;
+   - R1 (right shoulder stick): horn;
+   - L2: automatic start of the receiver program;
+   - K1 long press: manual start of the program.
+
+   On the prototyping remote the 3-position switch corresponds to the XA010 rocker and a stick to a joystick. Add a sample fitting "Zvuk" (sound) to PREVIEW: a dual-axis joystick (L2, L3), a rocker (L1), a single-axis joystick or a button (R1), a button (K1) and a transmitter. With it a table of which module plugs into which transmitter port. **To decide:** whether the layout follows the real CyberBrick remote (left and right side) or any layout will do.
+2. **`cable_reach.py` for both batteries.** It only looks at the first battery now.
+3. **Sample fitting from STEP (ShowModules 2).** The procedure exists but nobody has run it yet. Run it after stage 2 and check the deviation is below 0.2 mm.
+4. **The new "receiver slot" bed** (made for the platform, see stage 4) could be offered on the remote too, for example for a receiver on the desk while debugging. **To decide:** whether you want it on the remote.
+
+## Stage 4: sound module test platform
+
+A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PREVIEW, DIALOG_*), component `Platforma_zvuku`, test pieces `Zkusebni_dil_...` as on the remote.
+
+**Purpose:** the sound module runs on the desk with a receiver, a speaker and power, without a model. The platform is for debugging the firmware and the sound sets, measuring current, and the long power test (item "Long power test with the motor running" in the `cyberbrick_sound` `roadmap.md`).
+
+**Parts and beds** (items marked "to decide" are not confirmed yet):
+
+| Part | Bed | Note |
+|---|---|---|
+| Receiver XA003 + XA004 | new "receiver slot": 29 x 30 mm, 4 holes for M2.5 at 23 x 24 mm, cavity under the board for the leads, raised blocks by CableGap | the S1 to S4, M1, M2 headers and the XH power input must stay reachable, power input from the switch |
+| Sound module shield rev A | the same receiver slot | J1 and USB-C towards the platform edge so a PC cable can be plugged in; J2 towards the speaker box; LEDs visible from above |
+| Speaker box 30 ml or 15 ml | cradle or round bed for the 46.7 mm cylinder, held firmly (hook-and-loop strap as for the battery, or a clamp) | speaker opening free; **to decide:** box lying or standing |
+| Battery and switch | beds from the remote (14500 with the XA007 switch, or the AAA box) | **to decide:** type and count |
+| Motor or servo on M1 / S1 | optional | **to decide:** for the power test with the motor running |
+
+**Layout and cables:**
+
+- The cable from J1 to S4 is short: the receiver and sound module slots sit side by side with their connectors facing. The cable from J2 to the speaker box is at most 20 cm (IC007).
+- Cables run in channels as on the remote, the power cable from the switch to the receiver underneath or through the cavity below the modules (CableGap).
+- The Zero's USB-C points to the platform edge so a cable can be plugged in without removing the module. Boot/Reset must be pressable.
+- The speaker box must not be covered and must not pass vibration to the boards. **To decide:** whether to isolate it with rubber.
+
+**Parameters** (proposal, named as on the remote):
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| SoundModules | 1 | number of sound modules (each with its own receiver) |
+| SpeakerBox | 30 | speaker box: 30 ml, 15 ml, 0 = bare speaker without a box |
+| Battery | 1 | 0 none (powered from USB), 1 = 14500 with a switch, 2 = AAA box |
+| Motor | 0 | 1 = bed for a motor or servo for the power test |
+| CableGap, BedRound, Clearance, ScrewHoleDiameter and the rest of Výroba | as on the remote | the same values verified by printing |
+| TestPiece | 1 | test pieces: receiver slot, speaker box |
+
+**Sources:**
+
+- receiver: official CAD (`podklady/cad/cad_remote_control_receiver-xa003-xa004`), processed by `prepare_modules.py` into `fusion/common/moduly`;
+- sound module shield: outline and holes from `hardware/shield/shield.kicad_pcb` of `cyberbrick_sound`, part heights from a STEP export through `kicad-cli` (as in `tools/make_shield_3d_kicad.py`); copied into `podklady/` with a note on origin and the CERN-OHL-S-2.0 licence;
+- speaker box: dimensions from `speaker_box.scad` and the STLs in `hardware/speaker_box/`.
+
+**Procedure:**
+
+1. Layout preview (`scripts/preview_layout.py` for the platform) and approval.
+2. Receiver slot test piece, print and try with both the shield and the receiver.
+3. The whole platform in Fusion, checks `check_stl.py` and `check_thin_top.py`, print.
+
+Done when: the printed platform holds the receiver, the sound module, the speaker box and power, the cables run in channels, USB-C and Boot/Reset can be used and the module plays according to the remote.
+
+## Stage 5: link with the cyberbrick_sound project
+
+- In `cyberbrick_sound` the platform is mentioned in `docs/roadmap.md` (test fixture) and in `hardware/README.md` as a link to this project, not as a copy.
+- The shield and speaker box dimensions are taken from `cyberbrick_sound`. When they change (shield rev B and later, a new speaker box), a script in this project updates them, not a manual rewrite.
+- **To decide:** the licence of this project. The platform uses dimensions of hardware under CERN-OHL-S-2.0.
+
+## Open questions
+
+1. Parts of the platform: battery, switch, motor or servo, one or two speaker boxes.
+2. Speaker box lying or standing, and whether to isolate it from the board.
+3. The remote's "Zvuk" sample fitting: laid out like the real CyberBrick remote, or any layout.
+4. Receiver slot on the remote too.
+5. Project licence.
