@@ -6,6 +6,7 @@ $root = Join-Path $PSScriptRoot '..\podklady\cad'
 $files = @(
     'cad_multi-function_controller_core-xa003.zip',
     'cad_remote_control_transmitter-xa003-xa005.zip',
+    'cad_remote_control_receiver-xa003-xa004.zip',
     'cad_power_switch_board_with_2pin_xh2.54_connector-xa007.zip',
     'cad_momentary_button_with_2pin_sh1.0_connector-xa008.zip',
     'cad_single-axis_channel_joystick_with_3pin_sh1.0_connector-xa009.zip',
