@@ -29,6 +29,10 @@ PCB_MODULES = {
     "SW": ("Power Switch Board", 1, +1, 0, "Vypinac XA007"),
     # prijimac: kolikove listy S1..S4, M1, M2 a napajeni nahoru, jadro XA003 visi pod deskou XA004
     "RX": ("Remote Control Receiver-XA003-XA004", 1, +1, 0, "Prijimac XA003 + XA004"),
+    # LED hub: uzky prouzek 6 x 28 mm, v CAD stoji svisle (delka = CAD Z), soucastky na +Y
+    "LH": ("Connector-XA006", 1, +1, 2, "LED hub WS2812 XA006"),
+    # RGBW LED: desticka 6 x 6 mm tloustky 1 mm, LED a konektor IDC na +Y
+    "LED": ("IDC-KB003", 1, +1, 2, "RGBW LED WS2812 KB003", 1.0),
 }
 PCB_T = 1.6
 GRID = 0.25           # vertex clustering grid for the preview meshes (mm)
@@ -50,9 +54,12 @@ def to_board(R, origin):
 
 
 def find_step(stl):
-    """STEP file in the same CAD folder as the STL (path relative to the project root)."""
+    """STEP file in the same CAD folder as the STL (path relative to the project root). With more
+    STEP files in the folder (servo arms, motor with gearbox) the one with the same name wins."""
     top = CAD / stl.relative_to(CAD).parts[0]
     hits = [p for p in top.rglob("*") if p.suffix.lower() in (".stp", ".step")]
+    if len(hits) > 1:
+        hits = [p for p in hits if p.stem.strip() == stl.stem.strip()]
     return hits[0].relative_to(ROOT).as_posix() if len(hits) == 1 else None
 
 
@@ -73,7 +80,7 @@ def find_stl(pattern):
     return hits[0]
 
 
-def pcb_module(code, pattern, up_axis, up_sign, x_axis, label):
+def pcb_module(code, pattern, up_axis, up_sign, x_axis, label, pcb_t=PCB_T):
     stl = find_stl(pattern)
     m = trimesh.load_mesh(stl)
     n = m.face_normals[:, up_axis]
@@ -84,7 +91,7 @@ def pcb_module(code, pattern, up_axis, up_sign, x_axis, label):
     for level, a in zip(lv, m.area_faces[sel]):
         acc[round(float(level), 2)] = acc.get(round(float(level), 2), 0.0) + a
     top_level = max(acc, key=acc.get)
-    pair = [l for l in acc if abs(abs(l - top_level) - PCB_T) < 0.06]
+    pair = [l for l in acc if abs(abs(l - top_level) - pcb_t) < 0.06]
     other = max(pair, key=acc.get)
     lo_face = min(top_level, other) if up_sign > 0 else max(top_level, other)
     mid = (top_level + other) / 2
@@ -113,7 +120,7 @@ def pcb_module(code, pattern, up_axis, up_sign, x_axis, label):
     zmin, zmax = float(v[:, 2].min()), float(v[:, 2].max())
     return mesh, {
         "label": label, "kind": "pcb",
-        "w": round(float(hi[0] - lo[0]), 2), "h": round(float(hi[1] - lo[1]), 2), "pcb_t": PCB_T,
+        "w": round(float(hi[0] - lo[0]), 2), "h": round(float(hi[1] - lo[1]), 2), "pcb_t": pcb_t,
         "below": round(-zmin, 2), "above": round(zmax, 2), "holes": holes,
         "xy_extent": [round(float(x), 2) for x in (v[:, 0].min(), v[:, 1].min(), v[:, 0].max(), v[:, 1].max())],
         "stl": stl.relative_to(ROOT).as_posix(), "step": find_step(stl), "stl_to_board": to_board(R, origin),
@@ -194,6 +201,111 @@ def battery_aaa():
         "stl": stl.relative_to(ROOT).as_posix(), "step": find_step(stl), "stl_to_board": to_board(R, c)}
 
 
+def section_extent(m, axis, t):
+    """(min, max) corner of the section of mesh m by the plane axis = t, or None."""
+    n = np.eye(3)[axis]
+    s = m.section(plane_origin=n * t, plane_normal=n)
+    if s is None:
+        return None
+    v = np.asarray(s.vertices)
+    return v.min(0), v.max(0)
+
+
+def servo_9g():
+    """9g servo PG001/PG002: in CAD the shaft points to -Z. Board frame: shaft up (+Z), X = body
+    length (shaft at +x), Y across, Z = 0 at the underside of the mounting tabs (the tabs lie on
+    the platform, the body hangs in a pocket below)."""
+    stl = find_stl("Protection-PG002-PG001")
+    parts = trimesh.load_mesh(stl).split(only_watertight=False)
+    m = max(parts, key=lambda p: len(p.faces))              # case; the rest = screws and cable wires
+    b = m.bounds
+    ext = [(z, section_extent(m, 2, z)) for z in np.arange(b[0][2] + 0.05, b[1][2], 0.1)]
+    ext = [(z, e) for z, e in ext if e]
+    span = max(e[1][0] - e[0][0] for _, e in ext)
+    tab = [z for z, e in ext if e[1][0] - e[0][0] > span - 0.05]
+    tab_lo, tab_hi = min(tab) - 0.05, max(tab) + 0.05       # CAD z of the two tab faces
+    body = [e for z, e in ext if z > tab_hi + 0.5]
+    bx0, by0 = min(e[0][0] for e in body), min(e[0][1] for e in body)
+    bx1, by1 = max(e[1][0] for e in body), max(e[1][1] for e in body)
+    sh = [e for z, e in ext if z < b[0][2] + 2]             # shaft = the far (low z) end
+    sx = (min(e[0][0] for e in sh) + max(e[1][0] for e in sh)) / 2
+    sy = (min(e[0][1] for e in sh) + max(e[1][1] for e in sh)) / 2
+    sd = max(e[1][0] - e[0][0] for e in sh)
+    ex = np.array([-1.0, 0, 0]) if sx < (bx0 + bx1) / 2 else np.array([1.0, 0, 0])
+    ez = np.array([0, 0, -1.0])
+    R = np.vstack([ex, np.cross(ez, ex), ez])
+    c = np.array([(bx0 + bx1) / 2, (by0 + by1) / 2, tab_hi])
+    whole = trimesh.load_mesh(stl)
+    v = (whole.vertices - c) @ R.T
+    mesh = trimesh.Trimesh(v, whole.faces, process=False)
+    wires = [p for p in parts if p is not m and np.ptp(p.vertices, axis=0).max() > 10]
+    cable = None
+    if wires:
+        wv = (np.vstack([w.vertices for w in wires]) - c) @ R.T
+        cable = {"side": "+x" if wv[:, 0].max() > 0 else "-x", "z": round(float(wv[:, 2].mean()), 2),
+                 "y": round(float(wv[:, 1].mean()), 2)}
+    s = R @ (np.array([sx, sy, tab_hi]) - c)
+    return mesh, {
+        "label": "Servo 9g PG001 / PG002", "kind": "servo",
+        "w": round(float(bx1 - bx0), 2), "h": round(float(by1 - by0), 2),
+        "below": round(float(b[1][2] - tab_hi), 2), "above": round(float(tab_hi - b[0][2]), 2), "holes": [],
+        "tab": {"span": round(float(span), 2), "t": round(float(tab_hi - tab_lo), 2)},
+        "shaft": {"x": round(float(s[0]), 2), "y": round(float(s[1]), 2), "d": round(float(sd), 2)},
+        "cable": cable,
+        "xy_extent": [round(float(x), 2) for x in (v[:, 0].min(), v[:, 1].min(), v[:, 0].max(), v[:, 1].max())],
+        "stl": stl.relative_to(ROOT).as_posix(), "step": find_step(stl), "stl_to_board": to_board(R, c)}
+
+
+def motor_030():
+    """030 motor LA024: can with two flats; in CAD the axis is Y with the shaft at -Y. Board frame:
+    lies on a flat, X = axis with the shaft at +x, X = 0 in the middle of the can, Z = 0 on the flat."""
+    stl = find_stl("030 Micro DC Motor with SH1.0-LA024")
+    m = trimesh.load_mesh(stl)
+    b = m.bounds
+    size = b[1] - b[0]
+    ext = [(y, section_extent(m, 1, y)) for y in np.arange(b[0][1] + 0.05, b[1][1], 0.1)]
+    ext = [(y, e) for y, e in ext if e]
+    can = [y for y, e in ext if e[1][0] - e[0][0] > 0.95 * size[0] and e[1][2] - e[0][2] > 0.95 * size[2]]
+    y0, y1 = min(can) - 0.05, max(can) + 0.05
+    # shaft diameter: the thin part in front of the can (the boss right at the can is wider)
+    shaft_d = float(np.median([e[1][0] - e[0][0] for y, e in ext if y < y0]))
+    flat_ax, round_ax = (0, 2) if size[0] < size[2] else (2, 0)
+    ez = np.eye(3)[flat_ax]
+    ex = np.array([0, -1.0, 0])
+    R = np.vstack([ex, np.cross(ez, ex), ez])
+    c = (b[0] + b[1]) / 2
+    c[1] = (y0 + y1) / 2
+    c[flat_ax] = b[0][flat_ax]
+    v = (m.vertices - c) @ R.T
+    mesh = trimesh.Trimesh(v, m.faces, process=False)
+    return mesh, {
+        "label": "Motor 030 LA024", "kind": "motor",
+        "w": round(float(y1 - y0), 2), "h": round(float(size[round_ax]), 2),
+        "below": 0.0, "above": round(float(size[flat_ax]), 2), "holes": [],
+        "can": {"d": round(float(size[round_ax]), 2), "flats": round(float(size[flat_ax]), 2)},
+        "shaft": {"d": round(float(shaft_d), 2), "len": round(float(y0 - b[0][1]), 2)},
+        "rear": round(float(b[1][1] - y1), 2), "wire_side": "-x",
+        "xy_extent": [round(float(x), 2) for x in (v[:, 0].min(), v[:, 1].min(), v[:, 0].max(), v[:, 1].max())],
+        "stl": stl.relative_to(ROOT).as_posix(), "step": find_step(stl), "stl_to_board": to_board(R, c)}
+
+
+def motor_030_gear():
+    """030 motor with the gearbox (Reducer): CAD orientation kept (not checked yet), only moved so
+    that the bounding box is centred in X/Y with Z = 0 at its bottom."""
+    stl = find_stl("Reducer-LA024")
+    m = trimesh.load_mesh(stl)
+    b = m.bounds
+    size = b[1] - b[0]
+    R = np.eye(3)
+    c = np.array([(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2, b[0][2]])
+    mesh = trimesh.Trimesh(m.vertices - c, m.faces, process=False)
+    return mesh, {
+        "label": "Motor 030 s prevodovkou LA024", "kind": "part",
+        "w": round(float(size[0]), 2), "h": round(float(size[1]), 2),
+        "below": 0.0, "above": round(float(size[2]), 2), "holes": [],
+        "stl": stl.relative_to(ROOT).as_posix(), "step": find_step(stl), "stl_to_board": to_board(R, c)}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     old = {}
@@ -201,7 +313,8 @@ def main():
         old = json.loads((OUT / "moduly.json").read_text(encoding="utf-8"))
     data = {}
     items = [(k, (lambda k=k, a=a: pcb_module(k, *a))) for k, a in PCB_MODULES.items()]
-    items += [("BAT", battery_14500), ("AAA", battery_aaa)]
+    items += [("BAT", battery_14500), ("AAA", battery_aaa),
+              ("SRV", servo_9g), ("MOT", motor_030), ("MOTG", motor_030_gear)]
     for code, fn in items:
         mesh, info = fn()
         small = decimate(mesh)

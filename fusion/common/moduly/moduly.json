@@ -406,6 +406,102 @@
   ],
   "preview": "RX.stl"
  },
+ "LH": {
+  "label": "LED hub WS2812 XA006",
+  "kind": "pcb",
+  "w": 28.0,
+  "h": 6.0,
+  "pcb_t": 1.6,
+  "below": 0.04,
+  "above": 4.75,
+  "holes": [
+   [
+    -11.0,
+    0.0,
+    2.7
+   ]
+  ],
+  "xy_extent": [
+   -14.0,
+   -3.0,
+   14.0,
+   3.0
+  ],
+  "stl": "podklady/cad/cad_ws2812_led_hub_with_3pin_sh1.0_connector-xa006/WS2812 LED Light Adapter Board with 3Pin SH1.0 Connector-XA006/WS2812 LED Light Adapter Board with 3Pin SH1.0 Connector-XA006.stl",
+  "step": "podklady/cad/cad_ws2812_led_hub_with_3pin_sh1.0_connector-xa006/WS2812 LED Light Adapter Board with 3Pin SH1.0 Connector-XA006/WS2812 LED Light Adapter Board with 3Pin SH1.0 Connector-XA006.stp",
+  "stl_to_board": [
+   [
+    0.0,
+    0.0,
+    1.0,
+    -14.0
+   ],
+   [
+    1.0,
+    0.0,
+    0.0,
+    -128.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0,
+    -125.65
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "preview": "LH.stl"
+ },
+ "LED": {
+  "label": "RGBW LED WS2812 KB003",
+  "kind": "pcb",
+  "w": 6.0,
+  "h": 6.0,
+  "pcb_t": 1.0,
+  "below": 0.01,
+  "above": 2.91,
+  "holes": [],
+  "xy_extent": [
+   -3.0,
+   -3.0,
+   3.0,
+   3.0
+  ],
+  "stl": "podklady/cad/cad_ws2812_rgbw_led_with_0.8mm_idc-kb003/CAD_WS2812 RGBW LED with 0.8mm IDC-KB003/WS2812 RGBW LED with 0.8mm IDC-KB003.stl",
+  "step": "podklady/cad/cad_ws2812_rgbw_led_with_0.8mm_idc-kb003/CAD_WS2812 RGBW LED with 0.8mm IDC-KB003/WS2812 RGBW LED with 0.8mm IDC-KB003.stp",
+  "stl_to_board": [
+   [
+    0.0,
+    0.0,
+    1.0,
+    -3.0
+   ],
+   [
+    1.0,
+    0.0,
+    0.0,
+    -128.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0,
+    -126.55
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "preview": "LED.stl"
+ },
  "BAT": {
   "label": "Baterie 14500 7,4 V PC003",
   "kind": "battery",
@@ -488,5 +584,155 @@
    ]
   ],
   "preview": "AAA.stl"
+ },
+ "SRV": {
+  "label": "Servo 9g PG001 / PG002",
+  "kind": "servo",
+  "w": 22.9,
+  "h": 12.0,
+  "below": 16.32,
+  "above": 14.5,
+  "holes": [],
+  "tab": {
+   "span": 32.5,
+   "t": 2.3
+  },
+  "shaft": {
+   "x": 5.34,
+   "y": 0.0,
+   "d": 4.7
+  },
+  "cable": {
+   "side": "+x",
+   "z": -11.03,
+   "y": 0.0
+  },
+  "xy_extent": [
+   -16.25,
+   -6.0,
+   30.64,
+   6.0
+  ],
+  "stl": "podklady/cad/cad_9g_servo_motor_with_clutch_protection-pg002-pg001/CAD_9g Servo Motor with Clutch Protection-PG002-PG001/9g Servo Motor with Clutch Protection-PG002-PG001.stl",
+  "step": "podklady/cad/cad_9g_servo_motor_with_clutch_protection-pg002-pg001/CAD_9g Servo Motor with Clutch Protection-PG002-PG001/9g Servo Motor with Clutch Protection-PG002-PG001.stp",
+  "stl_to_board": [
+   [
+    1.0,
+    0.0,
+    0.0,
+    -138.436508
+   ],
+   [
+    0.0,
+    -1.0,
+    0.0,
+    165.210571
+   ],
+   [
+    0.0,
+    0.0,
+    -1.0,
+    15.389999
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "preview": "SRV.stl"
+ },
+ "MOT": {
+  "label": "Motor 030 LA024",
+  "kind": "motor",
+  "w": 18.6,
+  "h": 15.5,
+  "below": 0.0,
+  "above": 12.0,
+  "holes": [],
+  "can": {
+   "d": 15.5,
+   "flats": 12.0
+  },
+  "shaft": {
+   "d": 1.5,
+   "len": 8.4
+  },
+  "rear": 25.19,
+  "wire_side": "-x",
+  "xy_extent": [
+   -34.49,
+   -7.75,
+   17.7,
+   7.75
+  ],
+  "stl": "podklady/cad/cad_030_micro_dc_motor_with_sh1.0-la024/CAD_030 Micro DC Motor with SH1.0-LA024/030 Micro DC Motor with SH1.0-LA024.stl",
+  "step": "podklady/cad/cad_030_micro_dc_motor_with_sh1.0-la024/CAD_030 Micro DC Motor with SH1.0-LA024/030 Micro DC Motor with SH1.0-LA024 .stp",
+  "stl_to_board": [
+   [
+    0.0,
+    -1.0,
+    0.0,
+    119.607265
+   ],
+   [
+    0.0,
+    0.0,
+    -1.0,
+    7.75
+   ],
+   [
+    1.0,
+    0.0,
+    0.0,
+    -122.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "preview": "MOT.stl"
+ },
+ "MOTG": {
+  "label": "Motor 030 s prevodovkou LA024",
+  "kind": "part",
+  "w": 22.0,
+  "h": 26.1,
+  "below": 0.0,
+  "above": 78.94,
+  "holes": [],
+  "stl": "podklady/cad/cad_030_micro_dc_motor_with_sh1.0-la024/CAD_030 Micro DC Motor with SH1.0-LA024/030 Micro DC Motor with SH1.0 - Reducer-LA024.stl",
+  "step": "podklady/cad/cad_030_micro_dc_motor_with_sh1.0-la024/CAD_030 Micro DC Motor with SH1.0-LA024/030 Micro DC Motor with SH1.0 - Reducer-LA024.stp",
+  "stl_to_board": [
+   [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0,
+    -10.25
+   ],
+   [
+    0.0,
+    0.0,
+    1.0,
+    56.785465
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "preview": "MOTG.stl"
  }
 }

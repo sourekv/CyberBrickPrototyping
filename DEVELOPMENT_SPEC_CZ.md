@@ -133,6 +133,12 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
 **Podklady:**
 
 - **Stav 30. 11. 2026:** přijímač je v datech modulů jako `RX` (`prepare_modules.py`): deska XA004 29 x 30 mm, díry 2,7 mm na ±11,5 / ±12,0 mm, stejné jako u štítu zvukového modulu, takže oba sednou na stejné lůžko. Podle CAD jsou kolíkové lišty a konektory nad deskou (až 10,8 mm, hroty kolíků) a jádro XA003 visí pod ní (10,7 mm). Potvrzeno 30. 11. 2026: jádro XA003 je opravdu pod deskou XA004. Lůžko přijímače proto potřebuje pod deskou dutinu asi 11 mm (zvýšené bloky podle CableGap).
+- **Stav 30. 11. 2026:** serva, motory a světla jsou v datech modulů (CAD stahuje `download_cad.ps1`):
+  - `SRV` servo 9g PG001/PG002: tělo 22,9 x 12,0 mm, úchyty 32,5 mm tloušťky 2,3 mm. Rámec má Z = 0 na spodku úchytů a hřídel nahoře (o 5,3 mm mimo střed těla). Pod úchyty je 16,3 mm těla, nad nimi 14,5 mm. Kabel vychází na +X, 11 mm pod úchyty.
+  - `MOT` motor 030 LA024: plechovka 15,5 mm s ploškami na 12 mm, délka 18,6 mm. Hřídel má 1,5 x 8,4 mm, vzadu je 25 mm vývodů a konektoru SH1.0. Motor leží na plošce.
+  - `MOTG` motor 030 s převodovkou: 22 x 26 x 79 mm, orientace zatím převzatá z CAD.
+  - `LH` LED hub XA006: proužek 28 x 6 mm s jednou dírou 2,7 mm, součástky do 4,8 mm.
+  - `LED` RGBW LED KB003: destička 6 x 6 x 1 mm, celkem 2,9 mm.
 
 - přijímač: oficiální CAD (`podklady/cad/cad_remote_control_receiver-xa003-xa004`), zpracovat `prepare_modules.py` do `fusion/common/moduly`;
 - štít zvukového modulu a ozvučnice: převezme je skript `scripts/import_sound.py` z projektu `cyberbrick_sound` do `podklady/sound/` (viz etapa 5).

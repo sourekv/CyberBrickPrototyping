@@ -133,6 +133,12 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
 **Sources:**
 
 - **State 2026-11-30:** the receiver is in the module data as `RX` (`prepare_modules.py`): board XA004 29 x 30 mm, 2.7 mm holes at ±11.5 / ±12.0 mm, the same as the sound module shield, so both fit the same bed. According to the CAD the pin headers and connectors are above the board (up to 10.8 mm, pin tips) and the core XA003 hangs below it (10.7 mm). Confirmed 2026-11-30: the core XA003 really is below the board XA004. The receiver bed therefore needs a cavity of about 11 mm below the board (raised blocks as set by CableGap).
+- **State 2026-11-30:** servos, motors and lights are in the module data (CAD downloaded by `download_cad.ps1`):
+  - `SRV` 9g servo PG001/PG002: body 22.9 x 12.0 mm, tabs 32.5 mm, 2.3 mm thick. The frame has Z = 0 at the underside of the tabs and the shaft up (5.3 mm off the body centre). 16.3 mm of the body is below the tabs and 14.5 mm above them. The cable leaves at +X, 11 mm below the tabs.
+  - `MOT` 030 motor LA024: can 15.5 mm with flats at 12 mm, length 18.6 mm. The shaft is 1.5 x 8.4 mm, and there are 25 mm of leads and the SH1.0 connector at the rear. The motor lies on a flat.
+  - `MOTG` 030 motor with gearbox: 22 x 26 x 79 mm, orientation taken from the CAD for now.
+  - `LH` LED hub XA006: strip 28 x 6 mm with one 2.7 mm hole, parts up to 4.8 mm.
+  - `LED` RGBW LED KB003: board 6 x 6 x 1 mm, 2.9 mm in total.
 
 - receiver: official CAD (`podklady/cad/cad_remote_control_receiver-xa003-xa004`), processed by `prepare_modules.py` into `fusion/common/moduly`;
 - sound module shield and speaker box: taken over by the script `scripts/import_sound.py` from the `cyberbrick_sound` project into `podklady/sound/` (see stage 5).
