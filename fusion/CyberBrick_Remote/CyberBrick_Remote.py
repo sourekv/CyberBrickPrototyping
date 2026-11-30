@@ -34,7 +34,7 @@ if HERE not in sys.path:
 import layout as L          # noqa: E402
 
 MOD_DIR = os.path.join(HERE, "moduly")
-VERSION = "2026-11-30 y (zvysene bloky zaoblene stejne 3 mm, dutina vzdy pruchozi)"
+VERSION = "2026-11-30 z (zaobleni bloku az na dno kanalu, kde je hrana souvisla)"
 K = 0.1                     # mm -> cm (Fusion internal units)
 CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
 NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
@@ -239,57 +239,88 @@ def switch_beds(comp, body, mods, slot, items, p, warn):
     screw_holes(comp, body, z, holes, p, "Diry_vypinacu")
 
 
+def convex_vertical_edges(body, keep=None):
+    """Convex vertical straight edges of a body between two planar faces at about 90 degrees;
+    keep(mid, normal1, normal2) may reject an edge (positions in cm)."""
+    out = []
+    tol = 0.002
+    for e in body.edges:
+        if e.geometry.curveType != adsk.core.Curve3DTypes.Line3DCurveType:
+            continue
+        a, b = e.startVertex.geometry, e.endVertex.geometry
+        if abs(a.x - b.x) > tol or abs(a.y - b.y) > tol or e.faces.count != 2:
+            continue
+        fs = [e.faces.item(0), e.faces.item(1)]
+        if any(fc.geometry.surfaceType != adsk.core.SurfaceTypes.PlaneSurfaceType for fc in fs):
+            continue
+        mid = adsk.core.Point3D.create(a.x, a.y, (a.z + b.z) / 2)
+        ns = [fc.evaluator.getNormalAtPoint(mid)[1] for fc in fs]
+        if abs(ns[0].dotProduct(ns[1])) > 0.5:
+            continue                            # not a corner of about 90 degrees
+        d = ns[0].copy()
+        d.add(ns[1])
+        d.normalize()
+        d.scaleBy(0.01)                         # 0.1 mm diagonally away from the edge
+        probe = mid.copy()
+        probe.translateBy(d)
+        if body.pointContainment(probe) != adsk.fusion.PointContainment.PointOutsidePointContainment:
+            continue                            # concave
+        if keep is None or keep(mid, ns[0], ns[1]):
+            out.append(e)
+    return out
+
+
 def raised_blocks(comp, body, slots, placed, mods, slot, z, ph, p, warn):
     """The blocks with the holes rise up to the module PCB, CableGap above the top surface: the
     slot pocket is filled up again except the cavity, which stays open along the slot, so a cable
-    runs below the module through it. Built as a separate body, its convex vertical edges rounded
-    with one radius (BedRound), then joined to the board."""
-    sk = Sk(comp, z, "Bloky_pozic")
-    for q in slots:
-        sk.rect(*L.item_rect(q, mods, slot, p))
+    runs below the module through it. The blocks are rebuilt as separate bodies from the channel
+    floor up and joined to the board: their convex vertical corners are rounded with one radius
+    (BedRound) all the way down where the edge is free (a channel or the cavity on both sides),
+    above the top surface everywhere."""
+    H = p["BoardThickness"]
+    depth, _ = L.cavity_depth(slot["below"], p)
+    zf = z - depth                               # channel and cavity floor
+    top = z + ph
+    rects = [L.item_rect(q, mods, slot, p) for q in slots]
+    # the old blocks below the recess go, the new ones replace them
+    sk = Sk(comp, zf, "Bloky_pozic_puvodni")
+    for r in rects:
+        sk.rect(*r)
     sk.done()
-    f = extrude(comp, sk.profiles(), ph, NEW, None, "Bloky_pozic")
-    tools = [f.bodies.item(i) for i in range(f.bodies.count)]
-    sk = Sk(comp, z, "Dutiny_v_blocich")
+    extrude(comp, sk.profiles(), z - zf, CUT, body, "Bloky_pozic_puvodni")
+    tools = []
+    for name, z0, z1 in (("Bloky_pozic_spodek", zf, H), ("Bloky_pozic_vrsek", H, top)):
+        sk = Sk(comp, z0, name)
+        for r in rects:
+            sk.rect(*r)
+        sk.done()
+        f = extrude(comp, sk.profiles(), z1 - z0, NEW, None, name)
+        tools.append([f.bodies.item(i) for i in range(f.bodies.count)])
+    sk = Sk(comp, zf, "Dutiny_v_blocich")
     for q in slots:
         sk.path(L.cavity_path_sharp(slot, L.slot_cavity_key(q, placed, p), p), q["x"], q["y"])
     sk.done()
     ext = comp.features.extrudeFeatures
     inp = ext.createInput(sk.profiles(), CUT)
-    inp.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByReal(ph * K)),
+    inp.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByReal((top - zf) * K)),
                          adsk.fusion.ExtentDirections.PositiveExtentDirection)
-    inp.participantBodies = tools
+    inp.participantBodies = tools[0] + tools[1]
     ext.add(inp).name = "Dutiny_v_blocich"
-    tools = [b for b in comp.bRepBodies if b.name != body.name]    # the cut may split the bodies
+    lower = [b for b in comp.bRepBodies if b.name != body.name and b.boundingBox.maxPoint.z < (H + 0.01) * K]
+    upper = [b for b in comp.bRepBodies if b.name != body.name and b.boundingBox.minPoint.z > (H - 0.01) * K]
     rr = p.get("BedRound", 0.0)
     if rr > 0:
+        is_open = L.open_test(placed, mods, slot, p)
+
+        def free(mid, n1, n2):                   # empty space on both sides of the edge
+            return all(is_open((mid.x + n.x * 0.03) / K, (mid.y + n.y * 0.03) / K) for n in (n1, n2))
         edges = adsk.core.ObjectCollection.create()
-        tol = 0.002
-        for t in tools:
-            for e in t.edges:
-                if e.geometry.curveType != adsk.core.Curve3DTypes.Line3DCurveType:
-                    continue
-                a, b = e.startVertex.geometry, e.endVertex.geometry
-                if abs(a.x - b.x) > tol or abs(a.y - b.y) > tol or e.faces.count != 2:
-                    continue
-                fs = [e.faces.item(0), e.faces.item(1)]
-                if any(fc.geometry.surfaceType != adsk.core.SurfaceTypes.PlaneSurfaceType for fc in fs):
-                    continue
-                mid = adsk.core.Point3D.create(a.x, a.y, (a.z + b.z) / 2)
-                ns = []
-                for fc in fs:
-                    ok, n = fc.evaluator.getNormalAtPoint(mid)
-                    ns.append(n)
-                if abs(ns[0].dotProduct(ns[1])) > 0.5:
-                    continue                    # not a corner of about 90 degrees
-                d = ns[0].copy()
-                d.add(ns[1])
-                d.normalize()
-                d.scaleBy(0.01)                 # 0.1 mm diagonally away from the edge
-                probe = mid.copy()
-                probe.translateBy(d)
-                if t.pointContainment(probe) == adsk.fusion.PointContainment.PointOutsidePointContainment:
-                    edges.add(e)                # convex: the outside lies diagonally out
+        for b in lower:
+            for e in convex_vertical_edges(b, free):
+                edges.add(e)
+        for b in upper:
+            for e in convex_vertical_edges(b):
+                edges.add(e)
         if edges.count:
             try:
                 feats = comp.features.filletFeatures
@@ -299,8 +330,9 @@ def raised_blocks(comp, body, slots, placed, mods, slot, z, ph, p, warn):
             except Exception as ex:
                 warn.append(f"Zaobleni zvysenych bloku se nepodarilo ({ex}), rohy zustaly ostre")
     tc = adsk.core.ObjectCollection.create()
-    for t in tools:
-        tc.add(t)
+    for b in comp.bRepBodies:
+        if b.name != body.name:
+            tc.add(b)
     ci = comp.features.combineFeatures.createInput(body, tc)
     ci.operation = JOIN
     comp.features.combineFeatures.add(ci).name = "Bloky_k_desce"

@@ -507,6 +507,28 @@ def _cut_tests(placed, mods, slot, p):
     return rects, (lambda x, y: inside(rects, x, y)), (lambda x, y: inside(beds, x, y))
 
 
+def point_in_path(path, x, y):
+    """Point inside a closed path of lines and arcs (ray casting on its outline)."""
+    pts = path_outline(path)
+    inside = False
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            inside = not inside
+    return inside
+
+
+def open_test(placed, mods, slot, p):
+    """Test whether a point (x, y) below the top surface is empty space next to a raised block:
+    inside a cable channel or inside a slot cavity."""
+    _, in_cut, _ = _cut_tests(placed, mods, slot, p)
+    cavs = [(q["x"], q["y"], cavity_path_sharp(slot, slot_cavity_key(q, placed, p), p))
+            for q in placed if q["code"] == "SLOT"]
+
+    def test(x, y):
+        return in_cut(x, y) or any(point_in_path(c, x - qx, y - qy) for qx, qy, c in cavs)
+    return test
+
+
 def pocket_radii(q, placed, mods, slot, p):
     """Corner radii of the bed pocket as cut: a corner lying on the edge of a channel stays sharp
     (a rounded one would leave a thin blade between its arc and the channel edge); where it is an
