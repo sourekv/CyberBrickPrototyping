@@ -6,6 +6,7 @@ podklady/OneButtonRocker_3mf/
 
 # exporty z Fusion pro tisk (vznikaji znovu ze skriptu)
 /*.stl
+overeni/
 /*.3mf
 
 # Python

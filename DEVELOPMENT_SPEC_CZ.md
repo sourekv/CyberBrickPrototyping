@@ -69,7 +69,7 @@ Pravidla:
 
 Hotovo, když: ovladač vyjde stejně (porovnání výše) a druhý skript může načíst společné části bez kopírování.
 
-**Stav 30. 11. 2026:** přesun hotový, chybí jen ověření ve Fusion.
+**Stav 30. 11. 2026:** hotovo a ověřeno ve Fusion. Deska i čtyři zkušební díly vygenerované verzí 2026-12 a jsou shodné s exporty verze z6 (`scripts/compare_stl.py`: odchylka povrchu 0,0000 mm, stejný objem).
 
 - Ve `fusion/common` je `cb_geometry.py` (geometrie), `cb_fusion.py` (stavba ve Fusion, ukázka osazení, okno nastavení) a `moduly/`.
 - Ovladač si `layout.py` načítá pod vlastním jménem `layout_remote`, protože Fusion spouští všechny skripty v jednom Pythonu a druhý `layout.py` by se jinak zaměnil.
