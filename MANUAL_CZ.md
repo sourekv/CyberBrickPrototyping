@@ -100,7 +100,7 @@ Ověří se, že box jde do lůžka a pásek ho drží.
 
 ## Parametry
 
-Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověřené tiskem celé desky 30. 11. 2026: moduly, vypínač i baterie s páskem sedí bez úprav. Zkušební díl Box AAA (TestPiece 2) je ověřený tiskem téhož dne: krabička na baterie AAA sedí správně.
+Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověřené tiskem celé desky 30. 11. 2026: moduly, vypínač i baterie s páskem sedí bez úprav. Zkušební díl Box AAA (TestPiece 2) je ověřený tiskem téhož dne: krabička na baterie AAA sedí správně. Zkušební díl Pozice se zvýšenými bloky (CableGap 4,5 mm, verze z6) je také ověřený: napájecí kabel projde dutinou pod modulem a šrouby v blocích drží.
 
 | Parametr | Výchozí | Význam |
 |---|---|---|
