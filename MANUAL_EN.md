@@ -102,7 +102,7 @@ It checks that the box fits the bed and the strap holds it.
 
 ## Parameters
 
-The default values of the Výroba (manufacturing) group (screw holes, clearance, strap) were verified by printing a full board on 30 Nov 2026: the modules, the switch and the battery with the strap fit without changes.
+The default values of the Výroba (manufacturing) group (screw holes, clearance, strap) were verified by printing a full board on 30 Nov 2026: the modules, the switch and the battery with the strap fit without changes. The Box AAA test piece (TestPiece 2) was verified by print the same day: the AAA battery box fits correctly.
 
 | Parameter | Default | Meaning |
 |---|---|---|
