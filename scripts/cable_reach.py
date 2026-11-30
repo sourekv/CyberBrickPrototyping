@@ -1,6 +1,5 @@
 """Dosah kabelu baterie: delka privodu baterie 14500 z CAD a vzdalenosti od konce baterie
 k vypinaci a k vysilacum na vychozi desce (vzdusne i po hrane, X + Y)."""
-import json
 import math
 import sys
 from pathlib import Path
@@ -8,12 +7,13 @@ from pathlib import Path
 import trimesh
 
 ROOT = Path(__file__).resolve().parent.parent
-FUS = ROOT / "fusion" / "CyberBrick_Remote"
-sys.path.insert(0, str(FUS))
-import layout as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from product import load  # noqa: E402
+P = load(sys.argv)          # first argument: product (remote = default)
+L = P.L
 
-mods = json.loads((FUS / "moduly" / "moduly.json").read_text(encoding="utf-8"))
-slot = json.loads((FUS / "moduly" / "pozice.json").read_text(encoding="utf-8"))
+mods = P.mods
+slot = P.slot
 stl = next((ROOT / "podklady" / "cad").rglob("*Battery-PC003*.stl"))
 full_len = float(trimesh.load_mesh(stl).extents[1])
 lead = full_len - mods["BAT"]["w"]

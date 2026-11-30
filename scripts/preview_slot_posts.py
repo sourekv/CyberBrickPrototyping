@@ -1,5 +1,4 @@
 """Nahled jedne pozice: dutina, vyrezy pro vyvody, teleso sloupku a diry. Vystup: nahledy/pozice_sloupky.png"""
-import json
 import sys
 from pathlib import Path
 
@@ -8,11 +7,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent.parent
-FUS = ROOT / "fusion" / "CyberBrick_Remote"
-sys.path.insert(0, str(FUS))
-import layout as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from product import load  # noqa: E402
+P = load(sys.argv)          # first argument: product (remote = default)
+L = P.L
 
-slot = json.loads((FUS / "moduly" / "pozice.json").read_text(encoding="utf-8"))
+slot = P.slot
 p = L.defaults()
 x0, y0, x1, y1 = slot["env"]
 c, led = p["Clearance"], p["Ledge"]
@@ -25,7 +25,7 @@ for x, y in slot["holes"]:
 ax.set_aspect("equal")
 ax.autoscale()
 ax.set_title("Pozice: dutina jako jeden tvar (hneda), luzko (cara)", fontsize=9)
-mods = json.loads((FUS / "moduly" / "moduly.json").read_text(encoding="utf-8"))
+mods = P.mods
 m = mods["SW"]
 w, h = m["w"], m["h"]
 ax2.add_patch(plt.Rectangle((-w / 2 - c - 3, -h / 2 - c - 3), w + 2 * c + 6, h + 2 * c + 6, color="#f2c94c"))

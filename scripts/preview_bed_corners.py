@@ -12,9 +12,9 @@ from shapely.affinity import translate
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-sys.path.insert(0, str(ROOT / "fusion" / "CyberBrick_Remote"))
-import layout as L  # noqa: E402
+from product import load  # noqa: E402
 import prepare_slot as P  # noqa: E402
+L = load(name="remote").L
 
 s = json.loads((P.MOD / "pozice.json").read_text(encoding="utf-8"))
 p = L.defaults()

@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Circle
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD = ROOT / "fusion" / "CyberBrick_Remote" / "moduly"
+MOD = ROOT / "fusion" / "common" / "moduly"
 slot = json.loads((MOD / "pozice.json").read_text(encoding="utf-8"))
 mods = json.loads((MOD / "moduly.json").read_text(encoding="utf-8"))
 

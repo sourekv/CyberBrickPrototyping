@@ -3,7 +3,6 @@ a hleda material uzsi nez MIN_WALL mm. Vystup: seznam mist (x, y, plocha).
   nahore : luzka pozic a vypinacu, kanaly, zaobleni rohu, ctverce rohu u luzek, otvory pro pasek,
            luzko baterie,
   pod luzky: kanaly se zaoblenymi rohy, zaobleni rohu, dutiny pozic a vypinacu, luzko baterie."""
-import json
 import sys
 from pathlib import Path
 
@@ -11,13 +10,14 @@ from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
-FUS = ROOT / "fusion" / "CyberBrick_Remote"
-sys.path.insert(0, str(FUS))
-import layout as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from product import load  # noqa: E402
+P = load(sys.argv)          # first argument: product (remote = default)
+L = P.L
 
 MIN_WALL = 0.8
-mods = json.loads((FUS / "moduly" / "moduly.json").read_text(encoding="utf-8"))
-slot = json.loads((FUS / "moduly" / "pozice.json").read_text(encoding="utf-8"))
+mods = P.mods
+slot = P.slot
 
 
 def thin(name, outline, cuts):

@@ -1,5 +1,6 @@
 """Kontrola exportu z Fusion (STL): rozmery, uzavrenost, pocet teles a tenka mista v rezech.
-Pouziti: python scripts/check_stl.py [soubor.stl ...] (bez argumentu Deska_ovladace.stl a vsechny Zkusebni_dil*.stl)
+Pouziti: python scripts/check_stl.py [vyrobek] [soubor.stl ...]
+  bez souboru: hlavni dil vyrobku (remote = Deska_ovladace.stl) a vsechny Zkusebni_dil*.stl
 Tenke misto = material uzsi nez MIN_WALL mm v rezu v dane vysce."""
 import sys
 from pathlib import Path
@@ -9,6 +10,9 @@ import trimesh
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from product import PRODUCTS  # noqa: E402
+
 MIN_WALL = 0.8
 LEVELS = (1.0, 2.0, 4.0, 6.0, 7.5, 8.2, 8.8, 9.5, 9.9)
 
@@ -37,5 +41,7 @@ def check(path):
     return found
 
 
-files = [Path(a) for a in sys.argv[1:]] or [ROOT / "Deska_ovladace.stl"] + sorted(ROOT.glob("Zkusebni_dil*.stl"))
+args = sys.argv[1:]
+prod = args.pop(0) if args and args[0] in PRODUCTS else "remote"
+files = [Path(a) for a in args] or [ROOT / (PRODUCTS[prod]["board"] + ".stl")] + sorted(ROOT.glob("Zkusebni_dil*.stl"))
 sys.exit(1 if sum(check(f) for f in files) else 0)

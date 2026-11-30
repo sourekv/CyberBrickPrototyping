@@ -1,13 +1,13 @@
-"""Pripravi data modulu CyberBrick pro Fusion skript fusion/CyberBrick_Remote.
+"""Pripravi data modulu CyberBrick pro Fusion skripty vyrobku (spolecna data ve fusion/common/moduly).
 
 Pro kazdou soucastku z podklady/cad:
   - prevede STL do "ramce desky": X/Y = rovina desky plosneho spoje, stred desky v pocatku,
     Z nahoru, spodni plocha desky plosneho spoje Z = 0 (u baterii spodek tela Z = 0),
   - zmeri obrys desky (obdelnik), montazni diry (d 2.4-3.0 mm), presah soucastek pod a nad deskou,
-  - ulozi zjednoduseny nahled (shlukovani vrcholu) do fusion/CyberBrick_Remote/moduly/<kod>.stl,
+  - ulozi zjednoduseny nahled (shlukovani vrcholu) do fusion/common/moduly/<kod>.stl,
   - zapise cestu k STEP souboru (step) a prevod z puvodniho STL do ramce desky (stl_to_board,
     matice 4x4 v mm); prevod STEP -> deska dopocita scripts/align_step.py,
-  - vse zapise do fusion/CyberBrick_Remote/moduly/moduly.json.
+  - vse zapise do fusion/common/moduly/moduly.json.
 """
 import json
 from pathlib import Path
@@ -17,7 +17,7 @@ import trimesh
 
 ROOT = Path(__file__).resolve().parent.parent
 CAD = ROOT / "podklady" / "cad"
-OUT = ROOT / "fusion" / "CyberBrick_Remote" / "moduly"
+OUT = ROOT / "fusion" / "common" / "moduly"
 
 # kod: (vzor nazvu STL, osa kolmo k desce, smer "nahoru" +1/-1, osa X desky, popis)
 PCB_MODULES = {

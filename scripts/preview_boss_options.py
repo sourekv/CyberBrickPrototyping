@@ -1,6 +1,5 @@
 """Nahled moznosti spojeni sloupku a pruchodu pro kabely na dvou sousednich pozicich (pohled shora).
 Vystup: nahledy/moznosti_sloupku.png"""
-import json
 import sys
 from pathlib import Path
 
@@ -11,11 +10,12 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
-FUS = ROOT / "fusion" / "CyberBrick_Remote"
-sys.path.insert(0, str(FUS))
-import layout as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from product import load  # noqa: E402
+P = load(sys.argv)          # first argument: product (remote = default)
+L = P.L
 
-slot = json.loads((FUS / "moduly" / "pozice.json").read_text(encoding="utf-8"))
+slot = P.slot
 p = L.defaults()
 GAP, LED, EDGE = p["ModuleGap"], p["Ledge"], p["EdgeMargin"]
 BOSS_R, HOLE_R, RIB = p["BossDiameter"] / 2, p["ScrewHoleDiameter"] / 2, 1.6

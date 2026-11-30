@@ -1,6 +1,5 @@
 """Nahled desky ovladace s jednotnymi pozicemi (stejny layout.py jako Fusion skript).
 Vystup: nahledy/rozlozeni.png - nekolik sestav, v pozicich ukazkove osazeni."""
-import json
 import sys
 from pathlib import Path
 
@@ -11,13 +10,14 @@ import trimesh
 from matplotlib.collections import PolyCollection
 
 ROOT = Path(__file__).resolve().parent.parent
-FUS = ROOT / "fusion" / "CyberBrick_Remote"
-sys.path.insert(0, str(FUS))
-import layout as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from product import load  # noqa: E402
+P = load(sys.argv)          # first argument: product (remote = default)
+L = P.L
 
-mods = json.loads((FUS / "moduly" / "moduly.json").read_text(encoding="utf-8"))
-slot = json.loads((FUS / "moduly" / "pozice.json").read_text(encoding="utf-8"))
-meshes = {k: trimesh.load_mesh(FUS / "moduly" / v["preview"]) for k, v in mods.items()}
+mods = P.mods
+slot = P.slot
+meshes = {k: trimesh.load_mesh(P.mod_dir / v["preview"]) for k, v in mods.items()}
 
 
 def draw_mesh(ax, code, x, y, alpha=0.12, turn=False):

@@ -69,6 +69,13 @@ Rules:
 
 Done when: the remote comes out the same (comparison above) and a second script can load the shared parts without copying them.
 
+**State 2026-11-30:** the move is done, only the check in Fusion is missing.
+
+- `fusion/common` holds `cb_geometry.py` (geometry), `cb_fusion.py` (building in Fusion, sample fitting, settings window) and `moduly/`.
+- The remote loads its `layout.py` under its own name `layout_remote`, because Fusion runs all scripts in one Python and a second `layout.py` would be mixed up otherwise.
+- Compared without Fusion: `scripts/trace_fusion.py` recorded the Fusion API calls for four assemblies. The record equals the one before the move, only the version text differs. `check_thin_top.py`, `cable_reach.py` and the image `rozlozeni.png` (pixel by pixel) come out the same.
+- The scripts in `scripts/` read the data from `fusion/common/moduly`. The checks and previews take the product as their first argument (`scripts/product.py`).
+
 ## Stage 3: developing the remote control
 
 No change to the shape verified by printing. Points to decide are marked.
@@ -89,6 +96,8 @@ No change to the shape verified by printing. Points to decide are marked.
 
 A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PREVIEW, DIALOG_*), component `Platforma_zvuku`, test pieces `Zkusebni_dil_...` as on the remote.
 
+**Inspiration:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) on MakerWorld.
+
 **Purpose:** the sound module runs on the desk with a receiver, a speaker and power, without a model. The platform is for debugging the firmware and the sound sets, measuring current, and the long power test (item "Long power test with the motor running" in the `cyberbrick_sound` `roadmap.md`).
 
 **Parts and beds** (items marked "to decide" are not confirmed yet):
@@ -99,7 +108,7 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
 | Sound module shield rev A | the same receiver slot | J1 and USB-C towards the platform edge so a PC cable can be plugged in; J2 towards the speaker box; LEDs visible from above |
 | Speaker box 30 ml or 15 ml | cradle or round bed for the 46.7 mm cylinder, held firmly (hook-and-loop strap as for the battery, or a clamp) | speaker opening free; **to decide:** box lying or standing |
 | Battery and switch | beds from the remote (14500 with the XA007 switch, or the AAA box) | **to decide:** type and count |
-| Motor or servo on M1 / S1 | optional | **to decide:** for the power test with the motor running |
+| Motors, servos and lights | beds or holders (decided 2026-11-30: the platform gets them) | motor on M1 / M2, servo on S1 to S3, lights (LED modules); power test with the motor running; **to decide:** number and types (CyberBrick parts) |
 
 **Layout and cables:**
 
@@ -115,7 +124,7 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
 | SoundModules | 1 | number of sound modules (each with its own receiver) |
 | SpeakerBox | 30 | speaker box: 30 ml, 15 ml, 0 = bare speaker without a box |
 | Battery | 1 | 0 none (powered from USB), 1 = 14500 with a switch, 2 = AAA box |
-| Motor | 0 | 1 = bed for a motor or servo for the power test |
+| Motors, Servos, Lights | as decided | number of beds for motors, servos and lights |
 | CableGap, BedRound, Clearance, ScrewHoleDiameter and the rest of Výroba | as on the remote | the same values verified by printing |
 | TestPiece | 1 | test pieces: receiver slot, speaker box |
 
@@ -146,7 +155,7 @@ Done when: the printed platform holds the receiver, the sound module, the speake
 
 ## Open questions
 
-1. Parts of the platform: battery, switch, motor or servo, one or two speaker boxes.
+1. Parts of the platform: battery, switch, one or two speaker boxes; number and types of motors, servos and lights (that the platform has them is decided).
 2. Speaker box lying or standing, and whether to isolate it from the board.
 3. The remote's "Zvuk" sample fitting: laid out like the real CyberBrick remote, or any layout.
 4. Receiver slot on the remote too.

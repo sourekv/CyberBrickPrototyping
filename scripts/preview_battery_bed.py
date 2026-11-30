@@ -1,6 +1,5 @@
 """Prurez luzkem baterie 14500 (stejny profil jako battery_cradle ve Fusion skriptu).
 Vystup: nahledy/luzko_baterie.png"""
-import json
 import math
 import sys
 from pathlib import Path
@@ -10,11 +9,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent.parent
-FUS = ROOT / "fusion" / "CyberBrick_Remote"
-sys.path.insert(0, str(FUS))
-import layout as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from product import load  # noqa: E402
+P = load(sys.argv)          # first argument: product (remote = default)
+L = P.L
 
-m = json.loads((FUS / "moduly" / "moduly.json").read_text(encoding="utf-8"))["BAT"]
+m = P.mods["BAT"]
 p = L.defaults()
 c, H, fl = p["Clearance"], p["BoardThickness"], L.battery_floor(p)
 pr = m["profile"]

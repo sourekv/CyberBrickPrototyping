@@ -33,7 +33,7 @@ Where to place each module (offset of the PCB centre from the slot centre, X to 
 
 ## Running in Fusion
 
-1. Utilities > Add-Ins > Scripts and Add-Ins > + icon (Create/Link) > choose the folder `fusion/CyberBrick_Remote`.
+1. Utilities > Add-Ins > Scripts and Add-Ins > + icon (Create/Link) > choose the folder `fusion/CyberBrick_Remote`. The folder `fusion/common` (shared code and module data) is not linked; the script loads it by itself, it must stay next to it.
 2. Run the script `CyberBrick_Remote`. A settings window opens: at the top Sestava (assembly: slots, left and right battery, switches, sample fitting, test pieces), below it the collapsed groups Výroba (manufacturing) and Rozměry a tvar (dimensions and shape). Hovering over an item shows its description. The Vygenerovat (Generate) button creates a new design. The window labels are in Czech.
 3. Changes: run the script again while the generated design is active. The window offers its values; change what is needed and Generate. In an empty design it offers the defaults from `layout.py`. The values are also stored in the design as parameters (Modify > Change Parameters).
 4. Components: `Deska_ovladace` (remote board, body `Deska`), test pieces `Zkusebni_dil_...` and `Ukazka_osazeni` (sample fitting, a preview of the parts only, orange, do not print). The sample uses simplified meshes from STL (fast and small); with ShowModules 2 bodies from STEP.
@@ -41,7 +41,7 @@ Where to place each module (offset of the PCB centre from the slot centre, X to 
 6. Test pieces: the script creates a separate piece for each part used on the board, each type once: `Zkusebni_dil_Pozice` (slot: screw holes and PCB clearance, 45 x 53 mm, with CableGap 0 45 x 48 mm), `Zkusebni_dil_Vypinac` (switch, 31 x 43 mm), `Zkusebni_dil_Baterie_14500` (bed with strap, 62 x 39 mm) and `Zkusebni_dil_Box_AAA` (74 x 48 mm). Component and body have the same name, they lie in a column to the right of the board and use the same parameters. Printing: right click on the body > Save As Mesh, file name the same as the body (`check_stl.py` finds all `Zkusebni_dil*.stl`). TestPiece 0 = no test pieces, TestPiece 2 = all four pieces, even when the part is not on the board (for example the AAA box for a board with two 14500 batteries).
 7. Sample fitting from STEP (ShowModules 2), once beforehand: the Bambu STEP files have a different origin and orientation than the STL files the board was computed from. Therefore:
    1. In Fusion add and run the script `fusion/CyberBrick_StepExport` (as in step 1). It imports the STEP of each module and saves it as STL to `podklady/step_stl` (a few minutes, it opens and closes temporary designs).
-   2. Run `python scripts/align_step.py`. It matches each STEP to the original STL and writes the transform to `moduly/moduly.json`; it prints the deviation (should be below 0.2 mm).
+   2. Run `python scripts/align_step.py`. It matches each STEP to the original STL and writes the transform to `fusion/common/moduly/moduly.json`; it prints the deviation (should be below 0.2 mm).
    3. Run `CyberBrick_Remote` and choose Ukázka osazení (sample fitting): tělesa ze STEP (bodies from STEP) in the window. Modules without a transform are inserted as meshes and the final message lists them.
 
 ## Test piece holes and modules
@@ -145,10 +145,10 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | `scripts/download_cad.ps1` | downloads the CAD models of the parts from the Bambu wiki to `podklady/cad` |
 | `scripts/measure_parts.py` | dimensions of the part STLs |
 | `scripts/analyze_pcbs.py` | PCB outlines and holes (`podklady/pcb_analyza.json`) |
-| `scripts/prepare_modules.py` | module data and simplified previews to `fusion/CyberBrick_Remote/moduly` |
+| `scripts/prepare_modules.py` | module data and simplified previews to `fusion/common/moduly` (shared by all products) |
 | `scripts/common_slot_search.py` | searches module offsets for a common hole set |
 | `scripts/common_slot.py` | check of the common slot, image `nahledy/jednotna_pozice.png` |
-| `scripts/prepare_slot.py` | common slot data `fusion/CyberBrick_Remote/moduly/pozice.json` (holes, slot cavity, switch cavity) |
+| `scripts/prepare_slot.py` | common slot data `fusion/common/moduly/pozice.json` (holes, slot cavity, switch cavity) |
 | `scripts/find_connectors.py` | lists module bodies, finds connectors |
 | `scripts/preview_slot_posts.py` | image of the slot cavity and the switch bed `nahledy/pozice_sloupky.png` |
 | `scripts/preview_boss_options.py` | comparison of boss variants `nahledy/moznosti_sloupku.png` |
@@ -165,6 +165,9 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | `scripts/preview_layout.py` | image of board layouts `nahledy/rozlozeni.png` |
 | `scripts/preview_test_holes.py` | hole map of the Pozice test piece and the modules for each hole `nahledy/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | mesh dimensions from a 3MF |
+| `scripts/product.py` | list of products for the scripts; the checks and previews take the product as their first argument (`remote` = the remote, default) |
+| `scripts/compare_stl.py` | compares two Fusion exports (dimensions, volume, largest surface deviation) |
+| `scripts/trace_fusion.py` | runs a Fusion script without Fusion and records the API calls; two records before and after a code change must be equal |
 | `scripts/rename_project.ps1` | renames the project folder to `CyberBrickPrototyping` and copies Claude's memory (once, see `README_EN.md`) |
 
 Order after a data change: `prepare_modules.py`, then `prepare_slot.py`; for the STEP sample also `CyberBrick_StepExport` in Fusion and `align_step.py`.

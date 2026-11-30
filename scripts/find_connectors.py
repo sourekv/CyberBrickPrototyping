@@ -7,7 +7,7 @@ from pathlib import Path
 import trimesh
 
 ROOT = Path(__file__).resolve().parent.parent
-MOD = ROOT / "fusion" / "CyberBrick_Remote" / "moduly"
+MOD = ROOT / "fusion" / "common" / "moduly"
 mods = json.loads((MOD / "moduly.json").read_text(encoding="utf-8"))
 codes = sys.argv[1:] or [k for k, v in mods.items() if v["kind"] == "pcb"]
 for code in codes:

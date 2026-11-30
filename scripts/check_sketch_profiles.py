@@ -1,7 +1,6 @@
 """Kontrola profilu nacrtu kanalu: simuluje, jak Fusion sklada profily z obdelniku v jednom
 nacrtu (vsechny uzavrene plochy), a porovna vyrez se sjednocenim obdelniku.
 Kdyz je vyrez vetsi, nacrt uzavira navic plochu (napr. celou pozici)."""
-import json
 import sys
 from pathlib import Path
 
@@ -9,12 +8,13 @@ from shapely.geometry import box
 from shapely.ops import polygonize, unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
-FUS = ROOT / "fusion" / "CyberBrick_Remote"
-sys.path.insert(0, str(FUS))
-import layout as L  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from product import load  # noqa: E402
+P = load(sys.argv)          # first argument: product (remote = default)
+L = P.L
 
-mods = json.loads((FUS / "moduly" / "moduly.json").read_text(encoding="utf-8"))
-slot = json.loads((FUS / "moduly" / "pozice.json").read_text(encoding="utf-8"))
+mods = P.mods
+slot = P.slot
 p = L.defaults()
 placed, _ = L.layout(mods, slot, p)
 pas = L.passages(placed, mods, slot, p)

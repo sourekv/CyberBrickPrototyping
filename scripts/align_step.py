@@ -2,7 +2,7 @@
 
 STEP a STL od Bambu maji jiny pocatek i natoceni. Fusion skript fusion/CyberBrick_StepExport
 ulozi kazdy STEP jako STL do podklady/step_stl/<kod>.stl; tento skript ho srovna s puvodnim STL
-(24 natoceni po osach, pak ICP) a do fusion/CyberBrick_Remote/moduly/moduly.json zapise
+(24 natoceni po osach, pak ICP) a do fusion/common/moduly/moduly.json zapise
 step_to_board = stl_to_board * (STEP -> STL), matice 4x4 v mm. Vypise zbytkovou odchylku.
 
 Poradi: prepare_modules.py, Fusion CyberBrick_StepExport (jednou), align_step.py.
@@ -17,7 +17,7 @@ import trimesh
 from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parent.parent
-MODS = ROOT / "fusion" / "CyberBrick_Remote" / "moduly" / "moduly.json"
+MODS = ROOT / "fusion" / "common" / "moduly" / "moduly.json"
 STEP_STL = ROOT / "podklady" / "step_stl"
 MAX_DEV = 0.2          # mm, mean deviation still accepted
 

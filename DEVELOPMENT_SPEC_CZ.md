@@ -69,6 +69,13 @@ Pravidla:
 
 Hotovo, když: ovladač vyjde stejně (porovnání výše) a druhý skript může načíst společné části bez kopírování.
 
+**Stav 30. 11. 2026:** přesun hotový, chybí jen ověření ve Fusion.
+
+- Ve `fusion/common` je `cb_geometry.py` (geometrie), `cb_fusion.py` (stavba ve Fusion, ukázka osazení, okno nastavení) a `moduly/`.
+- Ovladač si `layout.py` načítá pod vlastním jménem `layout_remote`, protože Fusion spouští všechny skripty v jednom Pythonu a druhý `layout.py` by se jinak zaměnil.
+- Bez Fusion porovnáno: `scripts/trace_fusion.py` zaznamenal volání Fusion API pro čtyři sestavy. Záznam je stejný jako před přesunem, liší se jen text verze. `check_thin_top.py`, `cable_reach.py` i obrázek `rozlozeni.png` (po pixelech) vychází stejně.
+- Skripty v `scripts/` čtou data z `fusion/common/moduly`. Kontroly a náhledy berou jako první argument výrobek (`scripts/product.py`).
+
 ## Etapa 3: rozvoj dálkového ovladače
 
 Bez změny tvaru ověřeného tiskem. Body k rozhodnutí jsou označené.
@@ -89,6 +96,8 @@ Bez změny tvaru ověřeného tiskem. Body k rozhodnutí jsou označené.
 
 Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREVIEW, DIALOG_*), komponenta `Platforma_zvuku`, zkušební díly `Zkusebni_dil_...` stejně jako u ovladače.
 
+**Inspirace:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) na MakerWorld.
+
 **Účel:** zvukový modul běží na stole s přijímačem, reproduktorem a napájením, bez modelu. Platforma slouží k ladění firmwaru a zvukových sad, k měření odběru a k dlouhé zkoušce napájení (bod „Long power test with the motor running“ v `roadmap.md` projektu `cyberbrick_sound`).
 
 **Součásti a lůžka** (položky označené „k rozhodnutí“ ještě nejsou potvrzené):
@@ -99,7 +108,7 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
 | Štít zvukového modulu rev A | stejná pozice přijímače | J1 a USB-C k okraji desky, aby šel připojit kabel k počítači; J2 k ozvučnici; LED vidět shora |
 | Ozvučnice 30 ml nebo 15 ml | kolébka nebo kruhové lůžko pro válec 46,7 mm, pevně (pásek se suchým zipem jako u baterie, nebo objímka) | otvor reproduktoru volný; **k rozhodnutí:** ozvučnice ležící nebo stojící |
 | Baterie a vypínač | lůžka z ovladače (14500 s vypínačem XA007, nebo box AAA) | **k rozhodnutí:** typ a počet |
-| Motor nebo servo na M1 / S1 | volitelně | **k rozhodnutí:** pro zkoušku napájení s motorem v chodu |
+| Motory, serva a světla | lůžka nebo držáky (rozhodnuto 30. 11. 2026: platforma je chce) | motor na M1 / M2, servo na S1 až S3, světla (LED moduly); zkouška napájení s motorem v chodu; **k rozhodnutí:** počet a typy (díly CyberBrick) |
 
 **Rozložení a kabely:**
 
@@ -115,7 +124,7 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
 | SoundModules | 1 | počet zvukových modulů (každý s vlastním přijímačem) |
 | SpeakerBox | 30 | ozvučnice: 30 ml, 15 ml, 0 = jen reproduktor bez ozvučnice |
 | Battery | 1 | 0 žádná (napájení z USB), 1 = 14500 s vypínačem, 2 = box AAA |
-| Motor | 0 | 1 = lůžko pro motor nebo servo na zkoušku napájení |
+| Motors, Servos, Lights | podle rozhodnutí | počet lůžek pro motory, serva a světla |
 | CableGap, BedRound, Clearance, ScrewHoleDiameter a ostatní z Výroby | jako ovladač | stejné hodnoty ověřené tiskem |
 | TestPiece | 1 | zkušební díly: pozice přijímače, ozvučnice |
 
@@ -146,7 +155,7 @@ Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvuč
 
 ## Otevřené otázky
 
-1. Součásti platformy: baterie, vypínač, motor nebo servo, jedna nebo dvě ozvučnice.
+1. Součásti platformy: baterie, vypínač, jedna nebo dvě ozvučnice; počet a typy motorů, serv a světel (že na platformě budou, je rozhodnuto).
 2. Ozvučnice ležící, nebo stojící, a jestli ji oddělit od desky.
 3. Ukázkové osazení ovladače „Zvuk“: rozložení podle skutečného ovladače CyberBrick, nebo libovolné.
 4. Pozice přijímače i na ovladači.

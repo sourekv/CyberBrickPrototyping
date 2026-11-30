@@ -18,7 +18,7 @@ from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
-MOD = ROOT / "fusion" / "CyberBrick_Remote" / "moduly"
+MOD = ROOT / "fusion" / "common" / "moduly"
 mods = json.loads((MOD / "moduly.json").read_text(encoding="utf-8"))
 
 # placement of each module centre in the slot so that its holes hit the common set

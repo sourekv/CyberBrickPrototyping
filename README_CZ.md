@@ -21,7 +21,7 @@ Parametrické tištěné díly pro moduly Bambu Lab CyberBrick, generované skri
 
 | Složka | Obsah |
 |---|---|
-| `fusion/` | Fusion skripty výrobků, později i společný kód `fusion/common` |
+| `fusion/` | Fusion skripty výrobků a společný kód `fusion/common`: geometrie (`cb_geometry.py`), stavba ve Fusion a okno nastavení (`cb_fusion.py`), data a sítě modulů (`moduly/`) |
 | `scripts/` | příprava dat a kontroly, společné pro všechny výrobky |
 | `podklady/` | CAD od Bambu (`cad/`, stahuje `scripts/download_cad.ps1`), později `sound/` z projektu `cyberbrick_sound` |
 | `nahledy/` | obrázky náhledů |
@@ -39,7 +39,7 @@ Hardware projektu má stejnou licenci jako hardware projektu `cyberbrick_sound` 
 Pod touto licencí jsou podklady pro výrobu tištěných dílů: Fusion skripty výrobků s jejich `layout.py` (`fusion/`) a díly z nich vyrobené (STL, 3MF).
 
 Cizí podklady si nechávají vlastní licenci:
-- CAD modulů od Bambu (`podklady/cad/`, stahuje se, není v gitu) a sítě z něj odvozené (`moduly/*.stl`) podléhají podmínkám Bambu Lab;
+- CAD modulů od Bambu (`podklady/cad/`, stahuje se, není v gitu) a sítě z něj odvozené (`fusion/common/moduly/*.stl`) podléhají podmínkám Bambu Lab;
 - podklady zvukového modulu převzaté z `cyberbrick_sound` (`podklady/sound/`) zůstávají pod CERN-OHL-S-2.0.
 
 Licence pomocných skriptů v `scripts/` a dokumentace zatím není určená.
