@@ -340,6 +340,72 @@
   ],
   "preview": "SW.stl"
  },
+ "RX": {
+  "label": "Prijimac XA003 + XA004",
+  "kind": "pcb",
+  "w": 29.0,
+  "h": 30.0,
+  "pcb_t": 1.6,
+  "below": 10.68,
+  "above": 10.78,
+  "holes": [
+   [
+    -11.5,
+    -12.0,
+    2.7
+   ],
+   [
+    -11.5,
+    12.0,
+    2.7
+   ],
+   [
+    11.5,
+    -12.0,
+    2.7
+   ],
+   [
+    11.5,
+    12.0,
+    2.7
+   ]
+  ],
+  "xy_extent": [
+   -14.5,
+   -15.0,
+   14.5,
+   15.0
+  ],
+  "stl": "podklady/cad/cad_remote_control_receiver-xa003-xa004/Remote Control Receiver-XA003-XA004/Remote Control Receiver-XA003-XA004.stl",
+  "step": "podklady/cad/cad_remote_control_receiver-xa003-xa004/Remote Control Receiver-XA003-XA004/Remote Control Receiver-XA003-XA004.stp",
+  "stl_to_board": [
+   [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    -1.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "preview": "RX.stl"
+ },
  "BAT": {
   "label": "Baterie 14500 7,4 V PC003",
   "kind": "battery",

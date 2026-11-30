@@ -130,6 +130,8 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
 
 **Podklady:**
 
+- **Stav 30. 11. 2026:** přijímač je v datech modulů jako `RX` (`prepare_modules.py`): deska XA004 29 x 30 mm, díry 2,7 mm na ±11,5 / ±12,0 mm, stejné jako u štítu zvukového modulu, takže oba sednou na stejné lůžko. Podle CAD jsou kolíkové lišty a konektory nad deskou (až 10,8 mm, hroty kolíků) a jádro XA003 visí pod ní (10,7 mm). **K ověření na kusu:** jestli je přijímač opravdu složený takhle.
+
 - přijímač: oficiální CAD (`podklady/cad/cad_remote_control_receiver-xa003-xa004`), zpracovat `prepare_modules.py` do `fusion/common/moduly`;
 - štít zvukového modulu a ozvučnice: převezme je skript `scripts/import_sound.py` z projektu `cyberbrick_sound` do `podklady/sound/` (viz etapa 5).
 

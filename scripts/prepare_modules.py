@@ -27,6 +27,8 @@ PCB_MODULES = {
     "BTN": ("Button Board with 2Pin", 1, +1, 0, "Tlacitko XA008"),
     "RCK": ("Rocker Switch Board", 1, +1, 0, "Tripolohova kolebka XA010"),
     "SW": ("Power Switch Board", 1, +1, 0, "Vypinac XA007"),
+    # prijimac: kolikove listy S1..S4, M1, M2 a napajeni nahoru, jadro XA003 visi pod deskou XA004
+    "RX": ("Remote Control Receiver-XA003-XA004", 1, +1, 0, "Prijimac XA003 + XA004"),
 }
 PCB_T = 1.6
 GRID = 0.25           # vertex clustering grid for the preview meshes (mm)

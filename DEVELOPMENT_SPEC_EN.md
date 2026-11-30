@@ -130,6 +130,8 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
 
 **Sources:**
 
+- **State 2026-11-30:** the receiver is in the module data as `RX` (`prepare_modules.py`): board XA004 29 x 30 mm, 2.7 mm holes at ±11.5 / ±12.0 mm, the same as the sound module shield, so both fit the same bed. According to the CAD the pin headers and connectors are above the board (up to 10.8 mm, pin tips) and the core XA003 hangs below it (10.7 mm). **To check on the part:** whether the receiver is really built this way.
+
 - receiver: official CAD (`podklady/cad/cad_remote_control_receiver-xa003-xa004`), processed by `prepare_modules.py` into `fusion/common/moduly`;
 - sound module shield and speaker box: taken over by the script `scripts/import_sound.py` from the `cyberbrick_sound` project into `podklady/sound/` (see stage 5).
 
