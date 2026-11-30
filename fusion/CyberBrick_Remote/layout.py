@@ -598,18 +598,10 @@ def _channel_corner_radii(rect, placed, mods, slot, p):
     x0, y0, x1, y1 = rect
     rmax = min(br, (x1 - x0) / 2, (y1 - y0) / 2)
     eps = 0.003
-    # with the raised blocks (CableGap) a channel end at a block corner stays sharp: a rounded
-    # channel corner below the top surface would meet the block corner rounded the other way
-    # above it in a sharp cusp
-    raised = post_height(p) > 0
-    bed_corners = [(x, y) for q in placed if q["code"] == "SLOT"
-                   for r in [item_rect(q, mods, slot, p)] for x in (r[0], r[2]) for y in (r[1], r[3])]
     radii = []
     for cx, cy, sx, sy in ((x0, y0, -1, -1), (x1, y0, 1, -1), (x1, y1, 1, 1), (x0, y1, -1, 1)):
         around = [(cx + sx * eps, cy + sy * eps), (cx + sx * eps, cy - sy * eps), (cx - sx * eps, cy + sy * eps)]
         free = not any(in_cut(x, y) for x, y in around)
-        if raised and any(abs(cx - bx) < 0.01 and abs(cy - by) < 0.01 for bx, by in bed_corners):
-            free = False
         radii.append(rmax if free and rmax >= 0.1 else 0.0)
     return radii
 
