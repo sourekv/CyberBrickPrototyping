@@ -34,7 +34,7 @@ if HERE not in sys.path:
 import layout as L          # noqa: E402
 
 MOD_DIR = os.path.join(HERE, "moduly")
-VERSION = "2026-11-30 w (zkusebni dily: volba vsechny dily)"
+VERSION = "2026-11-30 x (sachta na kabely nad bateriemi a vypinaci, PowerRowGap 20 mm)"
 K = 0.1                     # mm -> cm (Fusion internal units)
 CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
 NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation

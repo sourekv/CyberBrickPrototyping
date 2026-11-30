@@ -31,6 +31,7 @@ PARAMS = {        # name: (default, unit, comment)
     "PcbRecess": (1.6, "mm", "Hloubka luzka pro desku plosneho spoje (1,6 = zarovnano s povrchem)"),
     "Clearance": (0.3, "mm", "Vule kolem desek plosnych spoju a baterie"),
     "BedRound": (3.0, "mm", "Zaobleni vnejsich rohu luzek pozic a vypinacu; kde je roh desky plosneho spoje blizko, zmensi se samo (0 = ostre)"),
+    "PowerRowGap": (20.0, "mm", "Mezera mezi luzky baterii a vypinacu a spodni radou pozic: sachta na napajeci kabely a konektory pres celou sirku mrizky (stena k luzkum zustava)"),
     "CableGap": (4.5, "mm", "Mezera pod deskami modulu v pozicich pro kabel vedeny horem: bloky s dirami jsou zvysene az k desce modulu, kabel vede pod modulem podelne dutinou (0 = desky v luzku jako drive)"),
     "Ledge": (1.2, "mm", "Okraj lozka, na kterem lezi deska plosneho spoje nad dutinou"),
     "BossDiameter": (6.0, "mm", "Prumer sloupku pod montazni dirou (v pozici se zmensi, kde by zasahl do vyvodu)"),
@@ -83,7 +84,8 @@ DIALOG_LABELS = {
     "EdgeChamfer": "Zkosení obvodu desky", "BedRound": "Zaoblení rohů lůžek",
     "BoardThickness": "Tloušťka desky", "FloorThickness": "Nejmenší tloušťka dna",
     "PcbRecess": "Hloubka lůžka desky modulu", "Ledge": "Okraj pod deskou modulu",
-    "BossDiameter": "Průměr sloupku pod dírou", "CableGap": "Mezera pro kabel pod moduly", "CavityMargin": "Rezerva pod vývody",
+    "BossDiameter": "Průměr sloupku pod dírou", "CableGap": "Mezera pro kabel pod moduly",
+    "PowerRowGap": "Mezera nad bateriemi a vypínači", "CavityMargin": "Rezerva pod vývody",
     "ModuleGap": "Mezera mezi pozicemi", "Passages": "Kanály pro kabely",
     "ChannelWidth": "Šířka kanálu pod mřížkou", "EdgeMargin": "Okraj desky",
     "RectOutline": "Obdélníkový obrys desky",
@@ -99,7 +101,7 @@ DIALOG_CHECKS = ["Strap", "Passages", "RectOutline"]       # 0 / 1
 DIALOG_LIMITS = {"SlotColumns": (0, 10), "SlotRows": (0, 10), "SwitchCount": (0, 3)}
 DIALOG_GROUPS = [
     ("Sestava", True, ["SlotColumns", "SlotRows", "BatteryLeft", "BatteryRight", "SwitchCount",
-                       "CableGap", "ShowModules", "TestPiece"]),
+                       "PowerRowGap", "CableGap", "ShowModules", "TestPiece"]),
     ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
                                                 "StrapDepth", "BatteryChamfer", "EdgeChamfer", "BedRound",
                                                 "StrapRound"]),
@@ -201,7 +203,7 @@ def layout(mods, slot, p, test=None):
                     q["flip"] = True
                 placed.append(q)
                 x += w + gap
-        y = row_h + gap
+        y = row_h + max(gap, p.get("PowerRowGap", gap))
         if strap_on(p) and present and rows and cols:
             # the strap slot above each battery must keep a wall of (gap - ChannelWidth) / 2 plus
             # the chamfer to the channel below the grid
@@ -338,7 +340,22 @@ def channel_net(placed, mods, slot, p):
     ys = sorted({round(r[1], 3) for r in rs})[1:]          # bottom edges of the 2nd, 3rd ... row
     rows = [(gx0, y - gap, gx1, y) for y in ys]
     if any(q["code"] != "SLOT" for q in placed):
-        rows.append((gx0, gy0 - gap / 2 - cw, gx1, gy0))
+        # cable shaft below the grid: it fills the gap down to a wall of (gap - ChannelWidth) / 2
+        # above the switch and battery beds (above a strap slot plus its chamfer)
+        y0 = gy0 - gap / 2 - cw
+        lim = None
+        for q in placed:
+            if q["code"] == "SLOT":
+                continue
+            top = item_rect(q, mods, slot, p)[3]
+            wall = (gap - p["ChannelWidth"]) / 2
+            if q["code"] in BATTERY_CODES.values() and strap_on(p):
+                top += p["StrapSlot"]
+                wall += p.get("BatteryChamfer", 0.0)
+            lim = top + wall if lim is None else max(lim, top + wall)
+        if lim is not None:
+            y0 = min(y0, lim)
+        rows.append((gx0, y0, gx1, gy0))
     top = top_channel(placed, mods, slot, p)
     if top:
         rows.append(top)
