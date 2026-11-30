@@ -2,12 +2,13 @@
 # Spustit, az v projektu nebezi Claude ani Fusion (jinak je slozka zamcena).
 # Puvodni pamet zustane, jen se zkopiruje do slozky nove cesty.
 $ErrorActionPreference = 'Stop'
-$projects = '..'
+$projects = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent    # slozka nad projektem
 $old = Join-Path $projects 'CyberBrick Prototyping Remote Control'
 $new = Join-Path $projects 'CyberBrickPrototyping'
 $memRoot = Join-Path $env:USERPROFILE '.claude\projects'
-$oldMem = Join-Path $memRoot 'C--Users-USER-Projects-CyberBrick-Prototyping-Remote-Control\memory'
-$newMem = Join-Path $memRoot 'C--Users-USER-Projects-CyberBrickPrototyping\memory'
+# pamet Claude je ve slozce pojmenovane podle cesty: kazdy znak krome pismen a cislic je pomlcka
+$oldMem = Join-Path $memRoot (($old -replace '[^A-Za-z0-9]', '-') + '\memory')
+$newMem = Join-Path $memRoot (($new -replace '[^A-Za-z0-9]', '-') + '\memory')
 
 if (-not (Test-Path $old)) { throw "Slozka neexistuje: $old" }
 if (Test-Path $new) { throw "Cilova slozka uz existuje: $new" }

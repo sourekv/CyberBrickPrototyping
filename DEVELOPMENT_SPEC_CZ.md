@@ -18,7 +18,7 @@ Stav 30. 11. 2026. Zadání pro další práci: přejmenování projektu, spole�
 - Ověřené jsou i zkušební díly Box AAA a Pozice se zvýšenými bloky (CableGap 4,5 mm).
 - Data modulů: `moduly/moduly.json`, `moduly/pozice.json` a zjednodušené sítě `moduly/*.stl`. Vyrábí je `scripts/prepare_modules.py` a `scripts/prepare_slot.py` z oficiálních CAD od Bambu (`scripts/download_cad.ps1`).
 
-**Zvukový modul** (projekt `..\cyberbrick_sound`, samostatný git, licence hardware CERN-OHL-S-2.0):
+**Zvukový modul** (projekt `cyberbrick_sound` v sousední složce `..\cyberbrick_sound`, samostatný git, licence hardware CERN-OHL-S-2.0):
 
 - Štít rev A: deska 29 x 30 mm, čtyři díry 2,7 mm s roztečí 23,0 x 24,0 mm, 3 mm od okrajů. Je to **stejný půdorys a stejné díry jako štít přijímače XA004**.
 - Na štítu sedí v patici ESP32-S3-Zero (18 x 23,5 mm), celá sestava je vysoká asi 14 mm.
@@ -32,11 +32,11 @@ Stav 30. 11. 2026. Zadání pro další práci: přejmenování projektu, spole�
 
 ## Etapa 1: přejmenování projektu
 
-Nový název: **`CyberBrickPrototyping`**, složka `..\CyberBrickPrototyping`.
+Nový název: **`CyberBrickPrototyping`**, složka `CyberBrickPrototyping` vedle ostatních projektů (`..\CyberBrickPrototyping`).
 
 1. Složku přejmenovat ve chvíli, kdy v ní neběží žádná konverzace Claude ani Fusion. Git historie zůstane, protože se přejmenuje celá složka i s `.git`.
 2. Ve Fusion odpojit `fusion/CyberBrick_Remote` a `fusion/CyberBrick_StepExport` ze staré cesty a znovu připojit z nové (Scripts and Add-Ins > ikona +).
-3. Paměť Claude pro projekt je uložená podle cesty ke složce. Soubory z `%USERPROFILE%\.claude\projects\<path>\memory\` zkopírovat do složky nové cesty a pokračovat v konverzaci otevřené v nové složce.
+3. Paměť Claude pro projekt je uložená podle cesty ke složce. Soubory z `%USERPROFILE%\.claude\projects\<stará cesta>\memory\` (cesta ke složce, v níž je každý znak kromě písmen a číslic nahrazený pomlčkou) zkopírovat do složky nové cesty a pokračovat v konverzaci otevřené v nové složce.
 4. Dokumentaci rozdělit:
    - `README_CZ.md` / `README_EN.md`: přehled projektu, seznam výrobků, společné části a odkazy;
    - `MANUAL_CZ.md` / `MANUAL_EN.md` zůstane návodem k dálkovému ovladači, nadpis „Dálkový ovladač“;

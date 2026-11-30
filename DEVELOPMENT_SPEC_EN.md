@@ -18,7 +18,7 @@ State of 2026-11-30. Specification for the next work: renaming the project, shar
 - The Box AAA test piece and the Pozice (slot) test piece with raised blocks (CableGap 4.5 mm) are verified as well.
 - Module data: `moduly/moduly.json`, `moduly/pozice.json` and the simplified meshes `moduly/*.stl`. `scripts/prepare_modules.py` and `scripts/prepare_slot.py` make them from Bambu's official CAD (`scripts/download_cad.ps1`).
 
-**Sound module** (project `..\cyberbrick_sound`, its own git, hardware licence CERN-OHL-S-2.0):
+**Sound module** (project `cyberbrick_sound` in the sibling folder `..\cyberbrick_sound`, its own git, hardware licence CERN-OHL-S-2.0):
 
 - Shield rev A: board 29 x 30 mm, four 2.7 mm holes 23.0 x 24.0 mm apart, 3 mm from the edges. This is **the same outline and the same holes as the XA004 receiver shield**.
 - An ESP32-S3-Zero (18 x 23.5 mm) sits on the shield in a socket; the whole stack is about 14 mm tall.
@@ -32,11 +32,11 @@ State of 2026-11-30. Specification for the next work: renaming the project, shar
 
 ## Stage 1: renaming the project
 
-New name: **`CyberBrickPrototyping`**, folder `..\CyberBrickPrototyping`.
+New name: **`CyberBrickPrototyping`**, folder `CyberBrickPrototyping` next to the other projects (`..\CyberBrickPrototyping`).
 
 1. Rename the folder while no Claude conversation and no Fusion runs in it. The git history stays, because the whole folder is renamed including `.git`.
 2. In Fusion, unlink `fusion/CyberBrick_Remote` and `fusion/CyberBrick_StepExport` from the old path and link them again from the new one (Scripts and Add-Ins > + icon).
-3. Claude's project memory is stored by folder path. Copy the files from `%USERPROFILE%\.claude\projects\<path>\memory\` into the folder of the new path and continue the conversation opened in the new folder.
+3. Claude's project memory is stored by folder path. Copy the files from `%USERPROFILE%\.claude\projects\<old path>\memory\` (the folder path with every character except letters and digits replaced by a dash) into the folder of the new path and continue the conversation opened in the new folder.
 4. Split the documentation:
    - `README_CZ.md` / `README_EN.md`: project overview, list of products, shared parts and links;
    - `MANUAL_CZ.md` / `MANUAL_EN.md` stays the remote control manual, titled "Remote control";
