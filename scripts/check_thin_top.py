@@ -40,7 +40,11 @@ def check(name, p, test=None):
     for q in placed:
         r = L.item_rect(q, mods, slot, p)
         if q["code"] == "SLOT":
-            top.append(Polygon(L.path_outline(L.bed_path(r, L.pocket_radii(q, placed, mods, slot, p), p))))
+            if L.post_height(p) > 0:          # raised blocks: no pocket, only the cavity is open
+                top.append(Polygon([(q["x"] + x, q["y"] + y) for x, y in
+                                    L.path_outline(L.cavity_path_sharp(slot, L.slot_cavity_key(q, placed, p), p))]))
+            else:
+                top.append(Polygon(L.path_outline(L.bed_path(r, L.pocket_radii(q, placed, mods, slot, p), p))))
             cav = L.path_outline(slot["cavity_paths"][L.slot_cavity_key(q, placed, p)])
             deep.append(Polygon([(q["x"] + x, q["y"] + y) for x, y in cav]))
         elif q["code"] == "SW":
@@ -83,6 +87,7 @@ def check_blocks(p):
 
 p = L.defaults()
 n = check("deska", p) + check_blocks(p)
+n += check("deska CableGap 0", dict(p, CableGap=0))
 for bt in ((1, 1), (1, 2), (2, 2), (1, 0)):          # every test piece of every battery set
     p = dict(L.defaults(), BatteryLeft=bt[0], BatteryRight=bt[1])
     n += sum(check(f"zkusebni dil {L.TEST_NAMES[t]} ({bt[0]}, {bt[1]})", p, t) for t in L.test_pieces(mods, slot, p))
