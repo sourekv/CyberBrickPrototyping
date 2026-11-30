@@ -39,7 +39,7 @@ Hardware projektu má stejnou licenci jako hardware projektu `cyberbrick_sound` 
 Pod touto licencí jsou podklady pro výrobu tištěných dílů: Fusion skripty výrobků s jejich `layout.py` (`fusion/`) a díly z nich vyrobené (STL, 3MF).
 
 Cizí podklady si nechávají vlastní licenci:
-- CAD modulů od Bambu (`podklady/cad/`, stahuje se, není v gitu) a sítě z něj odvozené (`fusion/common/moduly/*.stl`) podléhají podmínkám Bambu Lab;
+- CAD modulů od Bambu (`podklady/cad/`, stahuje se, není v gitu) a sítě z něj odvozené (`fusion/common/moduly/*.stl`, nejsou v gitu, vyrobí je `scripts/prepare_modules.py`) podléhají podmínkám Bambu Lab;
 - podklady zvukového modulu převzaté z `cyberbrick_sound` (`podklady/sound/`) zůstávají pod CERN-OHL-S-2.0.
 
 Licence pomocných skriptů v `scripts/` a dokumentace zatím není určená.

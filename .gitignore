@@ -6,6 +6,9 @@ podklady/OneButtonRocker_3mf/
 
 # exporty z Fusion pro tisk (vznikaji znovu ze skriptu)
 /*.stl
+
+# site modulu odvozene z CAD od Bambu: jen lokalne, vyrobi je scripts/prepare_modules.py
+fusion/common/moduly/*.stl
 overeni/
 /*.3mf
 

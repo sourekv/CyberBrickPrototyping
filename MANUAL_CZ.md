@@ -168,6 +168,8 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | `scripts/trace_fusion.py` | spustí Fusion skript bez Fusion a zapíše volání API; dva záznamy před změnou kódu a po ní musí být stejné |
 | `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, viz `README_CZ.md`) |
 
+Sítě modulů `fusion/common/moduly/*.stl` jsou odvozené z CAD od Bambu, a proto nejsou v gitu. Po naklonování repozitáře je vyrobí `scripts/download_cad.ps1` a pak `python scripts/prepare_modules.py`; bez nich se nevloží ukázka osazení ze sítí (ShowModules 1).
+
 Pořadí při změně dat: `prepare_modules.py`, pak `prepare_slot.py`; pro ukázku ze STEP navíc `CyberBrick_StepExport` ve Fusion a `align_step.py`.
 
 Jak zadávat úpravy: `CHANGE_REQUESTS_CZ.md`. Jak vyplnit `layout.py` (výchozí parametry a ukázkové osazení): `LAYOUT_EDITING_CZ.md`.

@@ -39,7 +39,7 @@ The project's hardware has the same licence as the hardware of the `cyberbrick_s
 It covers the design sources of the printed parts: the products' Fusion scripts with their `layout.py` (`fusion/`) and the parts made from them (STL, 3MF).
 
 Third-party sources keep their own licences:
-- the Bambu module CAD (`podklady/cad/`, downloaded, not in git) and the meshes derived from it (`fusion/common/moduly/*.stl`) are subject to Bambu Lab's terms;
+- the Bambu module CAD (`podklady/cad/`, downloaded, not in git) and the meshes derived from it (`fusion/common/moduly/*.stl`, not in git, made by `scripts/prepare_modules.py`) are subject to Bambu Lab's terms;
 - the sound module sources copied from `cyberbrick_sound` (`podklady/sound/`) stay under CERN-OHL-S-2.0.
 
 The licence of the helper scripts in `scripts/` and of the documentation is not decided yet.

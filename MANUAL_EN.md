@@ -170,6 +170,8 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | `scripts/trace_fusion.py` | runs a Fusion script without Fusion and records the API calls; two records before and after a code change must be equal |
 | `scripts/rename_project.ps1` | renames the project folder to `CyberBrickPrototyping` and copies Claude's memory (once, see `README_EN.md`) |
 
+The module meshes `fusion/common/moduly/*.stl` are derived from the Bambu CAD, so they are not in git. After cloning the repository, make them with `scripts/download_cad.ps1` and then `python scripts/prepare_modules.py`; without them the sample fitting from meshes (ShowModules 1) is not inserted.
+
 Order after a data change: `prepare_modules.py`, then `prepare_slot.py`; for the STEP sample also `CyberBrick_StepExport` in Fusion and `align_step.py`.
 
 How to request changes: [CHANGE_REQUESTS_EN.md](CHANGE_REQUESTS_EN.md). How to fill in `layout.py` (default parameters and sample fitting): [LAYOUT_EDITING_EN.md](LAYOUT_EDITING_EN.md).
