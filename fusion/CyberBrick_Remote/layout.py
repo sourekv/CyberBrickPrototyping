@@ -615,7 +615,10 @@ def bed_edge_squares(placed, mods, slot, p):
     """Rounded channel corners that lie on the edge of a slot bed: at the top the bed pocket and the
     channel form one straight edge there, so the corner is cut square again from the top down to the
     pocket floor (the rounding stays only below it, flush with the top of the blocks). Without this
-    a thin blade would stand between the rounding and the pocket. Returns rectangles."""
+    a thin blade would stand between the rounding and the pocket. With the raised blocks (CableGap)
+    there is no pocket any more: the rounding goes up to the top surface. Returns rectangles."""
+    if post_height(p) > 0:
+        return []
     beds = [item_rect(q, mods, slot, p) for q in placed if q["code"] == "SLOT"]
     tol = 1e-3
     out = []
