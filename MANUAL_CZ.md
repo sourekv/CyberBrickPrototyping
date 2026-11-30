@@ -1,6 +1,6 @@
-# CyberBrick Prototyping Remote Control
+# Dálkový ovladač CyberBrick
 
-Česky | [English](MANUAL_EN.md)
+Česky | [English](MANUAL_EN.md) | Přehled projektu: [README_CZ.md](README_CZ.md)
 
 Parametrická deska ovladače pro moduly Bambu Lab CyberBrick s jednotnými pozicemi. Inspirace: deska od MalcTheOracle (`podklady/PrototypingRemote_OneButtonRocker.3mf`).
 
@@ -163,6 +163,7 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | `scripts/preview_layout.py` | obrázek sestav desky `nahledy/rozlozeni.png` |
 | `scripts/preview_test_holes.py` | mapa děr zkušebního dílu Pozice a prvků k nim `nahledy/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | rozměry meshe z 3MF |
+| `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, viz `README_CZ.md`) |
 
 Pořadí při změně dat: `prepare_modules.py`, pak `prepare_slot.py`; pro ukázku ze STEP navíc `CyberBrick_StepExport` ve Fusion a `align_step.py`.
 

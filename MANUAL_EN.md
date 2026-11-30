@@ -1,6 +1,6 @@
-# CyberBrick Prototyping Remote Control
+# CyberBrick remote control
 
-[Česky](MANUAL_CZ.md) | English
+[Česky](MANUAL_CZ.md) | English | Project overview: [README_EN.md](README_EN.md)
 
 A parametric remote control base board for Bambu Lab CyberBrick modules, built from identical slots. Inspired by the board by MalcTheOracle (`podklady/PrototypingRemote_OneButtonRocker.3mf`).
 
@@ -165,6 +165,7 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | `scripts/preview_layout.py` | image of board layouts `nahledy/rozlozeni.png` |
 | `scripts/preview_test_holes.py` | hole map of the Pozice test piece and the modules for each hole `nahledy/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | mesh dimensions from a 3MF |
+| `scripts/rename_project.ps1` | renames the project folder to `CyberBrickPrototyping` and copies Claude's memory (once, see `README_EN.md`) |
 
 Order after a data change: `prepare_modules.py`, then `prepare_slot.py`; for the STEP sample also `CyberBrick_StepExport` in Fusion and `align_step.py`.
 
