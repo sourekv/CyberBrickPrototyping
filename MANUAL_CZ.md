@@ -11,6 +11,7 @@ Parametrická deska ovladače pro moduly Bambu Lab CyberBrick s jednotnými pozi
 - Pozice má mělké lůžko desky plošného spoje a pod ním jednu souvislou dutinu se všemi rohy zaoblenými (vlevo nahoře 1 mm, jinde 1,5 mm): svislé hrany vlevo a vpravo, vpravo jeden odskok kolem nožiček joysticku a tlačítka, nahoře ústí do lůžka, dole sahá pod vysílač. Dutina obsahuje vývody všech prvků. Materiál kolem ní tvoří okraj lůžka a bloky s dírami pro šrouby, kolem děr zůstává aspoň 1 mm. Tvar je v `scripts/prepare_slot.py` (CAV_POLY), skript ho zkontroluje.
 - Vnější rohy lůžek pozic a vypínačů jsou zaoblené (BedRound 3 mm). Kde je roh desky plošného spoje blízko, zaoblení se samo zmenší: pozice dole 2,5 mm, vypínač vlevo 0,6 mm. Spočítá to `scripts/prepare_slot.py` ze skutečných obrysů desek, náhled `nahledy/zaobleni_luzek.png`. Rohy bloků s dírami, kde se kanály kříží, mají stejný poloměr jako roh lůžka; kde se dutina otevírá do kanálu, jsou zaoblené 1,5 mm. Všechny rohy kanálů jsou zaoblené: konce u okraje mřížky poloměrem 3 mm (kanály nad a pod mřížkou 2,75 mm). Kde konec kanálu leží na hraně lůžka pozice, je roh zaoblený jen pod lůžkem (výplň lícuje s horní plochou bloků) a nahoře zůstává rovná hrana lůžka, jinak by tam zůstal tenký břit. Rohy lůžek, které leží přímo na hraně kanálu, jsou ostré (zaoblení by nechalo tenký břit), roh bloku tam zaoblí zaoblení křížení. Tenká místa nahoře i pod lůžky hledá `scripts/check_thin_top.py`.
 - Kabely: mezery mezi pozicemi jsou celé vyříznuté jako kanály (bez tenkých stěn), svislé jen mezi nejnižší a nejvyšší řadou kanálů. Dutina pozice se otevírá nahoru a dolů do kanálu (horní řada do kanálu nad mřížkou, dolní do kanálu pod ní). Deska plošného spoje leží na blocích s dírami a drží ji šrouby. Nad mřížkou a pod ní vede kanál přes celou šířku mřížky, ten dolní se stěnou k lůžkům baterie a vypínače. Ta jsou bez kanálů, kabely baterie i vypínače vedou horem (konektory vypínače jsou na horní straně).
+- Sloupky pod moduly (CableGap 4,5 mm): kolem všech 9 děr v pozici stojí kulaté sloupky (průměr 6 mm, kde jsou vývody blíž, menší; nad dutinou odříznuté). Deska modulu na nich leží 4,5 mm nad horní plochou desky, takže napájecí kabel z vypínače do vysílače vede horem pod moduly a spodní pozice jdou osadit. Moduly leží i na sloupcích, které nešroubují, a neviklají se. Vývody joysticku, tlačítka a kolébky sahají asi 3 mm pod desku modulu, kabel má pod nimi vést uprostřed pozice přes otevřenou dutinu. CableGap 0 = desky v lůžku jako dřív.
 - Závěrečné okno skriptu ukazuje verzi skriptu. Když neodpovídá poslední úpravě, Fusion spustil starší načtenou verzi: skript zastavit nebo Fusion restartovat a spustit znovu.
 - Vypínač XA007 a baterie mají vlastní lůžka v jedné řadě pod pozicemi (blíž k uživateli), vypínač hned vedle baterie. Baterie se zadají po stranách: BatteryLeft a BatteryRight, každá 0 = žádná, 1 = 14500, 2 = box 3x AAA. Dvě baterie 14500 mají každá vlastní vypínač a pásek: baterie u levého a pravého kraje, vypínače mezi nimi; pravá skupina je zrcadlová (vypínač otočený o 180 stupňů, díra pro šroub vlevo). Každý vysílač tak má vlastní napájení. Box 3x AAA má vypínač vestavěný, lůžko vypínače vedle něj není. Např. BatteryLeft 1 a BatteryRight 2 = vlevo 14500 s vypínačem, vpravo box AAA. Je-li vyplněná jen jedna strana, baterie je uprostřed.
 - Lůžko vypínače má pod deskou plošného spoje stejně jako pozice jednu dutinu: obdélník se zaoblenými rohy (14,1 x 29,6 mm, poloměr 1,5 mm). Díra pro šroub je v plném materiálu vpravo od dutiny, kolem díry zůstává 1,15 mm.
@@ -67,6 +68,8 @@ Prvek se do pozice přišroubuje takto:
 - tlačítko: F a G, deska posunutá o 2,5 mm vpravo;
 - kolébka: C a D, deska posunutá o 4,25 mm od uživatele.
 
+Při CableGap nad 0 má díl Pozice kolem všech děr sloupky a díry začínají na jejich vrcholu.
+
 Na zkušebním dílu se tak ověří:
 - díry pro šroub (ScrewHoleDiameter): šroub M2,5 musí jít zašroubovat a držet;
 - vůle lůžka kolem desek (Clearance): nejtěsnější je vysílač, ten zabere celé lůžko 34 x 31 mm;
@@ -104,6 +107,7 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | SlotColumns | 4 | počet sloupců pozic |
 | SlotRows | 3 | počet řad pozic |
 | SwitchCount | 1 | počet vypínačů vedle každé baterie 14500 (box AAA má vypínač vestavěný) |
+| CableGap | 4,5 mm | mezera pod deskami modulů v pozicích pro kabel vedený horem; desky leží na sloupcích pod všemi 9 dírami, 0 = desky v lůžku bez sloupků |
 | BatteryLeft | 1 | baterie vlevo: 0 žádná, 1 = 14500 7,4 V PC003 (s vypínačem XA007), 2 = box 3x AAA XA012 (vypínač vestavěný) |
 | BatteryRight | 2 | baterie vpravo, zrcadlově: 0 žádná, 1 = 14500, 2 = box 3x AAA; je-li vyplněná jen jedna strana, baterie je uprostřed |
 | BoardThickness | 10 mm | tloušťka desky |

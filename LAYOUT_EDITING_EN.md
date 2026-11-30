@@ -33,6 +33,7 @@ Values without a unit are whole numbers (counts and choices); values with `"mm"`
 | BatteryLeft | battery on the left | 0 none, 1 = 14500 7.4 V (with switch), 2 = 3x AAA box (built-in switch) |
 | BatteryRight | battery on the right, mirrored | 0 none, 1 = 14500, 2 = 3x AAA box; if only one side is set, the battery is centred |
 | SwitchCount | switches next to each 14500 battery | usually 1; the AAA box gets no switch, it has a built-in one |
+| CableGap | gap for a cable below the modules | in mm, default 4.5; the module PCBs lie on posts, the cable runs over the top below them; 0 = no posts |
 | TestPiece | test pieces next to the board | 0 none, 1 = a separate piece for each part used on the board (each type only once) |
 | ShowModules | sample fitting | 0 no, 1 = simplified meshes (fast), 2 = bodies from STEP (exact, for collision checks; prepare once, see MANUAL_EN.md, Running in Fusion step 7) |
 

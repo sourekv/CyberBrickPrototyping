@@ -31,6 +31,7 @@ PARAMS = {        # name: (default, unit, comment)
     "PcbRecess": (1.6, "mm", "Hloubka luzka pro desku plosneho spoje (1,6 = zarovnano s povrchem)"),
     "Clearance": (0.3, "mm", "Vule kolem desek plosnych spoju a baterie"),
     "BedRound": (3.0, "mm", "Zaobleni vnejsich rohu luzek pozic a vypinacu; kde je roh desky plosneho spoje blizko, zmensi se samo (0 = ostre)"),
+    "CableGap": (4.5, "mm", "Mezera pod deskami modulu v pozicich pro kabel vedeny horem: desky lezi na sloupcich pod vsemi 9 dirami, kabel projde pod nimi (0 = desky v luzku jako drive)"),
     "Ledge": (1.2, "mm", "Okraj lozka, na kterem lezi deska plosneho spoje nad dutinou"),
     "BossDiameter": (6.0, "mm", "Prumer sloupku pod montazni dirou (v pozici se zmensi, kde by zasahl do vyvodu)"),
     "ScrewHoleDiameter": (2.2, "mm", "Prumer diry pro sroub M2,5 (rezani zavitu do plastu)"),
@@ -82,7 +83,7 @@ DIALOG_LABELS = {
     "EdgeChamfer": "Zkosení obvodu desky", "BedRound": "Zaoblení rohů lůžek",
     "BoardThickness": "Tloušťka desky", "FloorThickness": "Nejmenší tloušťka dna",
     "PcbRecess": "Hloubka lůžka desky modulu", "Ledge": "Okraj pod deskou modulu",
-    "BossDiameter": "Průměr sloupku pod dírou", "CavityMargin": "Rezerva pod vývody",
+    "BossDiameter": "Průměr sloupku pod dírou", "CableGap": "Mezera pro kabel pod moduly", "CavityMargin": "Rezerva pod vývody",
     "ModuleGap": "Mezera mezi pozicemi", "Passages": "Kanály pro kabely",
     "ChannelWidth": "Šířka kanálu pod mřížkou", "EdgeMargin": "Okraj desky",
     "RectOutline": "Obdélníkový obrys desky",
@@ -97,7 +98,7 @@ DIALOG_CHECKS = ["TestPiece", "Strap", "Passages", "RectOutline"]       # 0 / 1
 DIALOG_LIMITS = {"SlotColumns": (0, 10), "SlotRows": (0, 10), "SwitchCount": (0, 3)}
 DIALOG_GROUPS = [
     ("Sestava", True, ["SlotColumns", "SlotRows", "BatteryLeft", "BatteryRight", "SwitchCount",
-                       "ShowModules", "TestPiece"]),
+                       "CableGap", "ShowModules", "TestPiece"]),
     ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
                                                 "StrapDepth", "BatteryChamfer", "EdgeChamfer", "BedRound",
                                                 "StrapRound"]),
@@ -386,6 +387,23 @@ def cavity_depth(below, p):
     room = p["BoardThickness"] - p["PcbRecess"] - p["FloorThickness"]
     need = below + p["CavityMargin"]
     return min(need, room), need > room
+
+
+def post_height(p):
+    """Height of the posts under the slot PCBs above the recess floor: the PCB bottom ends
+    CableGap above the top surface, so a cable run over the top passes below it (0 = no posts)."""
+    g = p.get("CableGap", 0.0)
+    return p["PcbRecess"] + g if g > 0 else 0.0
+
+
+def pcb_seat(p):
+    """Height of the bottom of a slot PCB (recess floor, or the top of the posts)."""
+    return p["BoardThickness"] - p["PcbRecess"] + post_height(p)
+
+
+def post_radii(slot, p):
+    """Post radius for each slot hole: BossDiameter / 2, smaller where module parts are closer."""
+    return [min(p["BossDiameter"] / 2, r) for r in slot["boss_r"]]
 
 
 def strap_on(p):

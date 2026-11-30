@@ -56,6 +56,9 @@ for ax, (title, over) in zip(axs.flat, CONFIGS):
         if q["code"] == "SLOT":
             cav = L.path_outline(slot["cavity_paths"][L.slot_cavity_key(q, placed, p)])
             ax.fill(*zip(*[(q["x"] + x, q["y"] + y) for x, y in cav]), color="#8a6d3b", alpha=0.6, lw=0, zorder=2)
+            if L.post_height(p) > 0:              # posts under the PCB (CableGap)
+                for (x, y), rr in zip(slot["holes"], L.post_radii(slot, p)):
+                    ax.add_patch(plt.Circle((q["x"] + x, q["y"] + y), rr, fill=False, color="k", lw=0.6, zorder=4))
             for x, y in slot["holes"]:
                 ax.add_patch(plt.Circle((q["x"] + x, q["y"] + y), p["ScrewHoleDiameter"] / 2, color="b", zorder=4))
             code = L.PREVIEW[q["index"]] if q["index"] < len(L.PREVIEW) else None

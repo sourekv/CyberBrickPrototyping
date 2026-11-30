@@ -34,7 +34,7 @@ if HERE not in sys.path:
 import layout as L          # noqa: E402
 
 MOD_DIR = os.path.join(HERE, "moduly")
-VERSION = "2026-11-29 t (drazka pasku zarovnana s otvory az k podlozce)"
+VERSION = "2026-11-30 u (sloupky pod moduly, mezera pro kabel CableGap)"
 K = 0.1                     # mm -> cm (Fusion internal units)
 CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
 NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
@@ -379,7 +379,22 @@ def build_board(comp, mods, slot, placed, poly, p, warn, name="Deska"):
             sk.path(slot["cavity_paths"][L.slot_cavity_key(q, placed, p)], q["x"], q["y"])
         sk.done()
         extrude(comp, sk.profiles(), -depth, CUT, body, "Dutiny_pozic")
-        screw_holes(comp, body, z, [(q["x"] + x, q["y"] + y) for q in slots for x, y in slot["holes"]],
+        ph = L.post_height(p)
+        if ph > 0:
+            # posts under all 9 holes: the PCB lies CableGap above the top surface, a cable run over
+            # the top passes below it; where a post would hang over the cavity it is cut away again
+            sk = Sk(comp, z, "Sloupky_pozic")
+            for q in slots:
+                for (x, y), r in zip(slot["holes"], L.post_radii(slot, p)):
+                    sk.circle(q["x"] + x, q["y"] + y, r)
+            sk.done()
+            extrude(comp, sk.profiles(), ph, JOIN, body, "Sloupky_pozic")
+            sk = Sk(comp, z, "Sloupky_nad_dutinou")
+            for q in slots:
+                sk.path(slot["cavity_paths"]["00"], q["x"], q["y"])
+            sk.done()
+            extrude(comp, sk.profiles(), ph, CUT, body, "Sloupky_nad_dutinou")
+        screw_holes(comp, body, z + ph, [(q["x"] + x, q["y"] + y) for q in slots for x, y in slot["holes"]],
                     p, "Diry_pozic")
 
     switch_beds(comp, body, mods, slot, [q for q in placed if q["code"] == "SW"], p, warn)
@@ -567,7 +582,12 @@ def add_preview(design, root, mods, slot, placed, p, warn):
                 continue
             ox, oy = slot["place"][code]
             x, y = x + ox, y + oy
-        z = H - L.battery_depth(p) if code in ("BAT", "AAA") else H - p["PcbRecess"]
+        if code in ("BAT", "AAA"):
+            z = H - L.battery_depth(p)
+        elif code == "SW":
+            z = H - p["PcbRecess"]
+        else:
+            z = L.pcb_seat(p)                # slot modules lie on the posts
         try:
             if step_mode and mods[code].get("step_to_board") and os.path.exists(os.path.join(PROJECT_DIR, mods[code]["step"])):
                 place_step(design, holder, mods, code, cache, x, y, z, bool(q.get("flip")))
@@ -758,7 +778,8 @@ def generate(vals):
                          f"diry {', '.join(f'({x:g}; {y:g})' for x, y in slot['uses'][c])}"
                          for c in L.SLOT_MODULES)
         msg = (f"Verze skriptu: {VERSION}\n"
-               f"Deska ovladace: {max(xs) - min(xs):.1f} x {max(ys) - min(ys):.1f} x {vals['BoardThickness']:g} mm, "
+               f"Deska ovladace: {max(xs) - min(xs):.1f} x {max(ys) - min(ys):.1f} x {vals['BoardThickness']:g} mm"
+               + (f" (se sloupky {L.pcb_seat(vals):g} mm)" if L.post_height(vals) > 0 else "") + ", "
                f"pozic {n_slots}.\n{test_info}\nKazda pozice bere joystick, tlacitko, kolebku i vysilac:\n{offs}\n\n"
                "Zmena: skript spustit znovu, okno nabidne hodnoty aktivniho designu.\n"
                "Tisk: pravy klik na teleso Deska nebo Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni je jen nahled).")

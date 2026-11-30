@@ -56,8 +56,27 @@ def check(name, p, test=None):
     return thin(f"{name} nahore", poly, top) + thin(f"{name} pod luzky", poly, deep)
 
 
+def check_posts(p):
+    """Posts under the slot PCBs (CableGap > 0): circles minus the cavity and the screw holes; thin
+    tips where a circle meets the cavity edge are reported when larger than 0.01 mm2."""
+    if L.post_height(p) <= 0:
+        return 0
+    from shapely.geometry import Point
+    cav = Polygon(L.path_outline(slot["cavity_paths"]["00"])).buffer(0)
+    posts = unary_union([Point(h).buffer(r, 64) for h, r in zip(slot["holes"], L.post_radii(slot, p))])
+    holes = unary_union([Point(h).buffer(p["ScrewHoleDiameter"] / 2, 64) for h in slot["holes"]])
+    mat = posts.difference(cav).difference(holes)
+    h = MIN_WALL / 2
+    bad = mat.difference(mat.buffer(-h).buffer(h))
+    bad = [g for g in getattr(bad, "geoms", [bad]) if g.area > 0.01]
+    print(f"sloupky pozice (vyska {L.post_height(p):g} mm): tenka mista pod {MIN_WALL} mm: {len(bad)}")
+    for g in bad:
+        print(f"  x {g.centroid.x:7.1f}  y {g.centroid.y:7.1f}  plocha {g.area:.3f} mm2")
+    return len(bad)
+
+
 p = L.defaults()
-n = check("deska", p)
+n = check("deska", p) + check_posts(p)
 for bt in ((1, 1), (1, 2), (2, 2), (1, 0)):          # every test piece of every battery set
     p = dict(L.defaults(), BatteryLeft=bt[0], BatteryRight=bt[1])
     n += sum(check(f"zkusebni dil {L.TEST_NAMES[t]} ({bt[0]}, {bt[1]})", p, t) for t in L.test_pieces(mods, slot, p))
