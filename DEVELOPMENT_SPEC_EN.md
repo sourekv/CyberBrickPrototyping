@@ -28,7 +28,7 @@ State of 2026-11-30. Specification for the next work: renaming the project, shar
 - Speaker box for the 40 mm speaker (`hardware/speaker_box/`): a cylinder with a screw cap, diameter 46.7 mm, height 53.8 mm (30 ml) or 39.2 mm (15 ml), cap 51.5 x 10 mm. The cable leaves through the side.
 - The module draws about 57 mA idle and 105 mA at full throttle, powered from the receiver's S4 header (4.94 V).
 
-**Receiver XA003 + XA004**: `scripts/download_cad.ps1` fetches its CAD model (commit 9102038). Outline 29 x 30 mm, stack height 21.5 mm.
+**Receiver XA003 + XA004**: `scripts/download_cad.ps1` fetches its CAD model (commit 705906b). Outline 29 x 30 mm, stack height 21.5 mm.
 
 ## Stage 1: renaming the project
 

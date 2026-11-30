@@ -28,7 +28,7 @@ Stav 30. 11. 2026. Zadání pro další práci: přejmenování projektu, spole�
 - Ozvučnice pro 40mm reproduktor (`hardware/speaker_box/`): válec se závitovým víčkem, průměr 46,7 mm, výška 53,8 mm (30 ml) nebo 39,2 mm (15 ml), víčko 51,5 x 10 mm. Kabel vychází bokem.
 - Odběr modulu je asi 57 mA naprázdno a 105 mA při plném plynu, napájení jde z konektoru S4 přijímače (4,94 V).
 
-**Přijímač XA003 + XA004**: model CAD stahuje `scripts/download_cad.ps1` (commit 9102038). Půdorys je 29 x 30 mm, výška sestavy 21,5 mm.
+**Přijímač XA003 + XA004**: model CAD stahuje `scripts/download_cad.ps1` (commit 705906b). Půdorys je 29 x 30 mm, výška sestavy 21,5 mm.
 
 ## Etapa 1: přejmenování projektu
 
