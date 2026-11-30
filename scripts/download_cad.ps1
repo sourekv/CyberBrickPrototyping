@@ -14,7 +14,12 @@ $files = @(
     'cad_dual-axis_channel_joystick_with_3pin_sh1.0_connector-xa011.zip',
     'cad_14500_7.4v_800mah_li-ion_battery-pc003.zip',
     'cad_3x1.5v_aaa_battery_case_with_xh2.54_connector-xa012.zip',
-    'cad_m2.5x6_bhcs_machine_screw-_aa050.zip'
+    'cad_m2.5x6_bhcs_machine_screw-_aa050.zip',
+    # testovaci platforma: serva, motory a svetla
+    'cad_9g_servo_motor_with_clutch_protection-pg002-pg001.zip',
+    'cad_030_micro_dc_motor_with_sh1.0-la024.zip',
+    'cad_ws2812_led_hub_with_3pin_sh1.0_connector-xa006.zip',
+    'cad_ws2812_rgbw_led_with_0.8mm_idc-kb003.zip'
 )
 New-Item -ItemType Directory -Force (Join-Path $root 'zip') | Out-Null
 foreach ($f in $files) {
