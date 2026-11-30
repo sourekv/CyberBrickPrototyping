@@ -311,6 +311,25 @@ def passages(placed, mods, slot, p):
     return channel_net(placed, mods, slot, p)
 
 
+def cavity_path_sharp(slot, key, p):
+    """Cavity variant `key` with sharp corners where it opens into a channel (the 1.5 mm arcs at the
+    bed edge become two lines): used for the raised blocks, whose corners are then all rounded
+    with one radius."""
+    y0, y1 = slot_rect_local(slot, p)[1::2]
+    out = []
+    for seg in slot["cavity_paths"][key]:
+        if seg[0] == "arc":
+            a, b = seg[1], seg[3]
+            on = [abs(pt[1] - y) < 1e-6 for pt in (a, b) for y in (y0, y1)]
+            if any(on[:2]) != any(on[2:]):          # exactly one end on the bed edge
+                edge, other = (a, b) if any(on[:2]) else (b, a)
+                corner = [other[0], edge[1]]
+                out += [("line", a, corner), ("line", corner, b)]
+                continue
+        out.append(seg)
+    return out
+
+
 def bottom_open(placed, p):
     """A channel runs below the grid: towards the bed row, or always with the raised blocks
     (CableGap), so a cable can pass below the modules lengthwise through the cavities."""

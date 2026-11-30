@@ -64,12 +64,17 @@ def check_blocks(p):
     from shapely.geometry import Point
     holes = unary_union([Point(h).buffer(p["ScrewHoleDiameter"] / 2, 64) for h in slot["holes"]])
     q = {"code": "SLOT", "x": 0.0, "y": 0.0}
-    bed = Polygon(L.path_outline(L.bed_path(L.slot_rect_local(slot, p), L.bed_radii(slot.get("bed_fit"), p), p)))
+    bed = box(*L.slot_rect_local(slot, p))
+    R = p.get("BedRound", 0.0)
     n = 0
     for key, cav in sorted(slot["cavity_paths"].items()):
         if not key.startswith("1"):          # the top is always open (layout.slot_cavity_key)
             continue
-        mat = bed.difference(Polygon(L.path_outline(cav)).buffer(0)).difference(holes)
+        cav = L.cavity_path_sharp(slot, key, p)
+        mat = bed.difference(Polygon(L.path_outline(cav)).buffer(0))
+        if R > 0:                            # convex vertical corners rounded with BedRound
+            mat = mat.buffer(-R, join_style=1).buffer(R, join_style=1)
+        mat = mat.difference(holes)
         n += thin(f"zvysene bloky pozice (dutina {key}, vyska {L.post_height(p):g} mm)", list(mat.exterior.coords)
                   if mat.geom_type == "Polygon" else bed.exterior.coords, [] if mat.geom_type == "Polygon" else
                   [bed.difference(mat)])
