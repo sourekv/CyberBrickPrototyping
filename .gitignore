@@ -15,3 +15,13 @@ overeni/
 # Python
 __pycache__/
 *.pyc
+
+# 3D modely (CAD od Bambu, exporty z Fusion, site): jen lokalne, nikde v projektu do gitu
+*.stl
+*.STL
+*.stp
+*.STP
+*.step
+*.STEP
+*.3mf
+*.f3d
