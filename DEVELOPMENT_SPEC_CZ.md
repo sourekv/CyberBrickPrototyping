@@ -122,8 +122,7 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
 **Podklady:**
 
 - přijímač: oficiální CAD (`podklady/cad/cad_remote_control_receiver-xa003-xa004`), zpracovat `prepare_modules.py` do `fusion/common/moduly`;
-- štít zvukového modulu: obrys a díry z `hardware/shield/shield.kicad_pcb` projektu `cyberbrick_sound`, výšky součástek z exportu STEP přes `kicad-cli` (jako v `tools/make_shield_3d_kicad.py`); zkopírovat do `podklady/` s poznámkou o původu a licenci CERN-OHL-S-2.0;
-- ozvučnice: rozměry ze `speaker_box.scad` a STL v `hardware/speaker_box/`.
+- štít zvukového modulu a ozvučnice: převezme je skript `scripts/import_sound.py` z projektu `cyberbrick_sound` do `podklady/sound/` (viz etapa 5).
 
 **Postup:**
 
@@ -136,7 +135,13 @@ Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvuč
 ## Etapa 5: propojení s projektem cyberbrick_sound
 
 - V `cyberbrick_sound` se platforma uvede v `docs/roadmap.md` (test fixture) a v `hardware/README.md` jako odkaz na tento projekt, ne jako kopie.
-- Rozměry štítu a ozvučnice se berou z `cyberbrick_sound`. Když se změní (štít rev B a další, nová ozvučnice), aktualizuje je skript v tomto projektu, ne ruční přepis.
+- Podklady převezme **kopírovací skript `scripts/import_sound.py`** (rozhodnuto 30. 11. 2026, místo git submodule). Skript načte projekt `cyberbrick_sound` ze sousední složky (`..\cyberbrick_sound`, jinou cestu jde zadat parametrem) a zapíše do `podklady/sound/`:
+  - z `hardware/shield/shield.kicad_pcb`: obrys desky, díry a polohy a směry konektorů J1, J2, USB-C desky Zero a tlačítek Boot/Reset, uloží je jako `shield.json`;
+  - export STEP štítu přes `kicad-cli` (jako `tools/make_shield_3d_kicad.py`), z něj STL pro ukázku osazení a výšky součástek nad deskou i pod ní;
+  - z `hardware/speaker_box/`: rozměry ozvučnice ze `speaker_box.scad` (průměr, výšky 15 a 30 ml, víčko, poloha otvoru pro kabel) do `speaker_box.json` a STL ozvučnice a víčka;
+  - `SOURCE.md`: odkud podklady jsou, hash commitu `cyberbrick_sound`, datum převzetí a licence CERN-OHL-S-2.0.
+- Převzatá data jsou v gitu tohoto projektu, takže projekt jde použít i bez sousední složky. Po změně štítu (rev B a další) nebo ozvučnice stačí skript spustit znovu a změny jsou vidět v `git diff`.
+- Soubory v `podklady/sound/` se ručně neupravují. Hodnoty, které v `cyberbrick_sound` nejsou (například vůle), patří do PARAMS platformy, ne do převzatých souborů.
 - **K rozhodnutí:** licence tohoto projektu. Platforma používá rozměry hardwaru pod CERN-OHL-S-2.0.
 
 ## Otevřené otázky

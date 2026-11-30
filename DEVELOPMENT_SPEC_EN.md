@@ -122,8 +122,7 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
 **Sources:**
 
 - receiver: official CAD (`podklady/cad/cad_remote_control_receiver-xa003-xa004`), processed by `prepare_modules.py` into `fusion/common/moduly`;
-- sound module shield: outline and holes from `hardware/shield/shield.kicad_pcb` of `cyberbrick_sound`, part heights from a STEP export through `kicad-cli` (as in `tools/make_shield_3d_kicad.py`); copied into `podklady/` with a note on origin and the CERN-OHL-S-2.0 licence;
-- speaker box: dimensions from `speaker_box.scad` and the STLs in `hardware/speaker_box/`.
+- sound module shield and speaker box: taken over by the script `scripts/import_sound.py` from the `cyberbrick_sound` project into `podklady/sound/` (see stage 5).
 
 **Procedure:**
 
@@ -136,7 +135,13 @@ Done when: the printed platform holds the receiver, the sound module, the speake
 ## Stage 5: link with the cyberbrick_sound project
 
 - In `cyberbrick_sound` the platform is mentioned in `docs/roadmap.md` (test fixture) and in `hardware/README.md` as a link to this project, not as a copy.
-- The shield and speaker box dimensions are taken from `cyberbrick_sound`. When they change (shield rev B and later, a new speaker box), a script in this project updates them, not a manual rewrite.
+- The sources are taken over by a **copy script `scripts/import_sound.py`** (decided 2026-11-30, instead of a git submodule). The script reads the `cyberbrick_sound` project from the sibling folder (`..\cyberbrick_sound`, another path can be given as an argument) and writes into `podklady/sound/`:
+  - from `hardware/shield/shield.kicad_pcb`: the board outline, the holes and the positions and directions of J1, J2, the Zero's USB-C and the Boot/Reset buttons, saved as `shield.json`;
+  - a STEP export of the shield through `kicad-cli` (as `tools/make_shield_3d_kicad.py` does), and from it an STL for the sample fitting and the part heights above and below the board;
+  - from `hardware/speaker_box/`: the speaker box dimensions from `speaker_box.scad` (diameter, 15 and 30 ml heights, cap, cable hole position) into `speaker_box.json`, and the STLs of the box and the cap;
+  - `SOURCE.md`: where the sources come from, the `cyberbrick_sound` commit hash, the date and the CERN-OHL-S-2.0 licence.
+- The copied data are in this project's git, so the project works without the sibling folder too. After a change of the shield (rev B and later) or the speaker box, run the script again and the changes show in `git diff`.
+- The files in `podklady/sound/` are not edited by hand. Values not found in `cyberbrick_sound` (for example clearances) belong in the platform PARAMS, not in the copied files.
 - **To decide:** the licence of this project. The platform uses dimensions of hardware under CERN-OHL-S-2.0.
 
 ## Open questions
