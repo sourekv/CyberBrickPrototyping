@@ -96,7 +96,7 @@ No change to the shape verified by printing. Points to decide are marked.
 
 A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PREVIEW, DIALOG_*), component `Platforma_zvuku`, test pieces `Zkusebni_dil_...` as on the remote.
 
-**Inspiration:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) on MakerWorld.
+**Inspiration:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) on MakerWorld (by hargo). A 100 x 100 mm plate for all output parts of the kit: at the top four servos standing with pointers on their horns and the battery beside them, in the middle two LED hubs with RGB LEDs in slots, at the bottom two 030 motors in holders pushed into slots, the receiver between them and the switch on the right. The receiver and the LED hubs sit in screwless housings, a guide holds the cables. Looked at 2026-11-30, files not downloaded.
 
 **Purpose:** the sound module runs on the desk with a receiver, a speaker and power, without a model. The platform is for debugging the firmware and the sound sets, measuring current, and the long power test (item "Long power test with the motor running" in the `cyberbrick_sound` `roadmap.md`).
 

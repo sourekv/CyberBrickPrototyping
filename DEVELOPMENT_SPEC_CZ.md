@@ -96,7 +96,7 @@ Bez změny tvaru ověřeného tiskem. Body k rozhodnutí jsou označené.
 
 Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREVIEW, DIALOG_*), komponenta `Platforma_zvuku`, zkušební díly `Zkusebni_dil_...` stejně jako u ovladače.
 
-**Inspirace:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) na MakerWorld.
+**Inspirace:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) na MakerWorld (autor hargo). Deska 100 x 100 mm pro všechny výstupní díly sady: nahoře čtyři serva nastojato s ukazateli na páčkách a vedle nich baterie, uprostřed dva LED huby s RGB LED v drážkách, dole dva motory 030 v držácích zasunutých do drážek, mezi nimi přijímač a vpravo vypínač. Přijímač a LED huby jsou v pouzdrech bez šroubů, kabely vede vodítko. Prohlédnuto 30. 11. 2026, soubory jsme nestahovali.
 
 **Účel:** zvukový modul běží na stole s přijímačem, reproduktorem a napájením, bez modelu. Platforma slouží k ladění firmwaru a zvukových sad, k měření odběru a k dlouhé zkoušce napájení (bod „Long power test with the motor running“ v `roadmap.md` projektu `cyberbrick_sound`).
 
