@@ -108,7 +108,7 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
 | Sound module shield rev A | the same receiver slot | J1 and USB-C towards the platform edge so a PC cable can be plugged in; J2 towards the speaker box; LEDs visible from above |
 | Speaker box 30 ml or 15 ml | cradle or round bed for the 46.7 mm cylinder, held firmly (hook-and-loop strap as for the battery, or a clamp) | speaker opening free; **to decide:** box lying or standing |
 | Battery and switch | beds from the remote (14500 with the XA007 switch, or the AAA box) | **to decide:** type and count |
-| Motors, servos and lights | beds or holders (decided 2026-11-30: the platform gets them) | motor on M1 / M2, servo on S1 to S3, lights (LED modules); power test with the motor running; **to decide:** number and types (CyberBrick parts) |
+| Motors, servos and lights | beds or holders (decided 2026-11-30: the platform gets them) | motor on M1 / M2, servo on S1 to S3 (S4 is taken by the sound module), lights (LED hubs with RGB LEDs); power test with the motor running. Decided 2026-11-30: the counts are parameters as on the remote, defaults as on the TestStation |
 
 **Layout and cables:**
 
@@ -124,7 +124,9 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
 | SoundModules | 1 | number of sound modules (each with its own receiver) |
 | SpeakerBox | 30 | speaker box: 30 ml, 15 ml, 0 = bare speaker without a box |
 | Battery | 1 | 0 none (powered from USB), 1 = 14500 with a switch, 2 = AAA box |
-| Motors, Servos, Lights | as decided | number of beds for motors, servos and lights |
+| Servos | 4 | number of servos (with the sound module on S4, S1 to S3 are left for servos) |
+| Motors | 2 | number of 030 motors in holders (M1, M2) |
+| LedHubs | 2 | number of LED hubs with RGB LEDs |
 | CableGap, BedRound, Clearance, ScrewHoleDiameter and the rest of Výroba | as on the remote | the same values verified by printing |
 | TestPiece | 1 | test pieces: receiver slot, speaker box |
 

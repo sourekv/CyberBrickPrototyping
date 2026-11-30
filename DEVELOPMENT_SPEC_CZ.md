@@ -108,7 +108,7 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
 | Štít zvukového modulu rev A | stejná pozice přijímače | J1 a USB-C k okraji desky, aby šel připojit kabel k počítači; J2 k ozvučnici; LED vidět shora |
 | Ozvučnice 30 ml nebo 15 ml | kolébka nebo kruhové lůžko pro válec 46,7 mm, pevně (pásek se suchým zipem jako u baterie, nebo objímka) | otvor reproduktoru volný; **k rozhodnutí:** ozvučnice ležící nebo stojící |
 | Baterie a vypínač | lůžka z ovladače (14500 s vypínačem XA007, nebo box AAA) | **k rozhodnutí:** typ a počet |
-| Motory, serva a světla | lůžka nebo držáky (rozhodnuto 30. 11. 2026: platforma je chce) | motor na M1 / M2, servo na S1 až S3, světla (LED moduly); zkouška napájení s motorem v chodu; **k rozhodnutí:** počet a typy (díly CyberBrick) |
+| Motory, serva a světla | lůžka nebo držáky (rozhodnuto 30. 11. 2026: platforma je chce) | motor na M1 / M2, servo na S1 až S3 (S4 bere zvukový modul), světla (LED huby s RGB LED); zkouška napájení s motorem v chodu. Rozhodnuto 30. 11. 2026: počty jsou parametry jako u ovladače, výchozí podle TestStation |
 
 **Rozložení a kabely:**
 
@@ -124,7 +124,9 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
 | SoundModules | 1 | počet zvukových modulů (každý s vlastním přijímačem) |
 | SpeakerBox | 30 | ozvučnice: 30 ml, 15 ml, 0 = jen reproduktor bez ozvučnice |
 | Battery | 1 | 0 žádná (napájení z USB), 1 = 14500 s vypínačem, 2 = box AAA |
-| Motors, Servos, Lights | podle rozhodnutí | počet lůžek pro motory, serva a světla |
+| Servos | 4 | počet serv (se zvukovým modulem na S4 zbývají pro serva S1 až S3) |
+| Motors | 2 | počet motorů 030 v držácích (M1, M2) |
+| LedHubs | 2 | počet LED hubů s RGB LED |
 | CableGap, BedRound, Clearance, ScrewHoleDiameter a ostatní z Výroby | jako ovladač | stejné hodnoty ověřené tiskem |
 | TestPiece | 1 | zkušební díly: pozice přijímače, ozvučnice |
 
