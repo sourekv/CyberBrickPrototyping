@@ -142,7 +142,7 @@ Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvuč
   - `SOURCE.md`: odkud podklady jsou, hash commitu `cyberbrick_sound`, datum převzetí a licence CERN-OHL-S-2.0.
 - Převzatá data jsou v gitu tohoto projektu, takže projekt jde použít i bez sousední složky. Po změně štítu (rev B a další) nebo ozvučnice stačí skript spustit znovu a změny jsou vidět v `git diff`.
 - Soubory v `podklady/sound/` se ručně neupravují. Hodnoty, které v `cyberbrick_sound` nejsou (například vůle), patří do PARAMS platformy, ne do převzatých souborů.
-- **K rozhodnutí:** licence tohoto projektu. Platforma používá rozměry hardwaru pod CERN-OHL-S-2.0.
+- **Rozhodnuto 30. 11. 2026:** hardware tohoto projektu přebírá licenci hardwaru `cyberbrick_sound`, CERN-OHL-S-2.0 (`LICENSE_HARDWARE`, oddíl Licence v README). Licence skriptů a dokumentace zatím není určená.
 
 ## Otevřené otázky
 
@@ -150,4 +150,4 @@ Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvuč
 2. Ozvučnice ležící, nebo stojící, a jestli ji oddělit od desky.
 3. Ukázkové osazení ovladače „Zvuk“: rozložení podle skutečného ovladače CyberBrick, nebo libovolné.
 4. Pozice přijímače i na ovladači.
-5. Licence projektu.
+5. Licence pomocných skriptů a dokumentace (hardware: CERN-OHL-S-2.0, rozhodnuto).

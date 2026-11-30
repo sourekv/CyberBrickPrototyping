@@ -142,7 +142,7 @@ Done when: the printed platform holds the receiver, the sound module, the speake
   - `SOURCE.md`: where the sources come from, the `cyberbrick_sound` commit hash, the date and the CERN-OHL-S-2.0 licence.
 - The copied data are in this project's git, so the project works without the sibling folder too. After a change of the shield (rev B and later) or the speaker box, run the script again and the changes show in `git diff`.
 - The files in `podklady/sound/` are not edited by hand. Values not found in `cyberbrick_sound` (for example clearances) belong in the platform PARAMS, not in the copied files.
-- **To decide:** the licence of this project. The platform uses dimensions of hardware under CERN-OHL-S-2.0.
+- **Decided 2026-11-30:** this project's hardware takes the licence of the `cyberbrick_sound` hardware, CERN-OHL-S-2.0 (`LICENSE_HARDWARE`, Licence section of the README). The licence of the scripts and documentation is not decided yet.
 
 ## Open questions
 
@@ -150,4 +150,4 @@ Done when: the printed platform holds the receiver, the sound module, the speake
 2. Speaker box lying or standing, and whether to isolate it from the board.
 3. The remote's "Zvuk" sample fitting: laid out like the real CyberBrick remote, or any layout.
 4. Receiver slot on the remote too.
-5. Project licence.
+5. Licence of the helper scripts and documentation (hardware: CERN-OHL-S-2.0, decided).
