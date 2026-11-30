@@ -34,7 +34,7 @@ if HERE not in sys.path:
 import layout as L          # noqa: E402
 
 MOD_DIR = os.path.join(HERE, "moduly")
-VERSION = "2026-11-30 u (sloupky pod moduly, mezera pro kabel CableGap)"
+VERSION = "2026-11-30 v (bloky s dirami zvysene k desce modulu, kabel dutinou)"
 K = 0.1                     # mm -> cm (Fusion internal units)
 CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
 NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
@@ -381,19 +381,19 @@ def build_board(comp, mods, slot, placed, poly, p, warn, name="Deska"):
         extrude(comp, sk.profiles(), -depth, CUT, body, "Dutiny_pozic")
         ph = L.post_height(p)
         if ph > 0:
-            # posts under all 9 holes: the PCB lies CableGap above the top surface, a cable run over
-            # the top passes below it; where a post would hang over the cavity it is cut away again
-            sk = Sk(comp, z, "Sloupky_pozic")
+            # the blocks with the holes rise up to the module PCB, CableGap above the top surface:
+            # the whole slot pocket is filled up again except the cavity, which stays open along
+            # the slot, so a cable runs below the module through it
+            sk = Sk(comp, z, "Bloky_pozic")
             for q in slots:
-                for (x, y), r in zip(slot["holes"], L.post_radii(slot, p)):
-                    sk.circle(q["x"] + x, q["y"] + y, r)
+                sk.path(L.bed_path(L.item_rect(q, mods, slot, p), L.pocket_radii(q, placed, mods, slot, p), p))
             sk.done()
-            extrude(comp, sk.profiles(), ph, JOIN, body, "Sloupky_pozic")
-            sk = Sk(comp, z, "Sloupky_nad_dutinou")
+            extrude(comp, sk.profiles(), ph, JOIN, body, "Bloky_pozic")
+            sk = Sk(comp, z, "Dutiny_nad_bloky")
             for q in slots:
-                sk.path(slot["cavity_paths"]["00"], q["x"], q["y"])
+                sk.path(slot["cavity_paths"][L.slot_cavity_key(q, placed, p)], q["x"], q["y"])
             sk.done()
-            extrude(comp, sk.profiles(), ph, CUT, body, "Sloupky_nad_dutinou")
+            extrude(comp, sk.profiles(), ph, CUT, body, "Dutiny_nad_bloky")
         screw_holes(comp, body, z + ph, [(q["x"] + x, q["y"] + y) for q in slots for x, y in slot["holes"]],
                     p, "Diry_pozic")
 
@@ -779,7 +779,7 @@ def generate(vals):
                          for c in L.SLOT_MODULES)
         msg = (f"Verze skriptu: {VERSION}\n"
                f"Deska ovladace: {max(xs) - min(xs):.1f} x {max(ys) - min(ys):.1f} x {vals['BoardThickness']:g} mm"
-               + (f" (se sloupky {L.pcb_seat(vals):g} mm)" if L.post_height(vals) > 0 else "") + ", "
+               + (f" (se zvysenymi bloky {L.pcb_seat(vals):g} mm)" if L.post_height(vals) > 0 else "") + ", "
                f"pozic {n_slots}.\n{test_info}\nKazda pozice bere joystick, tlacitko, kolebku i vysilac:\n{offs}\n\n"
                "Zmena: skript spustit znovu, okno nabidne hodnoty aktivniho designu.\n"
                "Tisk: pravy klik na teleso Deska nebo Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni je jen nahled).")

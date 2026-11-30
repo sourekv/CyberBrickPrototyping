@@ -33,7 +33,7 @@ Hodnoty bez jednotky jsou celá čísla (počty a volby), hodnoty s `"mm"` jsou 
 | BatteryLeft | baterie vlevo | 0 žádná, 1 = 14500 7,4 V (s vypínačem), 2 = box 3x AAA (vypínač vestavěný) |
 | BatteryRight | baterie vpravo, zrcadlově | 0 žádná, 1 = 14500, 2 = box 3x AAA; je-li vyplněná jen jedna strana, baterie je uprostřed |
 | SwitchCount | vypínače vedle každé baterie 14500 | obvykle 1; box AAA vypínač nedostane, má ho vestavěný |
-| CableGap | mezera pro kabel pod moduly | v mm, výchozí 4,5; desky modulů leží na sloupcích, kabel vede horem pod nimi; 0 = bez sloupků |
+| CableGap | mezera pro kabel pod moduly | v mm, výchozí 4,5; bloky s dírami jsou zvýšené až k desce modulu, kabel vede pod modulem dutinou; 0 = desky v lůžku |
 | TestPiece | zkušební díly vedle desky | 0 žádné, 1 = samostatný díl na každou součást použitou na desce (stejné typy jen jednou) |
 | ShowModules | ukázka osazení | 0 ne, 1 = zjednodušené meshe (rychlé), 2 = tělesa ze STEP (přesná, na kontrolu kolizí; jednou připravit, viz MANUAL_CZ.md, Spuštění ve Fusion bod 7) |
 

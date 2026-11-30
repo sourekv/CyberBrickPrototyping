@@ -31,7 +31,7 @@ PARAMS = {        # name: (default, unit, comment)
     "PcbRecess": (1.6, "mm", "Hloubka luzka pro desku plosneho spoje (1,6 = zarovnano s povrchem)"),
     "Clearance": (0.3, "mm", "Vule kolem desek plosnych spoju a baterie"),
     "BedRound": (3.0, "mm", "Zaobleni vnejsich rohu luzek pozic a vypinacu; kde je roh desky plosneho spoje blizko, zmensi se samo (0 = ostre)"),
-    "CableGap": (4.5, "mm", "Mezera pod deskami modulu v pozicich pro kabel vedeny horem: desky lezi na sloupcich pod vsemi 9 dirami, kabel projde pod nimi (0 = desky v luzku jako drive)"),
+    "CableGap": (4.5, "mm", "Mezera pod deskami modulu v pozicich pro kabel vedeny horem: bloky s dirami jsou zvysene az k desce modulu, kabel vede pod modulem podelne dutinou (0 = desky v luzku jako drive)"),
     "Ledge": (1.2, "mm", "Okraj lozka, na kterem lezi deska plosneho spoje nad dutinou"),
     "BossDiameter": (6.0, "mm", "Prumer sloupku pod montazni dirou (v pozici se zmensi, kde by zasahl do vyvodu)"),
     "ScrewHoleDiameter": (2.2, "mm", "Prumer diry pro sroub M2,5 (rezani zavitu do plastu)"),
@@ -390,20 +390,16 @@ def cavity_depth(below, p):
 
 
 def post_height(p):
-    """Height of the posts under the slot PCBs above the recess floor: the PCB bottom ends
-    CableGap above the top surface, so a cable run over the top passes below it (0 = no posts)."""
+    """Height of the raised blocks under the slot PCBs above the recess floor: the PCB bottom ends
+    CableGap above the top surface; the cavity stays open along the slot, a cable runs below the
+    module through it (0 = PCB in the recess as before)."""
     g = p.get("CableGap", 0.0)
     return p["PcbRecess"] + g if g > 0 else 0.0
 
 
 def pcb_seat(p):
-    """Height of the bottom of a slot PCB (recess floor, or the top of the posts)."""
+    """Height of the bottom of a slot PCB (recess floor, or the top of the raised blocks)."""
     return p["BoardThickness"] - p["PcbRecess"] + post_height(p)
-
-
-def post_radii(slot, p):
-    """Post radius for each slot hole: BossDiameter / 2, smaller where module parts are closer."""
-    return [min(p["BossDiameter"] / 2, r) for r in slot["boss_r"]]
 
 
 def strap_on(p):
