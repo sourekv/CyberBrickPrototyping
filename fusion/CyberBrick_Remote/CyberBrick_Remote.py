@@ -34,7 +34,7 @@ if HERE not in sys.path:
 import layout as L          # noqa: E402
 
 MOD_DIR = os.path.join(HERE, "moduly")
-VERSION = "2026-11-30 x (sachta na kabely nad bateriemi a vypinaci, PowerRowGap 20 mm)"
+VERSION = "2026-11-30 y (zvysene bloky zaoblene, dutina vzdy pruchozi)"
 K = 0.1                     # mm -> cm (Fusion internal units)
 CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
 NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
@@ -383,10 +383,11 @@ def build_board(comp, mods, slot, placed, poly, p, warn, name="Deska"):
         if ph > 0:
             # the blocks with the holes rise up to the module PCB, CableGap above the top surface:
             # the whole slot pocket is filled up again except the cavity, which stays open along
-            # the slot, so a cable runs below the module through it
+            # the slot, so a cable runs below the module through it; the block corners are rounded
+            # like the bed corners (BedRound), also where the bed pocket has a sharp corner
             sk = Sk(comp, z, "Bloky_pozic")
             for q in slots:
-                sk.path(L.bed_path(L.item_rect(q, mods, slot, p), L.pocket_radii(q, placed, mods, slot, p), p))
+                sk.path(L.bed_path(L.item_rect(q, mods, slot, p), L.item_radii(q, slot, p), p))
             sk.done()
             extrude(comp, sk.profiles(), ph, JOIN, body, "Bloky_pozic")
             sk = Sk(comp, z, "Dutiny_nad_bloky")
@@ -453,6 +454,15 @@ def build_board(comp, mods, slot, placed, poly, p, warn, name="Deska"):
                 sk.path(c)
             sk.done()
             extrude(comp, sk.profiles(), -(rec + depth), CUT, body, "Zaobleni_kanalu")
+            ph = L.post_height(p)
+            if ph > 0 and slots:
+                # the same roundings up the raised blocks (corners where the cavity opens into a
+                # channel and next to the bed corners)
+                sk = Sk(comp, H, "Zaobleni_bloku")
+                for c in corners:
+                    sk.path(c)
+                sk.done()
+                extrude(comp, sk.profiles(), L.pcb_seat(p) - H, CUT, body, "Zaobleni_bloku")
     return body
 
 

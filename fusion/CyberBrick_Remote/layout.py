@@ -221,16 +221,15 @@ def layout(mods, slot, p, test=None):
     if not placed:
         raise ValueError("Neni co rozmistit - vsechny pocty jsou 0.")
     rects = [item_rect(q, mods, slot, p) for q in placed]
-    top = top_channel(placed, mods, slot, p)
-    if top:
-        rects.append(top)
+    extra = [r for r in (top_channel(placed, mods, slot, p), bottom_channel(placed, mods, slot, p)) if r]
+    rects += extra
     dx = -(min(r[0] for r in rects) + max(r[2] for r in rects)) / 2
     dy = -(min(r[1] for r in rects) + max(r[3] for r in rects)) / 2
     for q in placed:
         q["x"] += dx
         q["y"] += dy
-    top = top_channel(placed, mods, slot, p)
-    return placed, outline(placed, mods, slot, p, [top] if top else [])
+    extra = [r for r in (top_channel(placed, mods, slot, p), bottom_channel(placed, mods, slot, p)) if r]
+    return placed, outline(placed, mods, slot, p, extra)
 
 
 def item_rect(q, mods, slot, p):
@@ -290,7 +289,7 @@ def slot_cavity_key(q, placed, p):
         return "00"
     slots = [s for s in placed if s["code"] == "SLOT"]
     col = [s["y"] for s in slots if abs(s["x"] - q["x"]) < 1e-6]
-    beds = any(s["code"] != "SLOT" for s in placed)
+    beds = bottom_open(placed, p)
     top = True                       # a slot above or the channel above the grid
     bot = any(y < q["y"] - 1e-6 for y in col) or (beds and abs(q["y"] - min(s["y"] for s in slots)) < 1e-6)
     return f"{int(top)}{int(bot)}"
@@ -310,6 +309,28 @@ def passages(placed, mods, slot, p):
     if int(round(p.get("Passages", 0))) != 1:
         return []
     return channel_net(placed, mods, slot, p)
+
+
+def bottom_open(placed, p):
+    """A channel runs below the grid: towards the bed row, or always with the raised blocks
+    (CableGap), so a cable can pass below the modules lengthwise through the cavities."""
+    return any(q["code"] != "SLOT" for q in placed) or post_height(p) > 0
+
+
+def bottom_channel(placed, mods, slot, p):
+    """Channel below the grid when there is no bed row to make room for it (raised blocks on a
+    board without batteries and switches, or the slot test piece); else None."""
+    if int(round(p.get("Passages", 0))) != 1 or not slot.get("cavity_paths"):
+        return None
+    if any(q["code"] != "SLOT" for q in placed) or post_height(p) <= 0:
+        return None
+    slots = [q for q in placed if q["code"] == "SLOT"]
+    if not slots:
+        return None
+    cw, gap = p["ChannelWidth"] / 2, p["ModuleGap"]
+    rs = [item_rect(q, mods, slot, p) for q in slots]
+    gy0 = min(r[1] for r in rs)
+    return (min(r[0] for r in rs), gy0 - gap / 2 - cw, max(r[2] for r in rs), gy0)
 
 
 def top_channel(placed, mods, slot, p):
@@ -339,7 +360,7 @@ def channel_net(placed, mods, slot, p):
     xs = sorted({round(r[0], 3) for r in rs})[1:]          # left edges of the 2nd, 3rd ... column
     ys = sorted({round(r[1], 3) for r in rs})[1:]          # bottom edges of the 2nd, 3rd ... row
     rows = [(gx0, y - gap, gx1, y) for y in ys]
-    if any(q["code"] != "SLOT" for q in placed):
+    if bottom_open(placed, p):
         # cable shaft below the grid: it fills the gap down to a wall of (gap - ChannelWidth) / 2
         # above the switch and battery beds (above a strap slot plus its chamfer)
         y0 = gy0 - gap / 2 - cw
