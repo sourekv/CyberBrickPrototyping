@@ -108,6 +108,29 @@ Jak pevně kotouč na hřídeli drží, záleží na tiskárně (díry malého p
 2. Vytisknout je a nasadit na hřídel motoru. Správný je kotouč, který jde nasadit rukou a při běhu motoru neprokluzuje.
 3. Průměr jeho díry zapsat do `DiscHole` (skupina Výroba), zkušební kotouče vypnout a vygenerovat znovu. Když nesedí ani jeden, posunout `DiscHole` o krok směrem k lepšímu a zkoušku opakovat, případně zmenšit krok.
 
+## Sítě pro ukázku osazení
+
+Ukázka osazení (ShowModules 1) vkládá na desku zjednodušené sítě součástek. **Sítě nejsou v gitu a po naklonování repozitáře si je každý vyrobí sám jedním skriptem:**
+
+```powershell
+.\scripts\prepare_previews.ps1
+```
+
+Skript jde spustit znovu, hotové kroky přeskočí. Postupně:
+1. stáhne CAD modulů od Bambu (`scripts/download_cad.ps1`) a vyrobí z něj sítě modulů (`scripts/prepare_modules.py`, `fusion/common/moduly/*.stl`);
+2. naklonuje projekt [CyberBrickSound](https://github.com/sourekv/CyberBrickSound) vedle tohoto projektu, když tam ještě není;
+3. stáhne model ESP32-S3-Zero od Waveshare (STEP) do `podklady/sound`;
+4. vyrobí síť štítu zvukového modulu i s deskou Zero a zkopíruje sítě ozvučnice (`scripts/import_sound.py`). Síť štítu potřebuje KiCad 8 nebo novější (`kicad-cli`); bez něj ji skript vynechá a napíše to.
+
+Bez sítí se deska vygeneruje celá, jen ukázka osazení zůstane prázdná a závěrečné okno vypíše, co chybí.
+
+**Proč sítě nejsou v gitu:** jde o cizí modely, které nemáme právo šířit dál ani pod licencí tohoto projektu:
+- CAD modulů CyberBrick a sítě z něj odvozené patří Bambu Lab a podléhají jejím podmínkám; Bambu je zveřejňuje ke stažení na své wiki, ne k dalšímu šíření;
+- model ESP32-S3-Zero zveřejňuje Waveshare bez uvedené licence;
+- síť štítu obsahuje i 3D modely součástek z knihoven KiCadu a desku Zero.
+
+Proto repozitář obsahuje jen skripty a data (JSON) a sítě se vyrábějí lokálně z původních zdrojů. Platí to pro všechny 3D modely v projektu: STL, STEP ani 3MF do gitu nepatří (`.gitignore`).
+
 ## Parametry
 
 Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověřené tiskem celé desky 30. 11. 2026: moduly, vypínač i baterie s páskem sedí bez úprav. Zkušební díl Box AAA (TestPiece 2) je ověřený tiskem téhož dne: krabička na baterie AAA sedí správně. Zkušební díl Pozice se zvýšenými bloky (CableGap 4,5 mm, verze z6) je také ověřený: napájecí kabel projde dutinou pod modulem a šrouby v blocích drží.
@@ -150,6 +173,7 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 
 | Skript | Co dělá |
 |---|---|
+| `scripts/prepare_previews.ps1` | po naklonování připraví všechny sítě pro ukázku osazení (viz Sítě pro ukázku osazení) |
 | `scripts/download_cad.ps1` | stáhne CAD modely součástek z Bambu wiki do `podklady/cad` |
 | `scripts/measure_parts.py` | rozměry STL součástek |
 | `scripts/analyze_pcbs.py` | obrysy desek a díry (`podklady/pcb_analyza.json`) |
@@ -182,7 +206,7 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | `scripts/rename_script_folders.py` | přejmenuje složky Fusion skriptů na `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (jednou, 1. 12. 2026); ve Fusion pak skripty odebrat a přidat znovu |
 | `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, viz `README_CZ.md`) |
 
-Sítě modulů `fusion/common/moduly/*.stl` jsou odvozené z CAD od Bambu, a proto nejsou v gitu. Po naklonování repozitáře je vyrobí `scripts/download_cad.ps1` a pak `python scripts/prepare_modules.py`; bez nich se nevloží ukázka osazení ze sítí (ShowModules 1).
+Sítě modulů `fusion/common/moduly/*.stl` jsou odvozené z CAD od Bambu, a proto nejsou v gitu. Po naklonování repozitáře je spolu se sítěmi zvukového modulu vyrobí `scripts/prepare_previews.ps1` (viz Sítě pro ukázku osazení); bez nich se nevloží ukázka osazení ze sítí (ShowModules 1).
 
 Pořadí při změně dat: `prepare_modules.py`, pak `prepare_slot.py`; pro ukázku ze STEP navíc `CyberBrickStepExport` ve Fusion a `align_step.py`.
 

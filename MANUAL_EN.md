@@ -110,6 +110,29 @@ How firmly the disc holds on the shaft depends on the printer (small holes come 
 2. Print them and push them onto the motor shaft. The right one goes on by hand and does not slip while the motor runs.
 3. Enter its hole diameter into `DiscHole` (Manufacturing group), untick the test discs and generate again. If none fits, move `DiscHole` by one step towards the better one and repeat, or make the step smaller.
 
+## Meshes for the sample fitting
+
+The sample fitting (ShowModules 1) puts simplified meshes of the parts on the board. **The meshes are not in git; after cloning the repository everyone makes them with one script:**
+
+```powershell
+.\scripts\prepare_previews.ps1
+```
+
+The script can be run again, it skips the finished steps. In turn it:
+1. downloads the Bambu module CAD (`scripts/download_cad.ps1`) and makes the module meshes from it (`scripts/prepare_modules.py`, `fusion/common/moduly/*.stl`);
+2. clones the [CyberBrickSound](https://github.com/sourekv/CyberBrickSound) project next to this one when it is not there yet;
+3. downloads the Waveshare ESP32-S3-Zero model (STEP) to `podklady/sound`;
+4. makes the mesh of the sound module shield with the Zero board and copies the speaker box meshes (`scripts/import_sound.py`). The shield mesh needs KiCad 8 or newer (`kicad-cli`); without it the script leaves it out and says so.
+
+Without the meshes the whole board is still generated, only the sample fitting stays empty and the final message lists what is missing.
+
+**Why the meshes are not in git:** they are third-party models we have no right to pass on, not even under this project's licence:
+- the CyberBrick module CAD and the meshes derived from it belong to Bambu Lab and are subject to its terms; Bambu publishes them for download on its wiki, not for redistribution;
+- Waveshare publishes the ESP32-S3-Zero model without a stated licence;
+- the shield mesh also contains 3D models of parts from the KiCad libraries and the Zero board.
+
+So the repository holds only scripts and data (JSON), and the meshes are made locally from the original sources. This holds for all 3D models in the project: STL, STEP and 3MF do not go into git (`.gitignore`).
+
 ## Parameters
 
 The default values of the Výroba (manufacturing) group (screw holes, clearance, strap) were verified by printing a full board on 30 Nov 2026: the modules, the switch and the battery with the strap fit without changes. The Box AAA test piece (TestPiece 2) was verified by print the same day: the AAA battery box fits correctly. The Pozice test piece with raised blocks (CableGap 4.5 mm, version z6) is verified as well: the power cable passes through the cavity below the module and the screws hold in the blocks.
@@ -152,6 +175,7 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 
 | Script | What it does |
 |---|---|
+| `scripts/prepare_previews.ps1` | after cloning, prepares all meshes for the sample fitting (see Meshes for the sample fitting) |
 | `scripts/download_cad.ps1` | downloads the CAD models of the parts from the Bambu wiki to `podklady/cad` |
 | `scripts/measure_parts.py` | dimensions of the part STLs |
 | `scripts/analyze_pcbs.py` | PCB outlines and holes (`podklady/pcb_analyza.json`) |
@@ -184,7 +208,7 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | `scripts/rename_script_folders.py` | renames the Fusion script folders to `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (once, 2026-12-01); then remove the scripts in Fusion and add them again |
 | `scripts/rename_project.ps1` | renames the project folder to `CyberBrickPrototyping` and copies Claude's memory (once, see `README_EN.md`) |
 
-The module meshes `fusion/common/moduly/*.stl` are derived from the Bambu CAD, so they are not in git. After cloning the repository, make them with `scripts/download_cad.ps1` and then `python scripts/prepare_modules.py`; without them the sample fitting from meshes (ShowModules 1) is not inserted.
+The module meshes `fusion/common/moduly/*.stl` are derived from the Bambu CAD, so they are not in git. After cloning the repository, `scripts/prepare_previews.ps1` makes them together with the sound module meshes (see Meshes for the sample fitting); without them the sample fitting from meshes (ShowModules 1) is not inserted.
 
 Order after a data change: `prepare_modules.py`, then `prepare_slot.py`; for the STEP sample also `CyberBrickStepExport` in Fusion and `align_step.py`.
 

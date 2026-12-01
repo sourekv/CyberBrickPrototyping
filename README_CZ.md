@@ -26,6 +26,14 @@ Parametrické tištěné díly pro moduly Bambu Lab CyberBrick, generované skri
 | `podklady/` | CAD od Bambu (`cad/`, stahuje `scripts/download_cad.ps1`) a `sound/`: štít a ozvučnice zvukového modulu z projektu `CyberBrickSound` (`scripts/import_sound.py`) |
 | `nahledy/` | obrázky náhledů |
 
+## Po naklonování
+
+Sítě součástek pro ukázku osazení nejsou v gitu (cizí modely, viz [MANUAL_CZ.md](MANUAL_CZ.md), kapitola Sítě pro ukázku osazení). Vyrobí je jeden skript:
+
+```powershell
+.\scripts\prepare_previews.ps1
+```
+
 ## Přejmenování složky
 
 Skript `scripts/rename_project.ps1` přejmenuje složku na `CyberBrickPrototyping` a zkopíruje paměť Claude pro projekt. Spustit, až v projektu neběží Claude ani Fusion. Postup je v [DEVELOPMENT_SPEC_CZ.md](DEVELOPMENT_SPEC_CZ.md), etapa 1.
