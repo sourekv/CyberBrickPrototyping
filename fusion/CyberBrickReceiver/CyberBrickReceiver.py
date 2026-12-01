@@ -98,6 +98,10 @@ def holder_features(comp, body, mods, placed, p, warn):
             sk.line(a, b)
         sk.done()
         F.extrude(comp, sk.profiles(), x1 - x0, F.JOIN, body, f"Sedlo_{i + 1}")
+    # battery tray: the bed of the remote as it is, the board thickness = top of the tray
+    for q, h in zip(placed, hs):
+        if "battery" in h:
+            F.battery_beds(comp, body, mods, [q], dict(p, BoardThickness=h["battery"]), warn)
     for i, ((z0, z1), shapes) in enumerate(grouped([c for h in hs for c in h["cut"]])):
         sk = F.Sk(comp, z0, f"Kapsy_{i + 1}")
         for s in shapes:

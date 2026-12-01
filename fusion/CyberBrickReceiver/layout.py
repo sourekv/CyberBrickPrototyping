@@ -15,8 +15,10 @@ Holders (holders()):
     remote, two raised blocks left and right, each of two posts with screw holes joined by a bar,
     open in front and at the back; the PCB high enough above the plate for the XA003 core;
   - power switch XA007: a post with the screw hole and two support posts;
-  - battery 14500 / 3x AAA box: low walls along the long sides and an end stop, velcro strap
-    through two slots in the plate next to the walls and a groove on the bottom;
+  - battery 14500 / 3x AAA box: the same tray as on the remote (decided 2026-12-01), a block on the
+    plate as high as the remote board (BatteryTrayHeight) with the bed of the remote cut into it
+    (cradle of the pack cross-section or the plain bed of the box, strap slots, groove on the bottom,
+    chamfer, fillet: cb_fusion.battery_beds is reused as it is);
   - speaker box: standing in a ring (no strap: it cannot hold a standing box), or lying in two
     saddles with the strap as for the battery;
   - servo 9g: a block with a pocket for the body, the tabs on its top with screw holes, a window
@@ -65,8 +67,10 @@ PARAMS = {        # name: (default, unit, comment)
     "DiscMark": (1, "", "Kotouc: 1 = jeden zarez na obvodu jako znacka pro mereni otacek"),
     "LedGap": (3.0, "mm", "Mezera mezi rameckami LED jednoho hubu (mrizka az 2 x 2)"),
     "ServoBlockHeight": (17.0, "mm", "Vyska bloku serva nad deskou: telo serva pod uchyty ma 16,3 mm"),
-    "HolderWall": (2.4, "mm", "Stena drzaku (blok serva, vez motoru, steny baterie, prstenec a sedla ozvucnice)"),
-    "BatteryWall": (6.0, "mm", "Vyska sten u baterie a prstence ozvucnice nad deskou"),
+    "HolderWall": (2.4, "mm", "Stena drzaku (blok serva, vez motoru, vanicka baterie, prstenec a sedla ozvucnice)"),
+    "BatteryWall": (6.0, "mm", "Vyska prstence ozvucnice nad deskou"),
+    "BatteryTrayHeight": (10.0, "mm", "Vanicka baterie: vyska od spodku desky, stejna jako deska ovladace (luzko je stejne jako na ovladaci)"),
+    "FloorThickness": (1.2, "mm", "Vanicka baterie: nejmensi tloustka dna nad drazkou pro pasek (jako na ovladaci)"),
     "Strap": (1, "", "1 = pasek se suchym zipem pres baterii a lezici ozvucnici: dva otvory v desce vedle sten a drazka zespodu (stojici ozvucnice drzi jen v prstenci)"),
     "StrapWidth": (14.0, "mm", "Sirka pasku se suchym zipem (otvor je o 1 mm delsi)"),
     "StrapSlot": (2.0, "mm", "Sirka otvoru pro pasek"),
@@ -91,7 +95,8 @@ DIALOG_LABELS = {
     "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice", "SpeakerLying": "Ozvučnice leží",
     "Battery": "Napájení", "Servos": "Serva", "Motors": "Motory 030", "LedHubs": "LED huby",
     "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "HolderWall": "Stěna držáků",
-    "BatteryWall": "Výška stěn u baterie a ozvučnice",
+    "BatteryWall": "Výška prstence ozvučnice", "BatteryTrayHeight": "Výška vaničky baterie",
+    "FloorThickness": "Dno vaničky baterie",
     "Strap": "Pásek přes baterii a ozvučnici", "StrapWidth": "Šířka pásku", "StrapSlot": "Šířka otvoru pro pásek",
     "StrapDepth": "Hloubka drážky pro pásek", "BatteryChamfer": "Zkosení otvorů pro pásek",
     "StrapRound": "Zaoblení hrany pro pásek",
@@ -232,12 +237,6 @@ LED_CABLE_GAP = 3.0     # gap in the LED frame for the IDC cable
 HUB_PAD_H = 2.0         # pads under the LED hub
 HUB_CONN_H = 3.5        # top of the IDC connectors of the LED hub above its PCB bottom (from the CAD)
 SADDLE_W = 6.0          # saddle of a lying speaker box, along the box
-STRAP_GAP = 1.0         # between the battery wall and the strap slot
-
-
-def battery_wall_side(code, mods):
-    """End of the battery bed closed by the end stop: the end away from the wires."""
-    return -1 if mods[code].get("wire_side", "+x") == "+x" else 1
 
 
 def envelope_pad(code, p, mods):
@@ -251,8 +250,8 @@ def envelope_pad(code, p, mods):
         can = mods["MOT"]["can"]
         half = p["DiscDiameter"] / 2 + 1.0           # the disc needs 1 mm free around it
         return (max(wall, half - (can["d"] / 2 + c)), max(wall, half - (can["flats"] / 2 + c)))
-    if code in ("BAT", "AAA"):
-        return wall, wall + (STRAP_GAP + strap if strap else 0.0)
+    if code in ("BAT", "AAA"):              # the tray: wall around the bed and the strap slots
+        return wall, wall + strap
     if strapped(code, p):
         return 0.0, strap
     return 0.0, 0.0
@@ -268,8 +267,8 @@ def item_strap(q, p, mods=None):
     if q["code"].startswith("BOX") and int(round(p.get("SpeakerLying", 0))) and mods:
         x = q["x"] - q["w"] / 2 + mods[q["code"]]["body_len"] / 2     # across the middle of the body
     y0, y1 = q["y"] - q["h"] / 2, q["y"] + q["h"] / 2
-    if q["code"] in ("BAT", "AAA"):          # a gap after the wall: the slot edge gets its own chamfer
-        y0, y1 = y0 - p["HolderWall"] - STRAP_GAP, y1 + p["HolderWall"] + STRAP_GAP
+    if q["code"] in ("BAT", "AAA") and mods:  # the tray: slots exactly as on the remote
+        return strap_rects(q, mods, p)
     hl = (p["StrapWidth"] + 1.0) / 2
     t = p["StrapSlot"]
     slots = [(x - hl, y1, x + hl, y1 + t), (x - hl, y0 - t, x + hl, y0)]
@@ -364,13 +363,13 @@ def holders(q, mods, p):
             J.append((("circle", x + sx, y + sy, SUPPORT_R), H, seat))
         out["seat"] = seat
     elif code in ("BAT", "AAA"):
-        top = H + p["BatteryWall"]
-        J.append((("rect", x0, y1, x1, y1 + wall), H, top))
-        J.append((("rect", x0, y0 - wall, x1, y0), H, top))
-        if battery_wall_side(code, mods) < 0:
-            J.append((("rect", x0 - wall, y0 - wall, x0, y1 + wall), H, top))
-        else:
-            J.append((("rect", x1, y0 - wall, x1 + wall, y1 + wall), H, top))
+        # the tray of the remote: a block as high as the remote board, the bed, slots, groove,
+        # chamfer and fillet are cut by cb_fusion.battery_beds (out["battery"] = top of the tray)
+        top = max(H, p["BatteryTrayHeight"])
+        s = p["StrapSlot"] if strapped(code, p) else 0.0
+        J.append((("rect", x0 - wall, y0 - s - wall, x1 + wall, y1 + s + wall), H, top))
+        out["battery"] = top
+        out["seat"] = battery_floor(p)
     elif code.startswith("BOX"):
         m = mods[code]
         r_in = m["d"] / 2 + c
@@ -437,11 +436,13 @@ def holders(q, mods, p):
         C.append((("rect", x - LED_CABLE_GAP / 2, y0 - LED_WALL - 0.1, x + LED_CABLE_GAP / 2, y0), seat, top))
         out["seat"] = seat
     slots, groove = item_strap(q, p, mods)
-    if groove:                     # as on the remote: rounded outer corners, chamfer and fillet in Fusion
+    if "battery" in out:
+        out["battery_strap"] = (slots, groove)
+    elif groove:                   # as on the remote: rounded outer corners, chamfer and fillet in Fusion
         for path in strap_slot_paths(slots, p):
             C.append((("path", path), 0.0, H))
         C.append((("path", strap_groove_path(groove, p)), 0.0, p["StrapDepth"]))
-    out["strap"] = (slots, groove)
+        out["strap"] = (slots, groove)
     return out
 
 

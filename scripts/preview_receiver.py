@@ -66,6 +66,14 @@ def draw(ax, title, over):
                 ax.add_patch(shape_patch(s, fill=False, color="m", lw=0.8, ls="--"))
             else:
                 ax.add_patch(shape_patch(s, color="m" if through else "white", lw=0, zorder=3 if through else 2))
+        if "battery" in hd:                          # the tray of the remote: bed, slots, groove
+            ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, color="white", lw=0, zorder=2))
+            slots, groove = hd["battery_strap"]
+            if groove:
+                for path in L.strap_slot_paths(slots, p):
+                    ax.add_patch(shape_patch(("path", path), color="m", lw=0, zorder=3))
+                ax.add_patch(shape_patch(("path", L.strap_groove_path(groove, p)), fill=False, color="m",
+                                         lw=0.8, ls="--"))
         for hx, hy, _, d in hd["holes"]:
             ax.add_patch(plt.Circle((hx, hy), d / 2, color="b", zorder=4))
         if code == "MOT":                                # the disc on top
