@@ -695,6 +695,7 @@
     1.0
    ]
   ],
-  "preview": "MOT.stl"
+  "preview": "MOT.stl",
+  "preview_standing": "MOT_stoji.stl"
  }
 }

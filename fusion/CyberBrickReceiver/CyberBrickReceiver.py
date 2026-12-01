@@ -179,8 +179,8 @@ PREVIEW_CODES = ("RX", "SND", "SW", "BAT", "AAA", "SRV", "LED")    # mesh in the
 
 
 def add_preview(design, root, mods, placed, p, warn):
-    """Sample fitting: the meshes of the parts on their holders. Not shown: the speaker box and a
-    standing motor (its mesh lies)."""
+    """Sample fitting: the meshes of the parts on their holders, the motor standing in its tower.
+    Not shown: the speaker box."""
     holder = F.preview_holder(design, root, warn)
     cache = {}
     missing = [c for c in ("SND",) if any(q["code"] == c for q in placed)
@@ -197,6 +197,22 @@ def add_preview(design, root, mods, placed, p, warn):
                                angle=-math.pi / 2 if q.get("turn") else None)
             except Exception:
                 warn.append("Nahled LH se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
+            continue
+        if code == "MOT":
+            # the mesh lies (shaft +x, can centred on x = 0, axis at z = flats / 2, flats down and up);
+            # standing: shaft up, flats towards +-y as the pocket, the rear face of the can on the ledge
+            # the mesh without the free wires (MOT_stoji.stl, scripts/prepare_modules.py), else the whole one
+            m = mods["MOT"]
+            ms = dict(mods)
+            st = m.get("preview_standing")
+            if st and os.path.exists(os.path.join(F.MOD_DIR, st)):
+                ms["MOT"] = dict(m, preview=st)
+            try:
+                F.place_module(design, holder, ms, code, cache, q["x"], q["y"] + m["can"]["flats"] / 2,
+                               L.motor_tower(q, mods, p)["ledge"] + m["w"] / 2,
+                               rot=[(0.0, -1.0, 0.0), (0.0, 0.0, -1.0), (1.0, 0.0, 0.0)])
+            except Exception:
+                warn.append("Nahled MOT se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
             continue
         if code in PREVIEW_CODES:
             F.place_part(design, holder, mods, code, cache, q["x"], q["y"], L.holders(q, mods, p)["seat"],

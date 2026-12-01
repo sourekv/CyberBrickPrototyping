@@ -309,6 +309,25 @@ def main():
         print(f"{code:4s} {info['label']:32s} {info['w']:6.2f} x {info['h']:6.2f}  pod {info['below']:5.2f}"
               f"  nad {info['above']:5.2f}  diry {info['holes']}  nahled {len(small.faces)} troj.")
     (OUT / "moduly.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+    motor_standing_preview()
+
+
+MOT_WIRES_FROM = 23.0       # the free wires of the 030 motor start this far behind the middle of the can
+
+
+def motor_standing_preview():
+    """Preview mesh of the standing motor on the receiver (MOT_stoji.stl): MOT.stl without the free
+    wires, which would stick through the board (in reality they bend towards the cable window)."""
+    import trimesh
+    m = trimesh.load_mesh(OUT / "MOT.stl")
+    keep = m.vertices[m.faces][:, :, 0].min(axis=1) > -MOT_WIRES_FROM
+    m.update_faces(keep)
+    m.remove_unreferenced_vertices()
+    m.export(OUT / "MOT_stoji.stl")
+    data = json.loads((OUT / "moduly.json").read_text(encoding="utf-8"))
+    data["MOT"]["preview_standing"] = "MOT_stoji.stl"
+    (OUT / "moduly.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"MOT_stoji.stl: {len(m.faces)} troj., x od {m.bounds[0][0]:.2f} mm")
 
 
 if __name__ == "__main__":
