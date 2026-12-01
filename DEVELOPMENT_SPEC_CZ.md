@@ -12,7 +12,7 @@ Stav 30. 11. 2026. Zadání pro další práci: přejmenování projektu, spole�
 
 ## Výchozí stav
 
-**Dálkový ovladač** (`fusion/CyberBrick_Remote`, verze z6):
+**Dálkový ovladač** (`fusion/CyberBrickRemote`, verze z6):
 
 - Celá výchozí deska je vytištěná a osazená. Moduly, vypínač i baterie 14500 s páskem sedí, výchozí hodnoty skupiny Výroba platí.
 - Ověřené jsou i zkušební díly Box AAA a Pozice se zvýšenými bloky (CableGap 4,5 mm).
@@ -57,7 +57,7 @@ Přesune se do `fusion/common`:
 - geometrie a výpočty, které nejsou vázané na ovladač: obrysy cest (`cavity_path`, `flip_path`, `item_radii`), lůžko vypínače, lůžko baterie 14500 a boxu AAA, pásek, zaoblení a zkosení, kanály a zvýšené bloky;
 - stavba těles ve Fusion, která se opakuje: kreslení cest, vytažení, zaoblení, vzhled ukázky osazení, import sítí a STEP, okno nastavení (sestavené z `DIALOG_*` daného výrobku), závěrečné okno s verzí.
 
-Ve `fusion/CyberBrick_Remote` zůstane jen to, co patří ovladači: `layout.py` s PARAMS, PREVIEW, mřížkou pozic a umístěním baterií a skript, který z toho postaví desku.
+Ve `fusion/CyberBrickRemote` zůstane jen to, co patří ovladači: `layout.py` s PARAMS, PREVIEW, mřížkou pozic a umístěním baterií a skript, který z toho postaví desku.
 
 Skripty v `scripts/` zůstávají společné a dostanou parametr výrobku, kde je to potřeba (`check_stl.py`, `check_thin_top.py`, `cable_reach.py`, `preview_layout.py`).
 
@@ -65,7 +65,7 @@ Pravidla:
 
 - **Ovladač se nesmí změnit.** Před přesunem uložit referenci: náhled `nahledy/rozlozeni.png`, výstup `check_thin_top.py` a síť desky a zkušebních dílů z náhledového výpočtu. Po přesunu porovnat. Ve Fusion pak jedno spuštění s výchozími hodnotami a STL porovnat s `Deska_ovladace.stl` z verze z6 (`check_stl.py`, odchylka 0).
 - `VERSION` ovladače se změní jen v textu (např. „2026-12 a, společný kód“). Geometrie zůstává z6.
-- `CyberBrick_StepExport` a `align_step.py` začnou pracovat se společnými daty modulů.
+- `CyberBrickStepExport` a `align_step.py` začnou pracovat se společnými daty modulů.
 
 Hotovo, když: ovladač vyjde stejně (porovnání výše) a druhý skript může načíst společné části bez kopírování.
 
@@ -94,9 +94,9 @@ Bez změny tvaru ověřeného tiskem. Body k rozhodnutí jsou označené.
 
 ## Etapa 4: deska přijímače (platforma pro testování zvukového modulu)
 
-**Rozhodnuto 1. 12. 2026:** výrobek se jmenuje **přijímač**, protějšek ovladače: deska s přijímačem a výstupními díly (zvukový modul, serva, motory, světla). Fusion skript `fusion/CyberBrick_Receiver`, komponenta `Deska_prijimace`, argument skriptů `receiver`.
+**Rozhodnuto 1. 12. 2026:** výrobek se jmenuje **přijímač**, protějšek ovladače: deska s přijímačem a výstupními díly (zvukový modul, serva, motory, světla). Fusion skript `fusion/CyberBrickReceiver`, komponenta `Deska_prijimace`, argument skriptů `receiver`.
 
-Nový skript `fusion/CyberBrick_Receiver` s vlastním `layout.py` (PARAMS, PREVIEW, DIALOG_*), komponenta `Deska_prijimace`, zkušební díly `Zkusebni_dil_...` stejně jako u ovladače.
+Nový skript `fusion/CyberBrickReceiver` s vlastním `layout.py` (PARAMS, PREVIEW, DIALOG_*), komponenta `Deska_prijimace`, zkušební díly `Zkusebni_dil_...` stejně jako u ovladače.
 
 **Inspirace:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) na MakerWorld (autor hargo). Deska 100 x 100 mm pro všechny výstupní díly sady: nahoře čtyři serva nastojato s ukazateli na páčkách a vedle nich baterie, uprostřed dva LED huby s RGB LED v drážkách, dole dva motory 030 v držácích zasunutých do drážek, mezi nimi přijímač a vpravo vypínač. Přijímač a LED huby jsou v pouzdrech bez šroubů, kabely vede vodítko. Prohlédnuto 30. 11. 2026, soubory jsme nestahovali.
 
@@ -147,9 +147,9 @@ Nový skript `fusion/CyberBrick_Receiver` s vlastním `layout.py` (PARAMS, PREVI
 
 **Postup:**
 
-1. Náhled rozložení (`scripts/preview_layout.py` pro platformu) a schválení. **Stav 1. 12. 2026:** první návrh je hotový (`fusion/CyberBrick_Receiver/layout.py`, `python scripts/preview_layout.py receiver`, obrázek `nahledy/rozlozeni_prijimac.png`). Řady odpředu: napájení, přijímač se zvukovým modulem a ozvučnicí, motory a LED huby, serva. Výchozí sestava má 138 x 175 mm s motory nastojato, s motory naležato 177 x 175 mm. Čeká na schválení.
+1. Náhled rozložení (`scripts/preview_layout.py` pro platformu) a schválení. **Stav 1. 12. 2026:** první návrh je hotový (`fusion/CyberBrickReceiver/layout.py`, `python scripts/preview_layout.py receiver`, obrázek `nahledy/rozlozeni_prijimac.png`). Řady odpředu: napájení, přijímač se zvukovým modulem a ozvučnicí, motory a LED huby, serva. Výchozí sestava má 138 x 175 mm s motory nastojato, s motory naležato 177 x 175 mm. Čeká na schválení.
    **Rozhodnuto 1. 12. 2026:** serva stojí ve vyvýšených blocích (`ServoBlockHeight` 18 mm, tělo pod úchyty má 16,3 mm), zbytek desky zůstává 10 mm. Ozvučnice v obou variantách, stojící i ležící (`SpeakerLying`), drží ji pásek se suchým zipem se stejnými otvory jako u baterie (`Strap`). Počet LED u hubu je volitelný 1 až 4 (`LedsPerHub`, LED jednoho hubu v mřížce 2 x 2).
-2. Zkušební díl pozice přijímače, tisk a zkouška se štítem i přijímačem. **Stav 1. 12. 2026:** Fusion skript `fusion/CyberBrick_Receiver/CyberBrick_Receiver.py` (verze 2026-12 a) staví obrys desky s pozicemi přijímače a zkušební díly. Pozice: deska přijímače nebo štítu leží na čtyřech rohových sloupcích `CableGap` nad horní plochou (kabel vede pod ní), jádro XA003 zasahuje do dutiny hluboké 6,7 mm, šrouby M2,5 do sloupků; sloupky mají od jádra odstup 0,9 mm. Kotouče: tři kusy s dírou `DiscHole` −0,1 / 0 / +0,1 mm, označené 1 / 2 / 3 výstupky u okraje, tisk naplocho nábojem nahoru. Ověřeno bez Fusion (`scripts/trace_fusion.py receiver`), čeká na spuštění ve Fusion a zkušební tisk. Lůžka baterie, ozvučnice, serv, motorů a LED přijdou v další verzi.
+2. Zkušební díl pozice přijímače, tisk a zkouška se štítem i přijímačem. **Stav 1. 12. 2026:** Fusion skript `fusion/CyberBrickReceiver/CyberBrickReceiver.py` (verze 2026-12 a) staví obrys desky s pozicemi přijímače a zkušební díly. Pozice: deska přijímače nebo štítu leží na čtyřech rohových sloupcích `CableGap` nad horní plochou (kabel vede pod ní), jádro XA003 zasahuje do dutiny hluboké 6,7 mm, šrouby M2,5 do sloupků; sloupky mají od jádra odstup 0,9 mm. Kotouče: tři kusy s dírou `DiscHole` −0,1 / 0 / +0,1 mm, označené 1 / 2 / 3 výstupky u okraje, tisk naplocho nábojem nahoru. Ověřeno bez Fusion (`scripts/trace_fusion.py receiver`), čeká na spuštění ve Fusion a zkušební tisk. Lůžka baterie, ozvučnice, serv, motorů a LED přijdou v další verzi.
 3. Celá platforma ve Fusion, kontrola `check_stl.py` a `check_thin_top.py`, tisk.
 
 Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvučnice a napájení, kabely vedou v kanálech, USB-C a Boot/Reset jdou použít a modul hraje podle ovladače.

@@ -2,7 +2,7 @@
 
 [Česky](LAYOUT_EDITING_CZ.md) | English
 
-The file `fusion/CyberBrick_Remote/layout.py` sets the default board assembly. Only two places in it are edited by hand: **PARAMS** (default parameter values) and **PREVIEW** (which module the sample fitting puts into which slot). The rest of the file is computation; do not change it. The geometry shared with the other products (beds, cavities, channels, strap) is in `fusion/common/cb_geometry.py` and the module data in `fusion/common/moduly`.
+The file `fusion/CyberBrickRemote/layout.py` sets the default board assembly. Only two places in it are edited by hand: **PARAMS** (default parameter values) and **PREVIEW** (which module the sample fitting puts into which slot). The rest of the file is computation; do not change it. The geometry shared with the other products (beds, cavities, channels, strap) is in `fusion/common/cb_geometry.py` and the module data in `fusion/common/moduly`.
 
 ## When a change in layout.py takes effect
 

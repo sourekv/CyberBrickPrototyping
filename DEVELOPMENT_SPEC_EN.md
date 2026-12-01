@@ -12,7 +12,7 @@ State of 2026-11-30. Specification for the next work: renaming the project, shar
 
 ## Starting point
 
-**Remote control** (`fusion/CyberBrick_Remote`, version z6):
+**Remote control** (`fusion/CyberBrickRemote`, version z6):
 
 - The full default board has been printed and fitted. The modules, the switch and the 14500 battery with its strap fit, and the Výroba (manufacturing) defaults hold.
 - The Box AAA test piece and the Pozice (slot) test piece with raised blocks (CableGap 4.5 mm) are verified as well.
@@ -57,7 +57,7 @@ Moved to `fusion/common`:
 - geometry and calculations not tied to the remote: path outlines (`cavity_path`, `flip_path`, `item_radii`), the switch bed, the 14500 and AAA box beds, the strap, fillets and chamfers, channels and raised blocks;
 - repeated Fusion body building: drawing paths, extrudes, fillets, the sample fitting appearance, mesh and STEP import, the settings window (built from the product's `DIALOG_*`), the final message box with the version.
 
-`fusion/CyberBrick_Remote` keeps only what belongs to the remote: `layout.py` with PARAMS, PREVIEW, the slot grid and the battery placement, and the script that builds the board from it.
+`fusion/CyberBrickRemote` keeps only what belongs to the remote: `layout.py` with PARAMS, PREVIEW, the slot grid and the battery placement, and the script that builds the board from it.
 
 The scripts in `scripts/` stay shared and get a product argument where needed (`check_stl.py`, `check_thin_top.py`, `cable_reach.py`, `preview_layout.py`).
 
@@ -65,7 +65,7 @@ Rules:
 
 - **The remote must not change.** Before the move save a reference: the preview `nahledy/rozlozeni.png`, the output of `check_thin_top.py` and the mesh of the board and test pieces from the preview calculation. Compare after the move. Then one Fusion run with the defaults and compare the STL with `Deska_ovladace.stl` of version z6 (`check_stl.py`, difference 0).
 - The remote's `VERSION` changes only in its text (for example "2026-12 a, shared code"). The geometry stays z6.
-- `CyberBrick_StepExport` and `align_step.py` switch to the shared module data.
+- `CyberBrickStepExport` and `align_step.py` switch to the shared module data.
 
 Done when: the remote comes out the same (comparison above) and a second script can load the shared parts without copying them.
 
@@ -94,9 +94,9 @@ No change to the shape verified by printing. Points to decide are marked.
 
 ## Stage 4: receiver board (sound module test platform)
 
-**Decided 2026-12-01:** the product is called the **receiver**, the counterpart of the remote: a board with the receiver and the output parts (sound module, servos, motors, lights). Fusion script `fusion/CyberBrick_Receiver`, component `Deska_prijimace`, script argument `receiver`.
+**Decided 2026-12-01:** the product is called the **receiver**, the counterpart of the remote: a board with the receiver and the output parts (sound module, servos, motors, lights). Fusion script `fusion/CyberBrickReceiver`, component `Deska_prijimace`, script argument `receiver`.
 
-A new script `fusion/CyberBrick_Receiver` with its own `layout.py` (PARAMS, PREVIEW, DIALOG_*), component `Deska_prijimace`, test pieces `Zkusebni_dil_...` as on the remote.
+A new script `fusion/CyberBrickReceiver` with its own `layout.py` (PARAMS, PREVIEW, DIALOG_*), component `Deska_prijimace`, test pieces `Zkusebni_dil_...` as on the remote.
 
 **Inspiration:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) on MakerWorld (by hargo). A 100 x 100 mm plate for all output parts of the kit: at the top four servos standing with pointers on their horns and the battery beside them, in the middle two LED hubs with RGB LEDs in slots, at the bottom two 030 motors in holders pushed into slots, the receiver between them and the switch on the right. The receiver and the LED hubs sit in screwless housings, a guide holds the cables. Looked at 2026-11-30, files not downloaded.
 
@@ -147,9 +147,9 @@ A new script `fusion/CyberBrick_Receiver` with its own `layout.py` (PARAMS, PREV
 
 **Procedure:**
 
-1. Layout preview (`scripts/preview_layout.py` for the platform) and approval. **State 2026-12-01:** the first proposal is done (`fusion/CyberBrick_Receiver/layout.py`, `python scripts/preview_layout.py receiver`, image `nahledy/rozlozeni_prijimac.png`). Rows from the front: power, the receiver with the sound module and speaker box, motors and LED hubs, servos. The default set is 138 x 175 mm with the motors standing, 177 x 175 mm with the motors lying. Waiting for approval.
+1. Layout preview (`scripts/preview_layout.py` for the platform) and approval. **State 2026-12-01:** the first proposal is done (`fusion/CyberBrickReceiver/layout.py`, `python scripts/preview_layout.py receiver`, image `nahledy/rozlozeni_prijimac.png`). Rows from the front: power, the receiver with the sound module and speaker box, motors and LED hubs, servos. The default set is 138 x 175 mm with the motors standing, 177 x 175 mm with the motors lying. Waiting for approval.
    **Decided 2026-12-01:** the servos stand in raised blocks (`ServoBlockHeight` 18 mm, the body below the tabs is 16.3 mm), the rest of the board stays 10 mm. The speaker box comes in both variants, standing and lying (`SpeakerLying`), held by a velcro strap with the same slots as the battery (`Strap`). The number of LEDs per hub is a choice of 1 to 4 (`LedsPerHub`, the LEDs of one hub in a 2 x 2 grid).
-2. Receiver slot test piece, print and try with both the shield and the receiver. **State 2026-12-01:** the Fusion script `fusion/CyberBrick_Receiver/CyberBrick_Receiver.py` (version 2026-12 a) builds the board outline with the receiver positions and the test pieces. Position: the receiver or shield board lies on four corner posts `CableGap` above the top face (the cable runs under it), the XA003 core reaches into a cavity 6.7 mm deep, M2.5 screws go into the posts; the posts keep 0.9 mm from the core. Discs: three pieces with the hole `DiscHole` −0.1 / 0 / +0.1 mm, marked by 1 / 2 / 3 bumps near the rim, printed flat with the hub up. Verified without Fusion (`scripts/trace_fusion.py receiver`), waiting for a Fusion run and a test print. The beds of the battery, speaker box, servos, motors and LEDs come in the next version.
+2. Receiver slot test piece, print and try with both the shield and the receiver. **State 2026-12-01:** the Fusion script `fusion/CyberBrickReceiver/CyberBrickReceiver.py` (version 2026-12 a) builds the board outline with the receiver positions and the test pieces. Position: the receiver or shield board lies on four corner posts `CableGap` above the top face (the cable runs under it), the XA003 core reaches into a cavity 6.7 mm deep, M2.5 screws go into the posts; the posts keep 0.9 mm from the core. Discs: three pieces with the hole `DiscHole` −0.1 / 0 / +0.1 mm, marked by 1 / 2 / 3 bumps near the rim, printed flat with the hub up. Verified without Fusion (`scripts/trace_fusion.py receiver`), waiting for a Fusion run and a test print. The beds of the battery, speaker box, servos, motors and LEDs come in the next version.
 3. The whole platform in Fusion, checks `check_stl.py` and `check_thin_top.py`, print.
 
 Done when: the printed platform holds the receiver, the sound module, the speaker box and power, the cables run in channels, USB-C and Boot/Reset can be used and the module plays according to the remote.

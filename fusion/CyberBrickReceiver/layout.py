@@ -1,6 +1,6 @@
 """Layout of the receiver board - the counterpart of the remote: the receiver with the output parts
 (sound module, servos, motors, lights), also the test platform of the sound module. Pure Python
-(no Fusion API), shared by the Fusion script CyberBrick_Receiver.py and by the scripts in
+(no Fusion API), shared by the Fusion script CyberBrickReceiver.py and by the scripts in
 scripts/ (preview_layout.py receiver, preview_motor_disc.py).
 The geometry shared with the other products is in fusion/common/cb_geometry.py.
 

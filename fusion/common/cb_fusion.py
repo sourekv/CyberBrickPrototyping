@@ -3,7 +3,7 @@ extrudes, the universal slots (recess, cavity, raised blocks, screw holes), swit
 with the velcro strap, cable channels, fillets and chamfers, the sample fitting (preview meshes or
 STEP bodies) and the settings window filled from a product's layout.py (PARAMS, DIALOG_*).
 
-A product script (fusion/CyberBrick_Remote, ...) adds this folder to sys.path, sets app and ui
+A product script (fusion/CyberBrickRemote, ...) adds this folder to sys.path, sets app and ui
 here (F.app, F.ui = app, ui) and calls start_command; the geometry comes from cb_geometry.py.
 """
 import json
@@ -656,7 +656,7 @@ def place_part(design, holder, mods, code, cache, x, y, z, turn, step_mode, no_s
 def step_warning(no_step, warn):
     if no_step:
         warn.append("Ukazka ze STEP: pro " + ", ".join(no_step) + " chybi prevod nebo soubor STEP, pouzit mesh "
-                    "(spustit CyberBrick_StepExport a scripts/align_step.py)")
+                    "(spustit CyberBrickStepExport a scripts/align_step.py)")
 
 
 # --- parameters and the settings window -------------------------------------------------------

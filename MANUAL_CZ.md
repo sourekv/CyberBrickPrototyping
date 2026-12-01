@@ -31,16 +31,16 @@ Kam který prvek položit (posun středu desky plošného spoje od středu pozic
 
 ## Spuštění ve Fusion
 
-1. Utilities > Add-Ins > Scripts and Add-Ins > ikona + (Create/Link) > vybrat složku `fusion/CyberBrick_Remote`. Složka `fusion/common` (společný kód a data modulů) se nepřipojuje, skript si ji načte sám; musí zůstat vedle.
-2. Spustit skript `CyberBrick_Remote`. Otevře se okno s nastavením: nahoře Sestava (pozice, baterie vlevo a vpravo, vypínače, ukázka osazení, zkušební díly), pod ním sbalené skupiny Výroba a Rozměry a tvar. Po najetí myší na položku se ukáže její popis. Tlačítko Vygenerovat vytvoří nový design.
+1. Utilities > Add-Ins > Scripts and Add-Ins > ikona + (Create/Link) > vybrat složku `fusion/CyberBrickRemote`. Složka `fusion/common` (společný kód a data modulů) se nepřipojuje, skript si ji načte sám; musí zůstat vedle.
+2. Spustit skript `CyberBrickRemote`. Otevře se okno s nastavením: nahoře Sestava (pozice, baterie vlevo a vpravo, vypínače, ukázka osazení, zkušební díly), pod ním sbalené skupiny Výroba a Rozměry a tvar. Po najetí myší na položku se ukáže její popis. Tlačítko Vygenerovat vytvoří nový design.
 3. Úprava: skript spustit znovu, zatímco je vygenerovaný design aktivní. Okno nabídne jeho hodnoty, stačí změnit, co je potřeba, a Vygenerovat. V prázdném designu nabídne výchozí hodnoty z `layout.py`. Hodnoty jsou v designu uložené i jako parametry (Modify > Change Parameters).
 4. Komponenty: `Deska_ovladace` (těleso `Deska`), zkušební díly `Zkusebni_dil_...` a `Ukazka_osazeni` (jen náhled součástek, oranžově, netisknout). Ukázka používá zjednodušené meshe ze STL (rychlé a malé); s ShowModules 2 tělesa ze STEP.
 5. Tisk: pravý klik na těleso `Deska` > Save As Mesh.
 6. Zkušební díly: skript vytvoří samostatný díl na každou součást použitou na desce, každý typ jednou: `Zkusebni_dil_Pozice` (díry pro šrouby a vůle desek, 45 x 53 mm, s CableGap 0 45 x 48 mm), `Zkusebni_dil_Vypinac` (31 x 43 mm), `Zkusebni_dil_Baterie_14500` (lůžko s páskem, 62 x 39 mm) a `Zkusebni_dil_Box_AAA` (74 x 48 mm). Komponenta i těleso mají stejný název, leží ve sloupci vpravo od desky, se stejnými parametry. Tisk: pravý klik na těleso > Save As Mesh, název souboru stejný jako těleso (kontrola `check_stl.py` najde všechny `Zkusebni_dil*.stl`). TestPiece 0 = bez zkušebních dílů, TestPiece 2 = všechny čtyři díly, i když součást na desce není (např. box AAA k desce se dvěma bateriemi 14500).
 7. Ukázka ze STEP (ShowModules 2), jednou předem: STEP od Bambu má jiný počátek a natočení než STL, ze kterých se počítala deska. Proto:
-   1. Ve Fusion přidat a spustit skript `fusion/CyberBrick_StepExport` (stejně jako v bodě 1). Importuje STEP každého modulu a uloží ho jako STL do `podklady/step_stl` (pár minut, otevírá a zavírá dočasné designy).
+   1. Ve Fusion přidat a spustit skript `fusion/CyberBrickStepExport` (stejně jako v bodě 1). Importuje STEP každého modulu a uloží ho jako STL do `podklady/step_stl` (pár minut, otevírá a zavírá dočasné designy).
    2. Spustit `python scripts/align_step.py`. Srovná každý STEP s původním STL a zapíše převod do `fusion/common/moduly/moduly.json`; vypíše odchylku (má být pod 0,2 mm).
-   3. Spustit `CyberBrick_Remote` a v okně zvolit Ukázka osazení: tělesa ze STEP. Moduly bez převodu se vloží jako mesh a závěrečné okno je vyjmenuje.
+   3. Spustit `CyberBrickRemote` a v okně zvolit Ukázka osazení: tělesa ze STEP. Moduly bez převodu se vloží jako mesh a závěrečné okno je vyjmenuje.
 
 ## Otvory zkušebních dílů a prvky
 
@@ -157,7 +157,7 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | `scripts/check_sketch_profiles.py` | kontrola, že náčrty kanálů neuzavírají navíc plochu (simulace profilů Fusion) |
 | `scripts/preview_battery_bed.py` | průřez lůžkem baterie `nahledy/luzko_baterie.png` |
 | `scripts/ref_battery_bed.py` | rozbor lůžka baterie v referenční desce `nahledy/ref_baterie.png` |
-| `fusion/CyberBrick_StepExport` | Fusion skript: STEP modulů uloží jako STL do `podklady/step_stl` (pro ShowModules 2) |
+| `fusion/CyberBrickStepExport` | Fusion skript: STEP modulů uloží jako STL do `podklady/step_stl` (pro ShowModules 2) |
 | `scripts/align_step.py` | srovná STEP s STL, zapíše převod STEP do rámce desky (`step_to_board`) |
 | `scripts/preview_modules.py` | obrázek modulů `nahledy/moduly.png` |
 | `scripts/preview_layout.py` | obrázek sestav desky `nahledy/rozlozeni.png`; s argumentem `receiver` sestavy desky přijímače `nahledy/rozlozeni_prijimac.png` (kreslí `scripts/preview_receiver.py`) |
@@ -168,10 +168,11 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | `scripts/import_sound.py` | převezme štít a ozvučnici zvukového modulu z `..\CyberBrickSound` do `podklady/sound` (JSON v gitu, STL jen lokálně) |
 | `scripts/compare_stl.py` | porovná dva exporty z Fusion (rozměry, objem, největší odchylka povrchu) |
 | `scripts/trace_fusion.py` | spustí Fusion skript bez Fusion a zapíše volání API; dva záznamy před změnou kódu a po ní musí být stejné; argument `receiver` pro desku přijímače |
+| `scripts/rename_script_folders.py` | přejmenuje složky Fusion skriptů na `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (jednou, 1. 12. 2026); ve Fusion pak skripty odebrat a přidat znovu |
 | `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, viz `README_CZ.md`) |
 
 Sítě modulů `fusion/common/moduly/*.stl` jsou odvozené z CAD od Bambu, a proto nejsou v gitu. Po naklonování repozitáře je vyrobí `scripts/download_cad.ps1` a pak `python scripts/prepare_modules.py`; bez nich se nevloží ukázka osazení ze sítí (ShowModules 1).
 
-Pořadí při změně dat: `prepare_modules.py`, pak `prepare_slot.py`; pro ukázku ze STEP navíc `CyberBrick_StepExport` ve Fusion a `align_step.py`.
+Pořadí při změně dat: `prepare_modules.py`, pak `prepare_slot.py`; pro ukázku ze STEP navíc `CyberBrickStepExport` ve Fusion a `align_step.py`.
 
 Jak zadávat úpravy: `CHANGE_REQUESTS_CZ.md`. Jak vyplnit `layout.py` (výchozí parametry a ukázkové osazení): `LAYOUT_EDITING_CZ.md`.

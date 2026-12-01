@@ -1,5 +1,5 @@
 """Nahled kotouce na hrideli motoru 030 (smer a rychlost otaceni) a rez motorem nastojato v bloku
-desky prijimace. Rozmery z fusion/CyberBrick_Receiver/layout.py (PARAMS, disc_shapes) a z dat
+desky prijimace. Rozmery z fusion/CyberBrickReceiver/layout.py (PARAMS, disc_shapes) a z dat
 modulu MOT. Vystup: nahledy/kotouc_motoru.png"""
 import sys
 from pathlib import Path

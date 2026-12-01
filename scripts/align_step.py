@@ -1,11 +1,11 @@
 """Prevod STEP modulu do ramce desky pro ukazku osazeni ze STEP (ShowModules 2).
 
-STEP a STL od Bambu maji jiny pocatek i natoceni. Fusion skript fusion/CyberBrick_StepExport
+STEP a STL od Bambu maji jiny pocatek i natoceni. Fusion skript fusion/CyberBrickStepExport
 ulozi kazdy STEP jako STL do podklady/step_stl/<kod>.stl; tento skript ho srovna s puvodnim STL
 (24 natoceni po osach, pak ICP) a do fusion/common/moduly/moduly.json zapise
 step_to_board = stl_to_board * (STEP -> STL), matice 4x4 v mm. Vypise zbytkovou odchylku.
 
-Poradi: prepare_modules.py, Fusion CyberBrick_StepExport (jednou), align_step.py.
+Poradi: prepare_modules.py, Fusion CyberBrickStepExport (jednou), align_step.py.
 """
 import itertools
 import json
@@ -75,7 +75,7 @@ def main():
     for code, m in mods.items():
         src = STEP_STL / f"{code}.stl"
         if not m.get("step") or not src.exists():
-            print(f"{code:4s} chybi {src.relative_to(ROOT)} (spustit ve Fusion CyberBrick_StepExport)")
+            print(f"{code:4s} chybi {src.relative_to(ROOT)} (spustit ve Fusion CyberBrickStepExport)")
             continue
         T, dev = align(trimesh.load_mesh(src), trimesh.load_mesh(ROOT / m["stl"]))
         B = np.array(m["stl_to_board"]) @ T

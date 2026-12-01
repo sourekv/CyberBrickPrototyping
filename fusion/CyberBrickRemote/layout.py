@@ -1,5 +1,5 @@
 """Layout of the CyberBrick remote board - pure Python (no Fusion API), shared by the Fusion
-script CyberBrick_Remote.py and by the scripts in scripts/. The geometry shared with the other
+script CyberBrickRemote.py and by the scripts in scripts/. The geometry shared with the other
 products (beds, cavities, channels, raised blocks, battery strap) is in fusion/common/cb_geometry.py;
 its names are available here too (L.bed_path, L.passages, ...).
 
@@ -72,7 +72,7 @@ PREVIEW = ["J2", "TX", "TX", "J2",
            "BTN", "BTN", "BTN", "BTN"]
 
 
-# settings window shown when the script starts (CyberBrick_Remote.py): label of each parameter,
+# settings window shown when the script starts (CyberBrickRemote.py): label of each parameter,
 # texts of the drop-down lists (value = position in the list) and the groups; every parameter
 # not named in DIALOG_GROUPS goes to the last, collapsed group
 DIALOG_LABELS = {

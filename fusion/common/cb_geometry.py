@@ -1,5 +1,5 @@
 """Shared geometry of the CyberBrick printed parts - pure Python (no Fusion API), used by the
-products' layout.py (fusion/CyberBrick_Remote, ...), by their Fusion scripts through it and by the
+products' layout.py (fusion/CyberBrickRemote, ...), by their Fusion scripts through it and by the
 scripts in scripts/.
 
 Frame (mm): X = right, Y = away from the user, Z = up, bottom of the part Z = 0.

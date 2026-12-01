@@ -2,7 +2,7 @@
 
 Česky | [English](LAYOUT_EDITING_EN.md)
 
-Soubor `fusion/CyberBrick_Remote/layout.py` určuje výchozí sestavu desky. Ručně se v něm mění jen dvě místa: **PARAMS** (výchozí hodnoty parametrů) a **PREVIEW** (který modul ukázka osazení dá do které pozice). Zbytek souboru je výpočet, ten neměnit. Geometrie společná s dalšími výrobky (lůžka, dutiny, kanály, pásek) je ve `fusion/common/cb_geometry.py` a data modulů ve `fusion/common/moduly`.
+Soubor `fusion/CyberBrickRemote/layout.py` určuje výchozí sestavu desky. Ručně se v něm mění jen dvě místa: **PARAMS** (výchozí hodnoty parametrů) a **PREVIEW** (který modul ukázka osazení dá do které pozice). Zbytek souboru je výpočet, ten neměnit. Geometrie společná s dalšími výrobky (lůžka, dutiny, kanály, pásek) je ve `fusion/common/cb_geometry.py` a data modulů ve `fusion/common/moduly`.
 
 ## Kdy se změna v layout.py projeví
 

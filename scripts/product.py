@@ -17,8 +17,8 @@ COMMON = ROOT / "fusion" / "common"
 MOD_DIR = COMMON / "moduly"
 
 PRODUCTS = {
-    "remote": {"script": "CyberBrick_Remote", "board": "Deska_ovladace", "slot": "pozice.json"},
-    "receiver": {"script": "CyberBrick_Receiver", "board": "Deska_prijimace", "slot": None},
+    "remote": {"script": "CyberBrickRemote", "board": "Deska_ovladace", "slot": "pozice.json"},
+    "receiver": {"script": "CyberBrickReceiver", "board": "Deska_prijimace", "slot": None},
 }
 
 
