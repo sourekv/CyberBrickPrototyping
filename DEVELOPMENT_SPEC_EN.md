@@ -145,7 +145,7 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
 
 **Procedure:**
 
-1. Layout preview (`scripts/preview_layout.py` for the platform) and approval.
+1. Layout preview (`scripts/preview_layout.py` for the platform) and approval. **State 2026-12-01:** the first proposal is done (`fusion/CyberBrick_SoundTest/layout.py`, `python scripts/preview_layout.py sound`, image `nahledy/rozlozeni_zvuk.png`). Rows from the front: power, the receiver with the sound module and speaker box, motors and LED hubs, servos. The default set is 177 x 166 mm. Waiting for approval.
 2. Receiver slot test piece, print and try with both the shield and the receiver.
 3. The whole platform in Fusion, checks `check_stl.py` and `check_thin_top.py`, print.
 

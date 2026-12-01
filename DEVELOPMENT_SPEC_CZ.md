@@ -145,7 +145,7 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
 
 **Postup:**
 
-1. Náhled rozložení (`scripts/preview_layout.py` pro platformu) a schválení.
+1. Náhled rozložení (`scripts/preview_layout.py` pro platformu) a schválení. **Stav 1. 12. 2026:** první návrh je hotový (`fusion/CyberBrick_SoundTest/layout.py`, `python scripts/preview_layout.py sound`, obrázek `nahledy/rozlozeni_zvuk.png`). Řady odpředu: napájení, přijímač se zvukovým modulem a ozvučnicí, motory a LED huby, serva. Výchozí sestava má 177 x 166 mm. Čeká na schválení.
 2. Zkušební díl pozice přijímače, tisk a zkouška se štítem i přijímačem.
 3. Celá platforma ve Fusion, kontrola `check_stl.py` a `check_thin_top.py`, tisk.
 

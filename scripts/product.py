@@ -18,6 +18,7 @@ MOD_DIR = COMMON / "moduly"
 
 PRODUCTS = {
     "remote": {"script": "CyberBrick_Remote", "board": "Deska_ovladace", "slot": "pozice.json"},
+    "sound": {"script": "CyberBrick_SoundTest", "board": "Platforma_zvuku", "slot": None},
 }
 
 
@@ -35,6 +36,8 @@ def load(argv=None, name=None):
     L = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(L)
     mods = json.loads((MOD_DIR / "moduly.json").read_text(encoding="utf-8"))
+    if hasattr(L, "extra_mods"):            # product's own parts (sound module shield, speaker box)
+        mods.update(L.extra_mods())
     slot = json.loads((MOD_DIR / info["slot"]).read_text(encoding="utf-8")) if info.get("slot") else None
     return types.SimpleNamespace(name=name, L=L, mods=mods, slot=slot, folder=folder, board=info["board"],
                                  root=ROOT, mod_dir=MOD_DIR)
