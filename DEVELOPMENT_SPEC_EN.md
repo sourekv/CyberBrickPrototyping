@@ -162,7 +162,7 @@ Done when: the printed platform holds the receiver, the sound module, the speake
 - The copied data (`shield.json`, `speaker_box.json`, `SOURCE.md`) are in this project's git, so the project works without the sibling folder too. The STL meshes of the shield and the speaker box are local only, like all 3D models (decided 2026-11-30), and the same script makes them. After a change of the shield (rev B and later) or the speaker box, run the script again and the changes show in `git diff`.
 - **State 2026-11-30:** `scripts/import_sound.py` is done. It took the shield rev A (commit `9607f06` of `CyberBrickSound`): board 29 x 30 x 1.6 mm, 2.7 mm holes 23 x 24 mm apart, J1 and the USB-C of the Zero at the top side, J2 at the bottom, the shield parts reach 10.1 mm above the bottom of the board and 1.5 mm below it. The Zero lies in the sockets 10.1 to 11.1 mm above the bottom of the shield. The Zero thickness, the USB-C size and the band of the Boot and Reset buttons are typical values, not data from the sources. Speaker box: diameter 44.4 mm (thread 46.8 mm), height 39.2 mm (15 ml) and 53.8 mm (30 ml), 10.3 mm more with the cap.
 - The files in `podklady/sound/` are not edited by hand. Values not found in `CyberBrickSound` (for example clearances) belong in the platform PARAMS, not in the copied files.
-- **Decided 2026-11-30:** this project's hardware takes the licence of the `CyberBrickSound` hardware, CERN-OHL-S-2.0 (`LICENSE_HARDWARE`, Licence section of the README). The licence of the scripts and documentation is not decided yet.
+- **Decided 2026-11-30:** this project's hardware takes the licence of the `CyberBrickSound` hardware, CERN-OHL-S-2.0 (`LICENSE_HARDWARE`, Licence section of the README). **Decided 2026-12-01:** the helper scripts are under GNU GPL v3 or later (`LICENSE`) and the documentation under CC BY-SA 4.0 (`LICENSE_DOCS`), the same as in `CyberBrickSound`.
 
 ## Open questions
 
@@ -170,4 +170,4 @@ Done when: the printed platform holds the receiver, the sound module, the speake
 2. Speaker box lying or standing, and whether to isolate it from the board.
 3. The remote's "Zvuk" sample fitting: laid out like the real CyberBrick remote, or any layout.
 4. Receiver slot on the remote too.
-5. Licence of the helper scripts and documentation (hardware: CERN-OHL-S-2.0, decided).
+5. Licences: settled 2026-12-01 (hardware CERN-OHL-S-2.0, scripts GPL v3 or later, documentation CC BY-SA 4.0).

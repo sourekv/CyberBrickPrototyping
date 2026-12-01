@@ -32,16 +32,16 @@ The script `scripts/rename_project.ps1` renames the folder to `CyberBrickPrototy
 
 ## Licence
 
-The project's hardware has the same licence as the hardware of the `CyberBrickSound` project (decided 2026-11-30):
+The project has three licences, by kind of work, the same as the `CyberBrickSound` project (hardware decided 2026-11-30, scripts and documentation 2026-12-01):
 
-**CERN Open Hardware Licence Version 2 - Strongly Reciprocal (CERN-OHL-S-2.0)**, full text in [LICENSE_HARDWARE](LICENSE_HARDWARE).
-
-It covers the design sources of the printed parts: the products' Fusion scripts with their `layout.py` (`fusion/`) and the parts made from them (STL, 3MF).
+| What | Licence | Where |
+|---|---|---|
+| Hardware: the design sources of the printed parts, that is the products' Fusion scripts with their `layout.py` (`fusion/`), and the parts made from them (STL, 3MF) | **CERN-OHL-S-2.0** (CERN Open Hardware Licence Version 2 - Strongly Reciprocal) | [LICENSE_HARDWARE](LICENSE_HARDWARE) |
+| Software: the helper scripts (`scripts/`) | **GNU GPL v3 or later** | [LICENSE](LICENSE) |
+| Documentation and pictures (`*_CZ.md`, `*_EN.md`, `nahledy/`) | **CC BY-SA 4.0** | [LICENSE_DOCS](LICENSE_DOCS) |
 
 Third-party sources keep their own licences:
 - the Bambu module CAD (`podklady/cad/`, downloaded, not in git) and the meshes derived from it (`fusion/common/moduly/*.stl`, not in git, made by `scripts/prepare_modules.py`) are subject to Bambu Lab's terms;
 - the sound module sources copied from `CyberBrickSound` (`podklady/sound/`) stay under CERN-OHL-S-2.0.
 
-The licence of the helper scripts in `scripts/` and of the documentation is not decided yet.
-
-This documentation describes Open Hardware and is licensed under the CERN-OHL-S v2. You may redistribute and modify this documentation and make products using it under the terms of the CERN-OHL-S v2 (https://ohwr.org/cern_ohl_s_v2.txt). This documentation is distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE. Please see the CERN-OHL-S v2 for applicable conditions.
+Hardware notice (CERN-OHL-S v2): The hardware design sources in `fusion/` describe Open Hardware and are licensed under the CERN-OHL-S v2. You may redistribute and modify them and make products using them under the terms of the CERN-OHL-S v2 (https://ohwr.org/cern_ohl_s_v2.txt). They are distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE. Please see the CERN-OHL-S v2 for applicable conditions.
