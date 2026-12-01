@@ -117,7 +117,7 @@ Nový skript `fusion/CyberBrick_Receiver` s vlastním `layout.py` (PARAMS, PREVI
 - Kabel z J1 do S4 je krátký, pozice přijímače a zvukového modulu leží vedle sebe a konektory k sobě. Kabel z J2 do ozvučnice má nejvýš 20 cm (IC007).
 - Kabely vedou kanály jako na ovladači, napájecí kabel z vypínače do přijímače zespodu nebo dutinou pod moduly (CableGap).
 - USB-C desky Zero vede k okraji platformy, aby šel zapojit kabel bez sundání modulu. Boot/Reset musí jít stisknout.
-- Ozvučnice nesmí být zakrytá a nesmí přenášet chvění do desek. **K rozhodnutí:** jestli ji oddělit pryží.
+- Ozvučnice nesmí být zakrytá a nesmí přenášet chvění do desek. Rozhodnuto 1. 12. 2026: ozvučnice se od desky oddělí, materiál zatím není určený (možnosti v otevřených otázkách).
 
 **Parametry** (návrh, pojmenování jako u ovladače):
 
@@ -139,6 +139,7 @@ Nový skript `fusion/CyberBrick_Receiver` s vlastním `layout.py` (PARAMS, PREVI
   - `SRV` servo 9g PG001/PG002: tělo 22,9 x 12,0 mm, úchyty 32,5 mm tloušťky 2,3 mm. Rámec má Z = 0 na spodku úchytů a hřídel nahoře (o 5,3 mm mimo střed těla). Pod úchyty je 16,3 mm těla, nad nimi 14,5 mm. Kabel vychází na +X, 11 mm pod úchyty.
   - `MOT` motor 030 LA024: plechovka 15,5 mm s ploškami na 12 mm, délka 18,6 mm. Hřídel má 1,5 x 8,4 mm, vzadu je 25 mm vývodů a konektoru SH1.0. Motor leží na plošce.
   - `MOTG` motor 030 s převodovkou: 22 x 26 x 79 mm, orientace zatím převzatá z CAD.
+  - **Kolo na motoru (rozhodnuto 1. 12. 2026):** kolo z modelu [CyberBrick Official Truck](https://makerworld.com/en/models/1396031-cyberbrick-official-truck) (licence CC BY-NC-SA, soubory jen lokálně, do gitu ne). Pohon: motor 030 LA024 v převodovce LA016 (1:48) s tištěnou skříní „single shaft gearbox“ z Bambu wiki (`download_cad.ps1`, balíček application LA024). Guma kola LA027: průměr 33,6 mm, vnitřní 26,8 mm, šířka 13,7 mm (CAD z wiki). Ráfek je jen v souborech trucku na MakerWorld (stažení vyžaduje přihlášení).
   - `LH` LED hub XA006: proužek 28 x 6 mm s jednou dírou 2,7 mm, součástky do 4,8 mm.
   - `LED` RGBW LED KB003: destička 6 x 6 x 1 mm, celkem 2,9 mm.
 
@@ -170,7 +171,7 @@ Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvuč
 ## Otevřené otázky
 
 1. Součásti platformy: baterie, vypínač, jedna nebo dvě ozvučnice; počet a typy motorů, serv a světel (že na platformě budou, je rozhodnuto).
-2. Jestli ozvučnici oddělit od desky pryží (ležící i stojící jsou obě, rozhodnuto 1. 12. 2026).
+2. Čím ozvučnici oddělit od desky. Rozhodnuto 1. 12. 2026: oddělí se a ležící i stojící jsou obě; materiál zatím není určený. Možnosti: například pryž (průchodky nebo nožky), tištěný kroužek nebo podložka z TPU 95A (jde vyrobit parametricky s deskou), pěnová páska (EVA, neopren), plsť, podložky ze Sorbothanu.
 3. Ukázkové osazení ovladače „Zvuk“: rozložení podle skutečného ovladače CyberBrick, nebo libovolné.
 4. Pozice přijímače i na ovladači.
 5. Licence: vyřešeno 1. 12. 2026 (hardware CERN-OHL-S-2.0, skripty GPL v3 nebo novější, dokumentace CC BY-SA 4.0).

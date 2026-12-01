@@ -117,7 +117,7 @@ A new script `fusion/CyberBrick_Receiver` with its own `layout.py` (PARAMS, PREV
 - The cable from J1 to S4 is short: the receiver and sound module slots sit side by side with their connectors facing. The cable from J2 to the speaker box is at most 20 cm (IC007).
 - Cables run in channels as on the remote, the power cable from the switch to the receiver underneath or through the cavity below the modules (CableGap).
 - The Zero's USB-C points to the platform edge so a cable can be plugged in without removing the module. Boot/Reset must be pressable.
-- The speaker box must not be covered and must not pass vibration to the boards. **To decide:** whether to isolate it with rubber.
+- The speaker box must not be covered and must not pass vibration to the boards. Decided 2026-12-01: the speaker box is isolated from the board, the material is not chosen yet (options in the open questions).
 
 **Parameters** (proposal, named as on the remote):
 
@@ -139,6 +139,7 @@ A new script `fusion/CyberBrick_Receiver` with its own `layout.py` (PARAMS, PREV
   - `SRV` 9g servo PG001/PG002: body 22.9 x 12.0 mm, tabs 32.5 mm, 2.3 mm thick. The frame has Z = 0 at the underside of the tabs and the shaft up (5.3 mm off the body centre). 16.3 mm of the body is below the tabs and 14.5 mm above them. The cable leaves at +X, 11 mm below the tabs.
   - `MOT` 030 motor LA024: can 15.5 mm with flats at 12 mm, length 18.6 mm. The shaft is 1.5 x 8.4 mm, and there are 25 mm of leads and the SH1.0 connector at the rear. The motor lies on a flat.
   - `MOTG` 030 motor with gearbox: 22 x 26 x 79 mm, orientation taken from the CAD for now.
+  - **Wheel on the motor (decided 2026-12-01):** the wheel of the [CyberBrick Official Truck](https://makerworld.com/en/models/1396031-cyberbrick-official-truck) model (licence CC BY-NC-SA, files local only, not in git). Drive: 030 motor LA024 in the reduction gear kit LA016 (1:48) with the printed "single shaft gearbox" housing from the Bambu wiki (`download_cad.ps1`, application package LA024). Tire LA027: diameter 33.6 mm, inner 26.8 mm, width 13.7 mm (CAD from the wiki). The rim is only in the truck files on MakerWorld (download needs a login).
   - `LH` LED hub XA006: strip 28 x 6 mm with one 2.7 mm hole, parts up to 4.8 mm.
   - `LED` RGBW LED KB003: board 6 x 6 x 1 mm, 2.9 mm in total.
 
@@ -170,7 +171,7 @@ Done when: the printed platform holds the receiver, the sound module, the speake
 ## Open questions
 
 1. Parts of the platform: battery, switch, one or two speaker boxes; number and types of motors, servos and lights (that the platform has them is decided).
-2. Whether to isolate the speaker box from the board with rubber (lying and standing are both there, decided 2026-12-01).
+2. What to isolate the speaker box from the board with. Decided 2026-12-01: it is isolated and both lying and standing are there; the material is not chosen yet. Options: for example rubber (grommets or feet), a printed TPU 95A ring or pad (can be made parametrically with the board), foam tape (EVA, neoprene), felt, Sorbothane pads.
 3. The remote's "Zvuk" sample fitting: laid out like the real CyberBrick remote, or any layout.
 4. Receiver slot on the remote too.
 5. Licences: settled 2026-12-01 (hardware CERN-OHL-S-2.0, scripts GPL v3 or later, documentation CC BY-SA 4.0).
