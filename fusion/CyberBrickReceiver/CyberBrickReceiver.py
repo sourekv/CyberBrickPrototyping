@@ -179,8 +179,8 @@ PREVIEW_CODES = ("RX", "SND", "SW", "BAT", "AAA", "SRV", "LED")    # mesh in the
 
 
 def add_preview(design, root, mods, placed, p, warn):
-    """Sample fitting: the meshes of the parts on their holders, the motor standing in its tower.
-    Not shown: the speaker box."""
+    """Sample fitting: the meshes of the parts on their holders, the motor standing in its tower,
+    the speaker box standing in its ring with the cap screwed on."""
     holder = F.preview_holder(design, root, warn)
     cache = {}
     missing = [c for c in ("SND",) if any(q["code"] == c for q in placed)
@@ -197,6 +197,22 @@ def add_preview(design, root, mods, placed, p, warn):
                                angle=-math.pi / 2 if q.get("turn") else None)
             except Exception:
                 warn.append("Nahled LH se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
+            continue
+        if code.startswith("BOX"):
+            # the box stands on the plate in its ring, the cable hole towards the sound module (-x);
+            # the cap turned over (180 degrees about X) onto the thread
+            m = mods[code]
+            if not os.path.exists(os.path.join(F.MOD_DIR, m["preview"])):
+                warn.append("Ukazka ozvucnice: chybi podklady/sound/speaker_box_*.stl (spustit scripts/import_sound.py)")
+                continue
+            H = p["BoardThickness"]
+            try:
+                F.place_module(design, holder, mods, code, cache, q["x"], q["y"], H, turn=True)
+                ms = dict(mods, BOXCAP=dict(m, label="Vicko ozvucnice", preview=m["cap_preview"]))
+                F.place_module(design, holder, ms, "BOXCAP", cache, q["x"], q["y"], H + m["cap_top_z"],
+                               rot=[(1.0, 0.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, -1.0)])
+            except Exception:
+                warn.append("Nahled ozvucnice se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
             continue
         if code == "MOT":
             # the mesh lies (shaft +x, can centred on x = 0, axis at z = flats / 2, flats down and up);

@@ -180,7 +180,14 @@ def extra_mods(sound_dir=SOUND_DIR):
                             "thread_d": b["thread_d"], "cap_d": box["cap"]["d"], "len": b["with_cap_h"],
                             "body_len": b["total_h"],
                             "w": box["cap"]["d"], "h": box["cap"]["d"], "below": 0.0, "above": b["with_cap_h"],
-                            "holes": []}
+                            "holes": [],
+                            # meshes of the box (standing on its bottom, cable hole at +x) and of the cap
+                            # (printed top down) from CyberBrickSound; the cap goes on turned over, its
+                            # top plate at cap_top_z above the bottom of the box (as speaker_box.scad)
+                            "preview": f"../../../podklady/sound/speaker_box_{ml}ml.stl",
+                            "cap_preview": "../../../podklady/sound/speaker_box_cap.stl",
+                            "cap_top_z": round(b["total_h"] + box["scad_values"]["rim_proud"]
+                                               + box["scad_values"]["cap_top"], 3)}
     return mods
 
 
