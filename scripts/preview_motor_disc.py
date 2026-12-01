@@ -17,7 +17,7 @@ p = L.defaults()
 d = L.disc_shapes(p)
 mot = mods["MOT"]
 
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 5.5))
+fig, (a1, a2, a3) = plt.subplots(1, 3, figsize=(16, 5.5))
 # disc seen from above
 a1.fill(*zip(*d["outline"]), color="#f2c94c")
 for s in d["slots"]:
@@ -54,9 +54,34 @@ dz = hz + p["DiscHubLength"]
 a2.fill([-R, R, R, -R], [dz, dz, dz + p["DiscThickness"], dz + p["DiscThickness"]], color="#e8590c")
 a2.fill([-pocket, -pocket + 4, -pocket + 4, -pocket], [floor, floor, z0, z0], color="#4dabf7", alpha=0.6)
 a2.text(0, floor + 0.6, "vyvody dnem do kanalu", ha="center", fontsize=7)
-a2.set_title(f"Rez: motor nastojato v bloku {top:.1f} mm, kotouc nad celem motoru", fontsize=9)
+a2.set_title(f"A) motor nastojato v bloku {top:.1f} mm:\nkotouc vodorovne nahore, cteni shora", fontsize=9)
 a2.set_aspect("equal")
 a2.autoscale()
+
+# section: motor lying on a flat on the top face, held by a clip; the disc stands upright at the
+# front of the motor and dips into a slot in the board (the axis is only flats / 2 above the face)
+flats = mot["can"]["flats"]
+axis = bt + flats / 2
+slot_d = max(0.0, R + 1.0 - flats / 2)               # slot depth below the top face, 1 mm free
+a3.fill([-45, 25, 25, -45], [0, 0, bt, bt], color="#f2c94c", alpha=0.6)                     # board
+x_face = 0.0                                          # front face of the can (shaft side) at x = 0
+a3.fill([x_face - can_l, x_face, x_face, x_face - can_l], [bt, bt, bt + flats, bt + flats], color="#adb5bd")
+a3.plot([x_face, x_face + mot["shaft"]["len"]], [axis, axis], color="k", lw=2)              # shaft
+hx = x_face + 1.0
+a3.fill([hx, hx + p["DiscHubLength"], hx + p["DiscHubLength"], hx],
+        [axis - p["DiscHubDiameter"] / 2] * 2 + [axis + p["DiscHubDiameter"] / 2] * 2, color="#e8590c")
+dx = hx + p["DiscHubLength"]
+a3.fill([dx, dx + p["DiscThickness"], dx + p["DiscThickness"], dx], [axis - R, axis - R, axis + R, axis + R],
+        color="#e8590c")
+sx0, sx1 = dx - 1.0, dx + p["DiscThickness"] + 1.0
+a3.fill([sx0, sx1, sx1, sx0], [bt - slot_d, bt - slot_d, bt, bt], color="white")             # slot
+a3.fill([x_face - can_l * 0.75, x_face - can_l * 0.35, x_face - can_l * 0.35, x_face - can_l * 0.75],
+        [bt, bt, bt + flats + 1.6, bt + flats + 1.6], color="#f2c94c", alpha=0.9)            # clip
+a3.text(x_face - can_l * 0.55, bt + flats + 2.4, "spona", ha="center", fontsize=7)
+a3.text(sx1 + 0.5, bt - slot_d / 2, f"sterbina {slot_d:.0f} mm", fontsize=7, va="center")
+a3.set_title("B) motor nalezato na plosce:\nkotouc svisle pred motorem, cteni zepredu nebo z boku", fontsize=9)
+a3.set_aspect("equal")
+a3.autoscale()
 fig.tight_layout()
 out = P.root / "nahledy" / "kotouc_motoru.png"
 fig.savefig(out, dpi=90)
