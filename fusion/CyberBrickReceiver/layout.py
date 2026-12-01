@@ -27,7 +27,8 @@ Holders (holders()):
 
 Rows front (near the user) to back:
   1. power: battery 14500 with the switch XA007, or the 3x AAA box (Battery);
-  2. receiver: always at least one receiver (RX); per sound module (SoundModules, 0 = none) its own
+  2. receiver: always at least one receiver (RX, turned by 180 degrees: its power connector faces the
+     power row); per sound module (SoundModules, 0 = none) its own
      receiver, the shield of the sound module (SND) and the speaker box (BOX) to the right;
   3. motors 030 (Motors), LED hubs (LedHubs) each with its LEDs (LedsPerHub);
   4. servos 9g (Servos): a receiver has S1..S4, a sound module takes S4 of its receiver, so 1 to 4
@@ -359,7 +360,9 @@ def holders(q, mods, p):
         # the PCB, the core reaches the PCB edge there); the core hangs inside the frame
         m = mods[code]
         seat = receiver_seat(mods, p)
-        for hx, hy, _ in m["holes"]:
+        f = -1.0 if q.get("flip") else 1.0          # turned by 180 degrees
+        holes = [(f * hx, f * hy) for hx, hy, _ in m["holes"]]
+        for hx, hy in holes:
             J.append((("circle", x + hx, y + hy, POST_R), H, seat))
             out["holes"].append((x + hx, y + hy, seat, p["ScrewHoleDiameter"]))
         xi = max(abs(hx) for hx, _, _ in m["holes"]) + 0.4
@@ -368,7 +371,7 @@ def holders(q, mods, p):
         # each half (side bar, its two posts, halves of the end bars) in its own sketch: a closed ring
         # in one sketch would give the inside as a profile too and fill the frame
         J[:] = J[:-len(m["holes"])] if m["holes"] else J
-        for hx, hy, _ in m["holes"]:
+        for hx, hy in holes:
             J.append((("circle", x + hx, y + hy, POST_R), H, seat, "R" if hx > 0 else "L"))
         for s, tag in ((-1, "L"), (1, "R")):
             J.append((("rect", x + min(s * xi, s * m["w"] / 2), y - yo, x + max(s * xi, s * m["w"] / 2), y + yo),
@@ -621,6 +624,8 @@ def layout(mods, p, test=None):
             if code == "MOT" and not motor_standing(p):   # origin = middle of the can, bed also holds shaft and leads
                 ex = mods[code]["xy_extent"]
                 q["mx"] = -(ex[0] + ex[2]) / 2
+            if code == "RX":            # turned by 180 degrees: the power connector (back edge of the
+                q["flip"] = True        # XA004) faces the power row, the power cable is short
             placed.append(q)
             x += ew + gap
         y += rh + rgap

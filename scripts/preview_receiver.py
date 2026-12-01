@@ -22,8 +22,10 @@ COLORS = {"RX": "#4dabf7", "SND": "#51cf66", "BAT": "#f59f00", "AAA": "#f59f00",
           "MOT": "#ae3ec9", "LH": "#e64980", "LED": "#e64980", "SRV": "#868e96"}
 
 
-def draw_mesh(ax, code, x, y, turn):
+def draw_mesh(ax, code, x, y, turn, flip=False):
     v = meshes[code].vertices[meshes[code].faces][:, :, :2]
+    if flip:                                   # turned by 180 degrees (receiver: power connector to the front)
+        v = -v
     if turn:                                   # turned by 90 degrees (LED hub across the row)
         v = v[:, :, ::-1] * [1, -1]
     ax.add_collection(PolyCollection(v + [x, y], facecolor="0.25", edgecolor="none", alpha=0.12))
@@ -81,7 +83,7 @@ def draw(ax, title, over):
             continue
         ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color=col, lw=0.8))
         if code in meshes and not (code == "MOT" and L.motor_standing(p)):
-            draw_mesh(ax, code, x + q.get("mx", 0.0), y, q["turn"])
+            draw_mesh(ax, code, x + q.get("mx", 0.0), y, q["turn"], q.get("flip", False))
         if code == "SND":
             m = mods["SND"]
             ax.fill(*zip(*[(x + a, y + b) for a, b in m["outline"]]), color=col, alpha=0.15, lw=0)

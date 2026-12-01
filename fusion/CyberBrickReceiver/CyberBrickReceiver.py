@@ -194,7 +194,7 @@ def add_preview(design, root, mods, placed, p, warn):
                          False, False, [], warn)
         elif code in PREVIEW_CODES:
             F.place_part(design, holder, mods, code, cache, q["x"], q["y"], L.holders(q, mods, p)["seat"],
-                         False, False, [], warn)
+                         bool(q.get("flip")), False, [], warn)
 
 
 def run(context):
