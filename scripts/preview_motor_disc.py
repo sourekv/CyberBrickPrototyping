@@ -1,5 +1,5 @@
 """Nahled kotouce na hrideli motoru 030 (smer a rychlost otaceni) a rezy drzaky motoru
-na desce prijimace (vez nastojato, podstavec nalezato). Rozmery z fusion/CyberBrickReceiver/layout.py (PARAMS, disc_shapes) a z dat
+na desce prijimace (motor vzdy nastojato ve vezi). Rozmery z fusion/CyberBrickReceiver/layout.py (PARAMS, disc_shapes) a z dat
 modulu MOT. Vystup: nahledy/kotouc_motoru.png"""
 import sys
 from pathlib import Path
@@ -17,7 +17,7 @@ p = L.defaults()
 d = L.disc_shapes(p)
 mot = mods["MOT"]
 
-fig, (a1, a2, a3) = plt.subplots(1, 3, figsize=(16, 5.5))
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 5.5))
 # disc seen from above
 a1.fill(*zip(*d["outline"]), color="#f2c94c")
 for s in d["slots"]:
@@ -58,34 +58,11 @@ a2.fill([-hd, hd, hd, -hd], [hz, hz, hz + p["DiscHubLength"], hz + p["DiscHubLen
 dz = hz + p["DiscHubLength"]
 a2.fill([-R, R, R, -R], [dz, dz, dz + p["DiscThickness"], dz + p["DiscThickness"]], color="#e8590c")
 a2.text(0, bt + 1.0, "konektor, okno pro kabel dopredu", ha="center", fontsize=7)
-a2.set_title(f"A) motor nastojato ve vezi {top - bt:.0f} mm nad deskou:\nplechovka na rimse, kotouc vodorovne nahore",
+a2.set_title(f"Motor nastojato ve vezi {top - bt:.0f} mm nad deskou:\nplechovka na rimse, kotouc vodorovne nahore",
              fontsize=9)
 a2.set_aspect("equal")
 a2.autoscale()
 
-# section: motor lying on a pedestal under an arch, the disc upright in front of the can
-flats = mot["can"]["flats"]
-ped = bt + L.MOT_PEDESTAL
-axis = ped + flats / 2
-a3.fill([-45, 25, 25, -45], [0, 0, bt, bt], color="#f2c94c", alpha=0.6)                     # plate
-x_face = 0.0
-a3.fill([x_face - can_l, x_face, x_face, x_face - can_l], [bt, bt, ped, ped], color="#f2c94c", alpha=0.6)
-a3.fill([x_face - can_l, x_face, x_face, x_face - can_l], [ped, ped, ped + flats, ped + flats], color="#adb5bd")
-a3.plot([x_face, x_face + mot["shaft"]["len"]], [axis, axis], color="k", lw=2)
-hx = x_face + 1.0
-a3.fill([hx, hx + p["DiscHubLength"], hx + p["DiscHubLength"], hx], [axis - hd] * 2 + [axis + hd] * 2, color="#e8590c")
-dx = hx + p["DiscHubLength"]
-a3.fill([dx, dx + p["DiscThickness"], dx + p["DiscThickness"], dx], [axis - R, axis - R, axis + R, axis + R],
-        color="#e8590c")
-mid = x_face - can_l / 2
-a3.fill([mid - 3, mid + 3, mid + 3, mid - 3], [ped + flats + c, ped + flats + c, ped + flats + c + 1.6,
-                                               ped + flats + c + 1.6], color="#f2c94c", alpha=0.9)
-a3.text(mid, ped + flats + 3.0, "oblouk", ha="center", fontsize=7)
-a3.text(x_face - can_l / 2, bt + 2.5, "podstavec", ha="center", fontsize=7)
-a3.set_title(f"B) motor nalezato na podstavci {L.MOT_PEDESTAL:g} mm:\nkotouc svisle pred motorem, {axis - R - bt:.0f} mm nad deskou",
-             fontsize=9)
-a3.set_aspect("equal")
-a3.autoscale()
 fig.tight_layout()
 out = P.root / "nahledy" / "kotouc_motoru.png"
 fig.savefig(out, dpi=90)

@@ -22,7 +22,8 @@ Holders (holders()):
   - servo 9g: a block with a pocket for the body, the tabs on its top with screw holes, a window
     for the cable;
   - motor 030 standing: a tower, the can on a ledge, the end bell and the connector below it, a
-    window at the bottom for the cable, the disc on the shaft above; lying: a pedestal and an arch;
+    window at the bottom for the cable, the disc on the shaft above (always standing: the lying
+    variant was dropped 2026-12-01);
   - LED hub XA006: two pads with the screw hole; LED KB003: a low frame with a gap for the cable.
 
 Rows front (near the user) to back:
@@ -53,7 +54,6 @@ PARAMS = {        # name: (default, unit, comment)
     "Motors": (2, "", "Pocet motoru 030 v drzacich (M1, M2)"),
     "LedHubs": (2, "", "Pocet LED hubu XA006"),
     "LedsPerHub": (1, "", "Pocet RGBW LED KB003 u kazdeho hubu (1 az 4)"),
-    "MotorStanding": (1, "", "Motor 030: 1 = stoji ve vezi hrideli nahoru, kotouc je vodorovne nahore; 0 = lezi na podstavci pod obloukem"),
     "MotorBlockHeight": (31.0, "mm", "Vyska veze motoru nastojato nad deskou: pod plechovkou je zadni vicko a konektor (10,7 mm) a rimsa 2 mm, plechovka 18,6 mm"),
     "DiscDiameter": (24.0, "mm", "Kotouc na hrideli motoru: prumer"),
     "DiscThickness": (1.2, "mm", "Kotouc: tloustka"),
@@ -94,7 +94,7 @@ DIALOG_LABELS = {
     "BatteryWall": "Výška stěn u baterie a ozvučnice",
     "Strap": "Pásek přes baterii a ozvučnici", "StrapWidth": "Šířka pásku", "StrapSlot": "Šířka otvoru pro pásek",
     "StrapDepth": "Hloubka drážky pro pásek", "BatteryChamfer": "Zkosení otvorů pro pásek",
-    "StrapRound": "Zaoblení hrany pro pásek", "MotorStanding": "Motor nastojato (kotouč nahoře)",
+    "StrapRound": "Zaoblení hrany pro pásek",
     "MotorBlockHeight": "Výška věže motoru", "DiscDiameter": "Průměr kotouče", "DiscThickness": "Tloušťka kotouče",
     "DiscHubDiameter": "Průměr náboje kotouče", "DiscHubLength": "Délka náboje kotouče",
     "DiscHole": "Díra kotouče na hřídel", "DiscArms": "Spirálové průřezy kotouče", "DiscSlot": "Šířka průřezu",
@@ -112,12 +112,12 @@ DIALOG_CHOICES = {
     "SpeakerBox": ["žádná (jen reproduktor)", "15 ml", "30 ml"],
 }
 DIALOG_CHOICE_VALUES = {"SpeakerBox": [0, 15, 30]}     # the items stand for these values, not 0, 1, 2
-DIALOG_CHECKS = ["SpeakerLying", "Strap", "MotorStanding", "DiscMark"]
+DIALOG_CHECKS = ["SpeakerLying", "Strap", "DiscMark"]
 DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (1, 4), "Motors": (0, 2), "LedHubs": (0, 4),
                  "LedsPerHub": (1, 4), "DiscArms": (0, 6)}
 DIALOG_GROUPS = [
     ("Sestava", True, ["SoundModules", "SpeakerBox", "SpeakerLying", "Battery", "Servos", "Motors",
-                       "MotorStanding", "LedHubs", "LedsPerHub", "ShowModules", "TestPiece"]),
+                       "LedHubs", "LedsPerHub", "ShowModules", "TestPiece"]),
     ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
                                                 "StrapDepth", "BatteryChamfer", "StrapRound", "EdgeChamfer",
                                                 "DiscHole"]),
@@ -184,10 +184,6 @@ def receivers(p):
     return max(1, _n(p, "SoundModules"))
 
 
-def motor_standing(p):
-    return int(round(p.get("MotorStanding", 0))) == 1
-
-
 def item_size(code, mods, p, turn=False):
     """(w, h) of the bed of an item (the part with its clearance), in the board frame."""
     c = p["Clearance"]
@@ -205,11 +201,8 @@ def item_size(code, mods, p, turn=False):
             w = h = m["cap_d"] + 2 * c
     elif code == "SRV":
         w, h = m["tab"]["span"] + 2 * c, m["h"] + 2 * c
-    elif code == "MOT" and motor_standing(p):    # pocket for the can, shaft up
+    elif code == "MOT":     # always standing (the lying variant was dropped 2026-12-01): pocket for the can, shaft up
         w, h = m["can"]["d"] + 2 * c, m["can"]["flats"] + 2 * c
-    elif code == "MOT":
-        x0, _, x1, _ = m["xy_extent"]
-        w, h = x1 - x0 + 2 * c, m["h"] + 2 * c
     else:
         w, h = bed_size(m, p)
     return (h, w) if turn else (w, h)
@@ -233,7 +226,6 @@ SERVO_HOLE_D = 1.6      # self tapping screw of the servo
 SERVO_CABLE_W = 5.0     # window for the servo cable in the block wall
 MOT_REAR = 10.7         # end bell and connector below the can of a standing motor
 MOT_LEDGE = 2.0         # ledge carrying the can
-MOT_PEDESTAL = 7.0      # lying motor: the disc (r 12) needs the shaft this high above the plate
 LED_WALL = 1.2          # frame around an LED
 LED_FRAME_H = 2.0
 LED_CABLE_GAP = 3.0     # gap in the LED frame for the IDC cable
@@ -258,9 +250,7 @@ def envelope_pad(code, p, mods):
         c = p["Clearance"]
         can = mods["MOT"]["can"]
         half = p["DiscDiameter"] / 2 + 1.0           # the disc needs 1 mm free around it
-        if motor_standing(p):
-            return (max(wall, half - (can["d"] / 2 + c)), max(wall, half - (can["flats"] / 2 + c)))
-        return 0.0, max(wall, half - (can["d"] / 2 + c))
+        return (max(wall, half - (can["d"] / 2 + c)), max(wall, half - (can["flats"] / 2 + c)))
     if code in ("BAT", "AAA"):
         return wall, wall + (STRAP_GAP + strap if strap else 0.0)
     if strapped(code, p):
@@ -323,16 +313,6 @@ def motor_block(q, p):
 def servo_block(q, p):
     """Outer rectangle of the servo block (x0, y0, x1, y1)."""
     return motor_block(q, p)
-
-
-def motor_disc(q, mods, p):
-    """Lying motor: the upright disc in front of the can (x0, x1, y0, y1) and the shaft height."""
-    m = mods["MOT"]
-    face = q["x"] + q.get("mx", 0.0) + m["w"] / 2           # front face of the can (shaft at +x)
-    x0 = face + 1.0 + p["DiscHubLength"]
-    R = p["DiscDiameter"] / 2
-    return {"disc": (x0, x0 + p["DiscThickness"], q["y"] - R, q["y"] + R),
-            "axis": p["BoardThickness"] + MOT_PEDESTAL + m["can"]["flats"] / 2}
 
 
 def rot(dx, dy, turn):
@@ -421,7 +401,7 @@ def holders(q, mods, p):
         for sx in (-1, 1):
             out["holes"].append((x + sx * SERVO_HOLES[0], y + SERVO_HOLES[1], top, SERVO_HOLE_D))
         out["seat"] = top
-    elif code == "MOT" and motor_standing(p):
+    elif code == "MOT":
         t = motor_tower(q, mods, p)
         bx0, by0, bx1, by1 = motor_block(q, p)
         J.append((("rect", bx0, by0, bx1, by1), H, t["top"]))
@@ -431,18 +411,6 @@ def holders(q, mods, p):
         # window towards the front (the receiver row), for the cable from the connector
         C.append((("rect", x - 4.0, by0 - 0.1, x + 4.0, y), H, t["ledge"] - MOT_LEDGE))
         out["seat"] = t["ledge"]
-    elif code == "MOT":
-        m = mods["MOT"]
-        face = x + q.get("mx", 0.0) + m["w"] / 2
-        cx0, cx1 = face - m["w"], face
-        ped = H + MOT_PEDESTAL
-        yo = m["can"]["d"] / 2 + c
-        J.append((("rect", cx0, y - yo - wall, cx1, y + yo + wall), H, ped))
-        zc = ped + m["can"]["flats"] + c
-        mid = (cx0 + cx1) / 2
-        J.append((("rect", mid - 3.0, y - yo - wall, mid + 3.0, y + yo + wall), ped, zc + 1.6))
-        C.append((("rect", mid - 3.1, y - yo, mid + 3.1, y + yo), ped, zc))
-        out["seat"] = ped
     elif code == "LH":
         # one pad under the whole hub (from the screw hole to the other end), round at both ends
         m = mods["LH"]
@@ -642,9 +610,6 @@ def layout(mods, p, test=None):
                                    "y": q["y"] + h / 2 - fh / 2 - (i // 2) * (fh + p["LedGap"])})
                 x += ew + gap
                 continue
-            if code == "MOT" and not motor_standing(p):   # origin = middle of the can, bed also holds shaft and leads
-                ex = mods[code]["xy_extent"]
-                q["mx"] = -(ex[0] + ex[2]) / 2
             if code == "RX":            # turned by 180 degrees: the power connector (back edge of the
                 q["flip"] = True        # XA004) faces the power row, the power cable is short
             placed.append(q)

@@ -122,7 +122,7 @@ def holder_features(comp, body, mods, placed, p, warn):
             sk.circle(x, y, d / 2)
         sk.done()
         F.extrude(comp, sk.profiles(), -min(p["ScrewHoleDepth"], z - 0.6), F.CUT, body, f"Diry_{i + 1}")
-    tw = [L.motor_tower(q, mods, p) for q in placed if q["code"] == "MOT" and L.motor_standing(p)]
+    tw = [L.motor_tower(q, mods, p) for q in placed if q["code"] == "MOT"]
     if tw and tw[0]["short"] > 0.01:
         warn.append(f"Vez motoru: pod plechovkou chybi {tw[0]['short']:.1f} mm pro zadni vicko a konektor "
                     "(zvys MotorBlockHeight)")
@@ -202,11 +202,7 @@ def add_preview(design, root, mods, placed, p, warn):
             except Exception:
                 warn.append("Nahled LH se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
             continue
-        if code == "MOT" and not L.motor_standing(p):
-            z = L.holders(q, mods, p)["seat"]
-            F.place_part(design, holder, mods, code, cache, q["x"] + q.get("mx", 0.0), q["y"], z,
-                         False, False, [], warn)
-        elif code in PREVIEW_CODES:
+        if code in PREVIEW_CODES:
             F.place_part(design, holder, mods, code, cache, q["x"], q["y"], L.holders(q, mods, p)["seat"],
                          bool(q.get("flip")), False, [], warn)
 
@@ -288,7 +284,6 @@ def generate(vals):
                "kabely vedou po desce.\n"
                f"Pozic prijimace {n_rx} (deska prijimace {L.receiver_seat(mods, vals) - vals['BoardThickness']:.1f} mm "
                f"nad deskou), serv {counts.get('SRV', 0)}, motoru {counts.get('MOT', 0)}"
-               + (" nastojato" if L.motor_standing(vals) else " nalezato")
                + f", LED hubu {counts.get('LH', 0)}, LED {counts.get('LED', 0)}.\n{test_info}\n"
                "Zmena: skript spustit znovu, okno nabidne hodnoty aktivniho designu.\n"
                "Tisk: pravy klik na teleso Deska nebo Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni je jen nahled). "

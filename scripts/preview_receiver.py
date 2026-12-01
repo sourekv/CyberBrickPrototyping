@@ -68,12 +68,9 @@ def draw(ax, title, over):
                 ax.add_patch(shape_patch(s, color="m" if through else "white", lw=0, zorder=3 if through else 2))
         for hx, hy, _, d in hd["holes"]:
             ax.add_patch(plt.Circle((hx, hy), d / 2, color="b", zorder=4))
-        if code == "MOT" and L.motor_standing(p):        # the disc on top
+        if code == "MOT":                                # the disc on top
             dsc = L.disc_shapes(p)
             ax.plot(*zip(*[(x + a, y + b) for a, b in dsc["outline"]]), color="k", lw=0.6)
-        elif code == "MOT":
-            dx0, dx1, dy0, dy1 = L.motor_disc(q, mods, p)["disc"]
-            ax.add_patch(plt.Rectangle((dx0, dy0), dx1 - dx0, dy1 - dy0, color="#e8590c", zorder=4))
         if code.startswith("BOX"):
             if p["SpeakerLying"]:
                 ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color="#1c7ed6", lw=1))
@@ -82,8 +79,8 @@ def draw(ax, title, over):
             ax.text(x, y, q["label"], ha="center", va="center", fontsize=7, color="#1c7ed6")
             continue
         ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color=col, lw=0.8))
-        if code in meshes and not (code == "MOT" and L.motor_standing(p)):
-            draw_mesh(ax, code, x + q.get("mx", 0.0), y, q["turn"], q.get("flip", False))
+        if code in meshes and code != "MOT":
+            draw_mesh(ax, code, x, y, q["turn"], q.get("flip", False))
         if code == "SND":
             m = mods["SND"]
             ax.fill(*zip(*[(x + a, y + b) for a, b in m["outline"]]), color=col, alpha=0.15, lw=0)
@@ -98,7 +95,7 @@ def draw(ax, title, over):
 
 CONFIGS = [
     ("Vychozi: 14500, ozvucnice 30 ml stoji, 3 serva, 2 motory nastojato, 2 LED huby", {}),
-    ("Motory nalezato, ozvucnice 30 ml lezi, 4 LED u hubu", {"MotorStanding": 0, "SpeakerLying": 1, "LedsPerHub": 4}),
+    ("Ozvucnice 30 ml lezi, 4 LED u hubu", {"SpeakerLying": 1, "LedsPerHub": 4}),
     ("Box AAA, ozvucnice 15 ml, bez motoru", {"Battery": 2, "SpeakerBox": 15, "Motors": 0}),
     ("Bez zvukoveho modulu: 4 serva, 2 motory, 2 LED huby", {"SoundModules": 0, "Servos": 4}),
 ]

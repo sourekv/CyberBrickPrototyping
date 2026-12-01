@@ -93,8 +93,8 @@ CONFIGS = {
     "receiver": [
         ("vychozi", {}),
         ("bez zvukoveho modulu, 4 serva, bez kotoucu", {"SoundModules": 0, "Servos": 4, "TestPiece": 0}),
-        ("2 zvukove moduly, motory nalezato, ozvucnice lezi, bez znacky",
-         {"SoundModules": 2, "MotorStanding": 0, "SpeakerLying": 1, "DiscMark": 0, "ShowModules": 0}),
+        ("2 zvukove moduly, ozvucnice lezi, bez znacky",
+         {"SoundModules": 2, "SpeakerLying": 1, "DiscMark": 0, "ShowModules": 0}),
         ("AAA, 15 ml, 4 LED, bez okraje a pasku",
          {"Battery": 2, "SpeakerBox": 15, "LedsPerHub": 4, "RimHeight": 0.0, "Strap": 0}),
     ],
