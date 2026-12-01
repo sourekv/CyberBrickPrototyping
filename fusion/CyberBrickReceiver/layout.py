@@ -21,8 +21,8 @@ Holders (holders()):
     plate as high as the remote board (TrayHeight) with the bed of the remote cut into it
     (cradle of the pack cross-section or the plain bed of the box, strap slots, groove on the bottom,
     chamfer, fillet: cb_fusion.battery_beds is reused as it is);
-  - speaker box: standing in a ring (no strap: it cannot hold a standing box), or lying in two
-    saddles with the strap as for the battery;
+  - speaker box: always standing (the lying variant was dropped 2026-12-01) in a ring
+    (SpeakerRingHeight), no strap;
   - servo 9g: a block with a pocket for the body, the tabs lie on its top (no screw holes), the
     slot for the cable open from the top down to the plate (decided 2026-12-01);
   - motor 030 standing: a tower, the can on a ledge, the end bell and the connector below it, a
@@ -52,7 +52,6 @@ from cb_geometry import BATTERY_CODES, bed_size, defaults_of, dialog_groups_of
 PARAMS = {        # name: (default, unit, comment)
     "SoundModules": (1, "", "Pocet zvukovych modulu, kazdy s vlastnim prijimacem (0 = bez zvukoveho modulu a ozvucnice, jen jeden prijimac)"),
     "SpeakerBox": (30, "ml", "Ozvucnice: 30 nebo 15 ml, 0 = jen reproduktor bez ozvucnice"),
-    "SpeakerLying": (0, "", "Ozvucnice: 0 = stoji v prstenci (reproduktor nahoru), 1 = lezi ve dvou sedlech"),
     "Battery": (1, "", "Napajeni: 0 = zadne (z USB), 1 = 14500 7,4 V PC003 s vypinacem XA007, 2 = box 3x AAA XA012"),
     "Servos": (3, "", "Pocet serv 9g: bez zvukoveho modulu 1 az 4, s jednim zvukovym modulem 1 az 3 (S4 bere zvukovy modul)"),
     "Motors": (2, "", "Pocet motoru 030 v drzacich (M1, M2)"),
@@ -69,14 +68,14 @@ PARAMS = {        # name: (default, unit, comment)
     "DiscMark": (1, "", "Kotouc: 1 = jeden zarez na obvodu jako znacka pro mereni otacek"),
     "LedGap": (3.0, "mm", "Mezera mezi rameckami LED jednoho hubu (mrizka az 2 x 2)"),
     "ServoBlockHeight": (17.0, "mm", "Vyska bloku serva nad deskou: telo serva pod uchyty ma 16,3 mm"),
-    "HolderWall": (2.4, "mm", "Stena drzaku (blok serva, vez motoru, vanicka baterie, prstenec a sedla ozvucnice)"),
-    "BatteryWall": (6.0, "mm", "Vyska prstence ozvucnice nad deskou"),
+    "HolderWall": (2.4, "mm", "Stena drzaku (blok serva, vez motoru, vanicka baterie, prstenec ozvucnice)"),
+    "SpeakerRingHeight": (11.0, "mm", "Vyska prstence ozvucnice nad deskou (ozvucnice v nem stoji, reproduktor nahoru)"),
     "TrayHeight": (10.0, "mm", "Vanicky baterie a vypinace: vyska od spodku desky, stejna jako deska ovladace (luzka jsou stejna jako na ovladaci)"),
     "FloorThickness": (1.2, "mm", "Vanicky: nejmensi tloustka dna pod dutinou vypinace a nad drazkou pro pasek (jako na ovladaci)"),
     "PcbRecess": (1.6, "mm", "Vanicka vypinace: hloubka luzka pro desku vypinace (jako na ovladaci)"),
     "CavityMargin": (0.6, "mm", "Vanicka vypinace: rezerva pod vyvody v dutine (jako na ovladaci)"),
     "BedRound": (3.0, "mm", "Vanicka vypinace: zaobleni rohu luzka, u rohu desky vypinace mensi (jako na ovladaci)"),
-    "Strap": (1, "", "1 = pasek se suchym zipem pres baterii a lezici ozvucnici: dva otvory v desce vedle sten a drazka zespodu (stojici ozvucnice drzi jen v prstenci)"),
+    "Strap": (1, "", "1 = pasek se suchym zipem pres baterii: dva otvory ve vanicce vedle luzka a drazka zespodu (jako na ovladaci)"),
     "StrapWidth": (14.0, "mm", "Sirka pasku se suchym zipem (otvor je o 1 mm delsi)"),
     "StrapSlot": (2.0, "mm", "Sirka otvoru pro pasek"),
     "StrapDepth": (1.5, "mm", "Hloubka drazky pro pasek na spodku desky"),
@@ -98,10 +97,10 @@ PARAMS = {        # name: (default, unit, comment)
 }
 
 DIALOG_LABELS = {
-    "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice", "SpeakerLying": "Ozvučnice leží",
+    "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice",
     "Battery": "Napájení", "Servos": "Serva", "Motors": "Motory 030", "LedHubs": "LED huby",
     "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "HolderWall": "Stěna držáků",
-    "BatteryWall": "Výška prstence ozvučnice", "TrayHeight": "Výška vaniček baterie a vypínače",
+    "SpeakerRingHeight": "Výška prstence ozvučnice", "TrayHeight": "Výška vaniček baterie a vypínače",
     "FloorThickness": "Dno vaniček", "PcbRecess": "Hloubka lůžka vypínače",
     "CavityMargin": "Rezerva v dutině vypínače", "BedRound": "Zaoblení rohů lůžka vypínače",
     "Strap": "Pásek přes baterii a ozvučnici", "StrapWidth": "Šířka pásku", "StrapSlot": "Šířka otvoru pro pásek",
@@ -125,11 +124,11 @@ DIALOG_CHOICES = {
     "SpeakerBox": ["žádná (jen reproduktor)", "15 ml", "30 ml"],
 }
 DIALOG_CHOICE_VALUES = {"SpeakerBox": [0, 15, 30]}     # the items stand for these values, not 0, 1, 2
-DIALOG_CHECKS = ["SpeakerLying", "Strap", "DiscMark"]
+DIALOG_CHECKS = ["Strap", "DiscMark"]
 DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (1, 4), "Motors": (0, 2), "LedHubs": (0, 4),
                  "LedsPerHub": (1, 4), "DiscArms": (0, 6)}
 DIALOG_GROUPS = [
-    ("Sestava", True, ["SoundModules", "SpeakerBox", "SpeakerLying", "Battery", "Servos", "Motors",
+    ("Sestava", True, ["SoundModules", "SpeakerBox", "Battery", "Servos", "Motors",
                        "LedHubs", "LedsPerHub", "ShowModules", "TestPiece"]),
     ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
                                                 "StrapDepth", "BatteryChamfer", "StrapRound", "EdgeChamfer",
@@ -208,11 +207,8 @@ def item_size(code, mods, p, turn=False):
         cols, rws = min(n, 2), (n + 1) // 2
         return cols * w + (cols - 1) * p["LedGap"], rws * h + (rws - 1) * p["LedGap"]
     m = mods[code]
-    if code.startswith("BOX"):
-        if int(round(p.get("SpeakerLying", 0))):
-            w, h = m["len"] + 2 * c, m["cap_d"] + 2 * c
-        else:
-            w = h = m["cap_d"] + 2 * c
+    if code.startswith("BOX"):              # standing: the ring around the cap
+        w = h = m["cap_d"] + 2 * c
     elif code == "SRV":
         w, h = m["tab"]["span"] + 2 * c, m["h"] + 2 * c
     elif code == "MOT":     # always standing (the lying variant was dropped 2026-12-01): pocket for the can, shaft up
@@ -222,15 +218,12 @@ def item_size(code, mods, p, turn=False):
     return (h, w) if turn else (w, h)
 
 
-STRAPPED = ("BAT", "AAA", "BOX15", "BOX30")      # held by the velcro strap (the box only lying)
+STRAPPED = ("BAT", "AAA")      # held by the velcro strap (the speaker box stands in its ring)
 
 
 def strapped(code, p):
-    """The item is held by the velcro strap: the battery, and the speaker box only when it lies
-    (standing, the strap cannot hold it; it stands in its ring)."""
-    if not strap_on(p) or code not in STRAPPED:
-        return False
-    return not code.startswith("BOX") or int(round(p.get("SpeakerLying", 0))) == 1
+    """The item is held by the velcro strap: only the battery."""
+    return strap_on(p) and code in STRAPPED
 PCB_CODES = ("RX", "SND")
 POST_R = 2.8            # posts with a screw hole
 SEAT_MARGIN = 0.5       # free space under the lowest part of a PCB
@@ -242,7 +235,6 @@ LED_FRAME_H = 2.0
 LED_CABLE_GAP = 3.0     # gap in the LED frame for the IDC cable
 HUB_PAD_H = 2.0         # pads under the LED hub
 HUB_CONN_H = 3.5        # top of the IDC connectors of the LED hub above its PCB bottom (from the CAD)
-SADDLE_W = 6.0          # saddle of a lying speaker box, along the box
 
 
 def envelope_pad(code, p, mods):
@@ -264,21 +256,11 @@ def envelope_pad(code, p, mods):
 
 
 def item_strap(q, p, mods=None):
-    """Velcro strap across a battery or speaker box (along Y): two slots through the plate just
-    outside the walls of the bed and the groove on the bottom joining them.
-    Returns (slots, groove) or ([], None)."""
-    if not strapped(q["code"], p):
+    """Velcro strap across the battery (along Y), exactly as on the remote: two slots next to the
+    bed and the groove on the bottom joining them. Returns (slots, groove) or ([], None)."""
+    if not strapped(q["code"], p) or not mods:
         return [], None
-    x = q["x"]
-    if q["code"].startswith("BOX") and int(round(p.get("SpeakerLying", 0))) and mods:
-        x = q["x"] - q["w"] / 2 + mods[q["code"]]["body_len"] / 2     # across the middle of the body
-    y0, y1 = q["y"] - q["h"] / 2, q["y"] + q["h"] / 2
-    if q["code"] in ("BAT", "AAA") and mods:  # the tray: slots exactly as on the remote
-        return strap_rects(q, mods, p)
-    hl = (p["StrapWidth"] + 1.0) / 2
-    t = p["StrapSlot"]
-    slots = [(x - hl, y1, x + hl, y1 + t), (x - hl, y0 - t, x + hl, y0)]
-    return slots, (x - hl, y0 - t, x + hl, y1 + t)
+    return strap_rects(q, mods, p)
 
 
 def receiver_seat(mods, p):
@@ -328,17 +310,17 @@ def rot(dx, dy, turn):
 def holders(q, mods, p):
     """Everything printed for one placed item, standing on the plate (Z = BoardThickness):
     {"join": [(shape, z0, z1[, sketch tag])], "cut": [(shape, z0, z1)], "holes": [(x, y, z_top, d)],
-     "yz": [(x0, x1, [(y, z)])] (saddles drawn across Y, extruded along X), "seat": z of the part}.
+     "seat": z of the part}; trays of the remote: "battery" / "switch" = top of the tray (the beds
+    are cut by cb_fusion.battery_beds / switch_beds), "battery_strap": (slots, groove) for the preview.
     shape = ("rect", x0, y0, x1, y1) | ("circle", x, y, r) | ("poly", [(x, y)]) | ("path", segs of
-    cb_geometry.bed_path); "strap": (slots, groove) for the chamfer and fillet of the strap slots.
-    The cuts only open pockets inside the holder's own joins (or go through the plate for the strap)."""
+    cb_geometry.bed_path). The cuts only open pockets inside the holder's own joins."""
     code = q["code"]
     H = p["BoardThickness"]
     c = p["Clearance"]
     wall = p["HolderWall"]
     x, y, w, h = q["x"], q["y"], q["w"], q["h"]
     x0, y0, x1, y1 = x - w / 2, y - h / 2, x + w / 2, y + h / 2
-    out = {"join": [], "cut": [], "holes": [], "yz": [], "seat": H}
+    out = {"join": [], "cut": [], "holes": [], "seat": H}
     J, C = out["join"], out["cut"]
     if code in PCB_CODES:
         # as on the remote: two raised blocks, left and right, each one shape of two posts with the
@@ -376,21 +358,9 @@ def holders(q, mods, p):
     elif code.startswith("BOX"):
         m = mods[code]
         r_in = m["d"] / 2 + c
-        if int(round(p.get("SpeakerLying", 0))):
-            # two saddles under the body, the cap (bigger) free of the plate
-            axis = H + m["cap_d"] / 2 + c + 1.0
-            R = r_in
-            zt = axis - 0.35 * R
-            half = R + wall
-            prof = [(y + a, b) for a, b in saddle_profile(R, axis, zt, half, H)]
-            bx0 = x0 + c
-            for sx in (bx0 + 4.0, bx0 + m["body_len"] - 4.0 - SADDLE_W):
-                out["yz"].append((sx, sx + SADDLE_W, prof))
-            out["seat"] = axis - R + c
-        else:
-            top = H + p["BatteryWall"]
-            J.append((("circle", x, y, r_in + wall), H, top))
-            C.append((("circle", x, y, r_in), H, top))
+        top = H + p["SpeakerRingHeight"]          # 11 mm (5 mm higher than before, 2026-12-01)
+        J.append((("circle", x, y, r_in + wall), H, top))
+        C.append((("circle", x, y, r_in), H, top))
     elif code == "SRV":
         m = mods["SRV"]
         top = H + p["ServoBlockHeight"]
@@ -436,48 +406,9 @@ def holders(q, mods, p):
         C.append((("rect", x0, y0, x1, y1), seat, top))
         C.append((("rect", x - LED_CABLE_GAP / 2, y0 - LED_WALL - 0.1, x + LED_CABLE_GAP / 2, y0), seat, top))
         out["seat"] = seat
-    slots, groove = item_strap(q, p, mods)
     if "battery" in out:
-        out["battery_strap"] = (slots, groove)
-    elif groove:                   # as on the remote: rounded outer corners, chamfer and fillet in Fusion
-        for path in strap_slot_paths(slots, p):
-            C.append((("path", path), 0.0, H))
-        C.append((("path", strap_groove_path(groove, p)), 0.0, p["StrapDepth"]))
-        out["strap"] = (slots, groove)
+        out["battery_strap"] = item_strap(q, p, mods)
     return out
-
-
-SADDLE_ROUND = 1.5      # rounding of the saddle edges (into the cradle and the outer top corners)
-
-
-def saddle_profile(R, axis, zt, half, H, rf=SADDLE_ROUND, n=8, m=40):
-    """Cross-section (y, z) of a saddle of a lying speaker box, centred on y = 0: a block from the
-    plate H up to zt with the cradle (circle R around the axis) cut out; the sharp edges where the
-    cradle meets the top and the outer top corners are rounded by rf. Counter-clockwise."""
-    # fillet circle tangent to the top line (centre rf below it) and outside the cradle circle
-    zf = zt - rf
-    dy = math.sqrt(max(0.0, (R + rf) ** 2 - (axis - zf) ** 2))
-    k = R / (R + rf)                        # tangent point on the cradle, on the line axis -> fillet centre
-    t_y, t_z = dy * k, axis + (zf - axis) * k
-    a_t = math.atan2(t_z - axis, t_y)       # angle of the tangent point on the cradle (right side)
-    right = []
-    # outer top right corner, from the side wall up to the top
-    right += [(half - rf + rf * math.cos(math.pi / 2 * i / n), zt - rf + rf * math.sin(math.pi / 2 * i / n))
-              for i in range(n + 1)]
-    # right fillet: from the top line at (dy, zt) down to the cradle tangent point, around (dy, zf)
-    a0, a1 = math.pi / 2, math.atan2(t_z - zf, t_y - dy)
-    if a1 < a0:
-        a1 += 2 * math.pi
-    right += [(dy + rf * math.cos(a0 + (a1 - a0) * i / n), zf + rf * math.sin(a0 + (a1 - a0) * i / n))
-              for i in range(n + 1)]
-    # cradle from the right tangent point down through the bottom to the left one
-    b0, b1 = a_t, math.pi - a_t
-    if b1 > b0:
-        b1 -= 2 * math.pi
-    cradle = [(R * math.cos(b0 + (b1 - b0) * i / m), axis + R * math.sin(b0 + (b1 - b0) * i / m))
-              for i in range(1, m)]
-    left = [(-yy, zz) for yy, zz in reversed(right)]
-    return [(-half, H), (half, H)] + right + cradle + left
 
 
 def rim_inner(poly, p):

@@ -7,7 +7,7 @@ Printable board for the receiver side of CyberBrick: the receiver XA003 + XA004,
 
 The board (decided 2026-12-01): a thin base plate with a rim on top along the outline; all the
 holders stand up from the plate (posts of the receivers and the switch, walls of the battery,
-ring or saddles of the speaker box, servo blocks, motor towers or pedestals, pads of the LED hubs
+ring of the standing speaker box, servo blocks, motor towers or pedestals, pads of the LED hubs
 and frames of the LEDs), so the cables lie on the plate by the shortest way. The shapes come from
 L.holders(); this script only draws them. Next to the board exactly one disc for the shaft of
 each motor (decided 2026-12-01, no test discs). Test pieces (TestPiece): the receiver position,
@@ -84,7 +84,7 @@ def grouped(items):
 
 
 def holder_features(comp, body, mods, placed, p, warn):
-    """Holders of all placed items (L.holders): joins, saddles across Y, then the cuts and holes."""
+    """Holders of all placed items (L.holders): joins, the trays of the remote, cuts and holes."""
     hs = [L.holders(q, mods, p) for q in placed]
     for i, ((z0, z1), shapes) in enumerate(grouped([j for h in hs for j in h["join"]])):
         sk = F.Sk(comp, z0, f"Drzaky_{i + 1}")
@@ -92,12 +92,6 @@ def holder_features(comp, body, mods, placed, p, warn):
             draw(sk, s)
         sk.done()
         F.extrude(comp, sk.profiles(), z1 - z0, F.JOIN, body, f"Drzaky_{i + 1}")
-    for i, (x0, x1, prof) in enumerate([s for h in hs for s in h["yz"]]):
-        sk = F.SkYZ(comp, x0, f"Sedlo_{i + 1}")
-        for a, b in zip(prof, prof[1:] + prof[:1]):
-            sk.line(a, b)
-        sk.done()
-        F.extrude(comp, sk.profiles(), x1 - x0, F.JOIN, body, f"Sedlo_{i + 1}")
     # battery tray: the bed of the remote as it is, the board thickness = top of the tray
     for q, h in zip(placed, hs):
         if "battery" in h:
@@ -111,14 +105,6 @@ def holder_features(comp, body, mods, placed, p, warn):
             draw(sk, s)
         sk.done()
         F.extrude(comp, sk.profiles(), z1 - z0, F.CUT, body, f"Kapsy_{i + 1}")
-    # strap slots as on the remote: the edge where the strap bends into the groove rounded, the top
-    # edge of the slot chamfered
-    for h in hs:
-        slots, groove = h.get("strap", ([], None))
-        if groove:
-            F.strap_fillet(comp, body, (0, slots[1][3], 0, slots[0][1]), groove, p, warn)
-            for s in slots:
-                F.battery_chamfer(comp, body, (s[0] - 0.1, s[1] - 0.1, s[2] + 0.1, s[3] + 0.1), p, warn)
     holes = {}
     for h in hs:
         for x, y, z, d in h["holes"]:

@@ -58,9 +58,6 @@ def draw(ax, title, over):
         hd = L.holders(q, mods, p)
         for s, z0, z1, *_ in hd["join"]:
             ax.add_patch(shape_patch(s, color="#e0a800", alpha=0.75, lw=0))
-        for x0, x1, prof in hd["yz"]:
-            ys = [a for a, _ in prof]
-            ax.add_patch(plt.Rectangle((x0, min(ys)), x1 - x0, max(ys) - min(ys), color="#e0a800", alpha=0.75, lw=0))
         for s, z0, z1 in hd["cut"]:
             through = z0 <= 0.0 and z1 >= H          # strap slot through the plate
             groove = z0 <= 0.0 and z1 < H
@@ -90,10 +87,7 @@ def draw(ax, title, over):
             dsc = L.disc_shapes(p)
             ax.plot(*zip(*[(x + a, y + b) for a, b in dsc["outline"]]), color="k", lw=0.6)
         if code.startswith("BOX"):
-            if p["SpeakerLying"]:
-                ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color="#1c7ed6", lw=1))
-            else:
-                ax.add_patch(plt.Circle((x, y), w / 2, fill=False, color="#1c7ed6", lw=1))
+            ax.add_patch(plt.Circle((x, y), w / 2, fill=False, color="#1c7ed6", lw=1))
             ax.text(x, y, q["label"], ha="center", va="center", fontsize=7, color="#1c7ed6")
             continue
         ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color=col, lw=0.8))
@@ -113,7 +107,7 @@ def draw(ax, title, over):
 
 CONFIGS = [
     ("Vychozi: 14500, ozvucnice 30 ml stoji, 3 serva, 2 motory nastojato, 2 LED huby", {}),
-    ("Ozvucnice 30 ml lezi, 4 LED u hubu", {"SpeakerLying": 1, "LedsPerHub": 4}),
+    ("4 LED u hubu", {"LedsPerHub": 4}),
     ("Box AAA, ozvucnice 15 ml, bez motoru", {"Battery": 2, "SpeakerBox": 15, "Motors": 0}),
     ("Bez zvukoveho modulu: 4 serva, 2 motory, 2 LED huby", {"SoundModules": 0, "Servos": 4}),
 ]
