@@ -238,6 +238,7 @@ LED_WALL = 1.2          # frame around an LED
 LED_FRAME_H = 2.0
 LED_CABLE_GAP = 3.0     # gap in the LED frame for the IDC cable
 HUB_PAD_H = 2.0         # pads under the LED hub
+HUB_CONN_H = 3.5        # top of the IDC connectors of the LED hub above its PCB bottom (from the CAD)
 SADDLE_W = 6.0          # saddle of a lying speaker box, along the box
 STRAP_GAP = 1.0         # between the battery wall and the strap slot
 
@@ -398,11 +399,7 @@ def holders(q, mods, p):
             R = r_in
             zt = axis - 0.35 * R
             half = R + wall
-            a = math.sqrt(max(0.0, R * R - (axis - zt) ** 2))
-            arc = [(-a + 2 * a * i / 24, 0.0) for i in range(25)]
-            arc = [(yy, axis - math.sqrt(max(0.0, R * R - yy * yy))) for yy, _ in arc]
-            prof = [(y - half, H), (y + half, H), (y + half, zt)] + \
-                   [(y + yy, zz) for yy, zz in reversed(arc)] + [(y - half, zt)]
+            prof = [(y + a, b) for a, b in saddle_profile(R, axis, zt, half, H)]
             bx0 = x0 + c
             for sx in (bx0 + 4.0, bx0 + m["body_len"] - 4.0 - SADDLE_W):
                 out["yz"].append((sx, sx + SADDLE_W, prof))
@@ -462,13 +459,13 @@ def holders(q, mods, p):
         out["holes"].append((x + ox, y + oy, top, p["ScrewHoleDiameter"]))
         out["seat"] = top
     elif code == "LED":
-        # pedestal: the LED lies at the level of the mounted LED hub (same PCB bottom), so the cable
-        # runs straight; a low frame above it with a gap for the cable towards the hub (-x)
-        seat = H + HUB_PAD_H
+        # pedestal: the LED lies at the height of the connectors of the mounted LED hub (decided
+        # 2026-12-01); a low frame above it, turned by 90 degrees: the gap for the cable faces the front
+        seat = H + HUB_PAD_H + HUB_CONN_H
         top = seat + LED_FRAME_H
         J.append((("rect", x0 - LED_WALL, y0 - LED_WALL, x1 + LED_WALL, y1 + LED_WALL), H, top))
         C.append((("rect", x0, y0, x1, y1), seat, top))
-        C.append((("rect", x0 - LED_WALL - 0.1, y - LED_CABLE_GAP / 2, x0, y + LED_CABLE_GAP / 2), seat, top))
+        C.append((("rect", x - LED_CABLE_GAP / 2, y0 - LED_WALL - 0.1, x + LED_CABLE_GAP / 2, y0), seat, top))
         out["seat"] = seat
     slots, groove = item_strap(q, p, mods)
     if groove:                     # as on the remote: rounded outer corners, chamfer and fillet in Fusion
@@ -477,6 +474,39 @@ def holders(q, mods, p):
         C.append((("path", strap_groove_path(groove, p)), 0.0, p["StrapDepth"]))
     out["strap"] = (slots, groove)
     return out
+
+
+SADDLE_ROUND = 1.5      # rounding of the saddle edges (into the cradle and the outer top corners)
+
+
+def saddle_profile(R, axis, zt, half, H, rf=SADDLE_ROUND, n=8, m=40):
+    """Cross-section (y, z) of a saddle of a lying speaker box, centred on y = 0: a block from the
+    plate H up to zt with the cradle (circle R around the axis) cut out; the sharp edges where the
+    cradle meets the top and the outer top corners are rounded by rf. Counter-clockwise."""
+    # fillet circle tangent to the top line (centre rf below it) and outside the cradle circle
+    zf = zt - rf
+    dy = math.sqrt(max(0.0, (R + rf) ** 2 - (axis - zf) ** 2))
+    k = R / (R + rf)                        # tangent point on the cradle, on the line axis -> fillet centre
+    t_y, t_z = dy * k, axis + (zf - axis) * k
+    a_t = math.atan2(t_z - axis, t_y)       # angle of the tangent point on the cradle (right side)
+    right = []
+    # outer top right corner, from the side wall up to the top
+    right += [(half - rf + rf * math.cos(math.pi / 2 * i / n), zt - rf + rf * math.sin(math.pi / 2 * i / n))
+              for i in range(n + 1)]
+    # right fillet: from the top line at (dy, zt) down to the cradle tangent point, around (dy, zf)
+    a0, a1 = math.pi / 2, math.atan2(t_z - zf, t_y - dy)
+    if a1 < a0:
+        a1 += 2 * math.pi
+    right += [(dy + rf * math.cos(a0 + (a1 - a0) * i / n), zf + rf * math.sin(a0 + (a1 - a0) * i / n))
+              for i in range(n + 1)]
+    # cradle from the right tangent point down through the bottom to the left one
+    b0, b1 = a_t, math.pi - a_t
+    if b1 > b0:
+        b1 -= 2 * math.pi
+    cradle = [(R * math.cos(b0 + (b1 - b0) * i / m), axis + R * math.sin(b0 + (b1 - b0) * i / m))
+              for i in range(1, m)]
+    left = [(-yy, zz) for yy, zz in reversed(right)]
+    return [(-half, H), (half, H)] + right + cradle + left
 
 
 def rim_inner(poly, p):
