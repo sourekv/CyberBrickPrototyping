@@ -11,15 +11,20 @@ znovu a zmeny jsou videt v git diff):
   speaker_box.json  z hardware/speaker_box/speaker_box.scad: rozmery ozvucnice 15 a 30 ml, vicko, otvor
                     pro kabel (stejne vzorce jako v OpenSCAD)
   SOURCE.md         odkud podklady jsou, hash commitu CyberBrickSound, datum, licence
-  *.stl             jen lokalne (git je ignoruje): stit z KiCadu (kicad-cli, modely .step), ozvucnice a vicko
-                    zkopirovane z hardware/speaker_box
+  *.stl             jen lokalne (git je ignoruje): stit z KiCadu (kicad-cli, modely .step) i s deskou
+                    ESP32-S3-Zero, ozvucnice a vicko zkopirovane z hardware/speaker_box
+
+ESP32-S3-Zero: model STEP od Waveshare se stahuje rucne do podklady/sound/ESP32-S3-Zero_v2.stp
+(odkaz ZERO_URL, git ho ignoruje). Kdyz tam je, prevede se pres kicad-cli na sit a vlozi se do
+shield.stl na sve misto v paticich; bez nej je stit bez Zero.
 
 Ramec (mm): pocatek ve stredu ctyr montaznich der, x vpravo, y nahoru (pri pohledu shora na stit),
 z = 0 spodni strana desky stitu. KiCad ma y dolu, tady je otocene.
 
 Deska Zero neni v KiCadu nakreslena (sedi v paticich J3 a J4). Jeji poloha je z patic: konec patic
-s vyvodem 1 (5V, GND, 3V3 na Zero) je strana s USB-C. Tlacitka Boot a Reset jsou na Zero vedle USB-C
-(docs/shield-pcb.md), jejich presna poloha neni v podkladech: zapisuje se pas u USB-C (priblizne).
+s vyvodem 1 (5V, GND, 3V3 na Zero) je strana s USB-C. Spodek desky Zero je nad paticemi o plast jejich
+vlastni listy (2,5 mm, jako fab/shield_3d_check.md v CyberBrickSound). Tlacitka Boot a Reset jsou na
+Zero vedle USB-C (docs/shield-pcb.md), jejich presna poloha neni v podkladech: pas u USB-C (priblizne).
 """
 import json
 import math
@@ -37,9 +42,12 @@ OUT = ROOT / "podklady" / "sound"
 KICAD = Path(os.environ.get("KICAD_DIR", r"C:\Program Files\KiCad"))
 
 # ESP32-S3-Zero (Waveshare) and its sockets: values of CyberBrickSound tools/shield_layout.py
-ZERO_W, ZERO_H, ZERO_T = 18.0, 23.5, 1.0      # board of the Zero (thickness approximate)
+ZERO_W, ZERO_H, ZERO_T = 18.0, 23.5, 1.6      # board of the Zero (the Waveshare STEP model)
 SOCKET_H = 8.5                                 # female header body height
-USB_W, USB_H, USB_OVER = 9.0, 3.3, 1.0         # USB-C receptacle: width, height, overhang past the board edge (approx.)
+ZERO_HEADER = 2.5                              # plastic of the Zero's own pin header, sitting on the sockets
+USB_W, USB_H, USB_OVER = 9.0, 3.3, 1.2         # USB-C receptacle: width, height, overhang past the board edge (STEP)
+ZERO_STEP = OUT / "ESP32-S3-Zero_v2.stp"
+ZERO_URL = "https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero_v2-138eb3753cf14afa3252058c380ca416.stp"
 BUTTON_BAND = 7.0                              # Boot / Reset lie within this distance from the USB edge (approx.)
 
 
@@ -211,7 +219,7 @@ def shield_data(src, do_3d):
         usb_dir = "right" if axis[0] > 0 else "left"
         zw, zh = ZERO_H, ZERO_W
     zbox = [round(zc[0] - zw / 2, 3), round(zc[1] - zh / 2, 3), round(zc[0] + zw / 2, 3), round(zc[1] + zh / 2, 3)]
-    z0 = thick + SOCKET_H
+    z0 = thick + SOCKET_H + ZERO_HEADER
     usb_edge = {"top": (zc[0], zbox[3]), "bottom": (zc[0], zbox[1]), "left": (zbox[0], zc[1]), "right": (zbox[2], zc[1])}[usb_dir]
     band = {"top": [zbox[0], zbox[3] - BUTTON_BAND, zbox[2], zbox[3]], "bottom": [zbox[0], zbox[1], zbox[2], zbox[1] + BUTTON_BAND],
             "left": [zbox[0], zbox[1], zbox[0] + BUTTON_BAND, zbox[3]], "right": [zbox[2] - BUTTON_BAND, zbox[1], zbox[2], zbox[3]]}[usb_dir]
@@ -231,20 +239,67 @@ def shield_data(src, do_3d):
                  "z_top": round(z0 + ZERO_T, 3), "usb_c": {"edge": usb_dir, "x": round(usb_edge[0], 3), "y": round(usb_edge[1], 3),
                  "w": USB_W, "h": USB_H, "overhang": USB_OVER, "z_centre": round(z0 + ZERO_T + USB_H / 2, 3)},
                  "buttons_zone": band, "rgb_led": "status RGB LED on the top face of the Zero",
-                 "approx": "Zero thickness, USB-C size and the Boot / Reset zone are typical values, not from the sources"},
+                 "model": ZERO_STEP.name if ZERO_STEP.exists() else None,
+                 "approx": "the Zero board and USB-C from the Waveshare STEP model; the Boot / Reset zone is approximate"},
         "parts": parts,
     }
     if do_3d:
         stl = OUT / "shield.stl"
-        h = export_shield_stl(pcb_path, stl, cx, cy)
+        h = export_shield_stl(pcb_path, stl, cx, cy, zbox, z0, usb_dir)
         if h:
             data["heights"] = h
     return data
 
 
-def export_shield_stl(pcb_path, stl, cx, cy):
+def zero_mesh(cli, zbox, z0, usb_dir):
+    """Mesh of the ESP32-S3-Zero from the Waveshare STEP (converted by kicad-cli through a board with
+    only this model) with the plastic of its pin headers, placed in the shield frame: the board over
+    zbox, its bottom at z0 (headers below it, on the sockets), the USB-C towards usb_dir. None when
+    the STEP is missing."""
+    if not ZERO_STEP.exists():
+        print(f"model Zero chybi ({ZERO_STEP.name}, stahnout z {ZERO_URL}), stit bez Zero")
+        return None
+    import numpy as np
+    import trimesh
+    pcb = (
+        '(kicad_pcb (version 20240108) (generator "pcbnew") (generator_version "8.0")\n'
+        ' (general (thickness 1.6) (legacy_teardrops no)) (paper "A4")\n'
+        ' (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (37 "F.SilkS" user "F.Silkscreen") (44 "Edge.Cuts" user))\n'
+        ' (setup (pad_to_mask_clearance 0)) (net 0 "")\n'
+        ' (footprint "Zero" (layer "F.Cu") (at 0 0)\n'
+        '  (property "Reference" "Z1" (at 0 0 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))\n'
+        '  (property "Value" "Zero" (at 0 0 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))\n'
+        '  (attr smd)\n'
+        f'  (model "{ZERO_STEP.as_posix()}" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0))))\n'
+        ' (gr_rect (start -60 -60) (end 60 60) (stroke (width 0.1) (type default)) (fill none) (layer "Edge.Cuts")))\n')
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "zero.kicad_pcb"
+        raw = Path(tmp) / "zero.stl"
+        src.write_text(pcb, encoding="utf-8")
+        subprocess.run([str(cli), "pcb", "export", "stl", "-f", "--no-board-body", "-o", str(raw), str(src)],
+                       check=True, capture_output=True)
+        m = trimesh.load_mesh(raw)
+    # the board of the Zero = the part with the largest footprint; the USB-C sticks out at its +y end
+    board = max(m.split(only_watertight=False), key=lambda b: (b.bounds[1][0] - b.bounds[0][0]) * (b.bounds[1][1] - b.bounds[0][1]))
+    (bx0, by0, bz0), (bx1, by1, _) = board.bounds
+    m.apply_translation([-(bx0 + bx1) / 2, -(by0 + by1) / 2, -bz0])
+    # the plastic of the Zero's own pin headers (not in the STEP): two rows of 9 pins, 15.24 mm apart,
+    # centred along the board (pin 1 is 1.59 mm from the USB end), ZERO_HEADER high, under the board
+    rows = [trimesh.creation.box(extents=[2.54, 9 * 2.54, ZERO_HEADER]) for _ in (-1, 1)]
+    for sx, r in zip((-1, 1), rows):
+        r.apply_translation([sx * 15.24 / 2, 0.0, -ZERO_HEADER / 2])
+    m = trimesh.util.concatenate([m] + rows)
+    turn = {"top": 0.0, "left": 90.0, "bottom": 180.0, "right": -90.0}[usb_dir]
+    if turn:
+        m.apply_transform(trimesh.transformations.rotation_matrix(np.radians(turn), [0, 0, 1]))
+    m.apply_translation([(zbox[0] + zbox[2]) / 2, (zbox[1] + zbox[3]) / 2, z0])
+    return m
+
+
+def export_shield_stl(pcb_path, stl, cx, cy, zbox=None, z0=None, usb_dir="top"):
     """STL of the shield with the parts (kicad-cli, .wrl models replaced by .step like the project's own
-    tools/make_shield_3d_kicad.py), placed in our frame; returns the heights of the parts."""
+    tools/make_shield_3d_kicad.py), placed in our frame, with the ESP32-S3-Zero in its sockets when its
+    STEP is there; returns the heights of the parts (without the Zero)."""
     cli = KICAD / "bin" / "kicad-cli.exe"
     if not cli.exists():
         print(f"kicad-cli nenalezen ({cli}), STL stitu vynechano")
@@ -264,8 +319,11 @@ def export_shield_stl(pcb_path, stl, cx, cy):
     # put the bottom of the board at z = 0: the board body is the largest flat part, its bottom is the most
     # common lowest z of the board area; KiCad puts the board bottom at z = 0 already, check the bounds
     stl.parent.mkdir(parents=True, exist_ok=True)
-    m.export(stl)
     lo, hi = m.bounds
+    zm = zero_mesh(cli, zbox, z0, usb_dir) if zbox is not None else None
+    (trimesh.util.concatenate([m, zm]) if zm is not None else m).export(stl)
+    if zm is not None:
+        print(f"  Zero ze STEP vlozen do shield.stl: z {zm.bounds[0][2]:.2f} .. {zm.bounds[1][2]:.2f} mm")
     return {"stl_bounds": [[round(v, 3) for v in lo], [round(v, 3) for v in hi]],
             "parts_top_z": round(float(hi[2]), 3), "parts_bottom_z": round(float(lo[2]), 3),
             "note": "from the KiCad STL of the shield with its parts (without the Zero); z = 0 bottom of the board"}

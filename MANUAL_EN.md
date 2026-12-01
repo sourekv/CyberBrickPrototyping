@@ -178,7 +178,7 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | `scripts/preview_test_holes.py` | hole map of the Pozice test piece and the modules for each hole `nahledy/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | mesh dimensions from a 3MF |
 | `scripts/product.py` | list of products for the scripts; the checks and previews take the product as their first argument (`remote` = the remote, default) |
-| `scripts/import_sound.py` | copies the sound module shield and speaker box from `..\CyberBrickSound` to `podklady/sound` (JSON in git, STL local only) |
+| `scripts/import_sound.py` | copies the sound module shield and speaker box from `..\CyberBrickSound` to `podklady/sound` (JSON in git, STL local only); the ESP32-S3-Zero board is added to the shield mesh from the Waveshare STEP model, downloaded once by hand to `podklady/sound/ESP32-S3-Zero_v2.stp` ([link](https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero_v2-138eb3753cf14afa3252058c380ca416.stp), ignored by git) |
 | `scripts/compare_stl.py` | compares two Fusion exports (dimensions, volume, largest surface deviation) |
 | `scripts/trace_fusion.py` | runs a Fusion script without Fusion and records the API calls; two records before and after a code change must be equal; the argument `receiver` for the receiver board |
 | `scripts/rename_script_folders.py` | renames the Fusion script folders to `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (once, 2026-12-01); then remove the scripts in Fusion and add them again |

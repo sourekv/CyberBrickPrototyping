@@ -223,16 +223,16 @@
    9.0,
    11.75
   ],
-  "z_bottom": 10.1,
-  "z_top": 11.1,
+  "z_bottom": 12.6,
+  "z_top": 14.2,
   "usb_c": {
    "edge": "top",
    "x": 0.0,
    "y": 11.75,
    "w": 9.0,
    "h": 3.3,
-   "overhang": 1.0,
-   "z_centre": 12.75
+   "overhang": 1.2,
+   "z_centre": 15.85
   },
   "buttons_zone": [
    -9.0,
@@ -241,7 +241,8 @@
    11.75
   ],
   "rgb_led": "status RGB LED on the top face of the Zero",
-  "approx": "Zero thickness, USB-C size and the Boot / Reset zone are typical values, not from the sources"
+  "model": "ESP32-S3-Zero_v2.stp",
+  "approx": "the Zero board and USB-C from the Waveshare STEP model; the Boot / Reset zone is approximate"
  },
  "parts": {
   "C1": {

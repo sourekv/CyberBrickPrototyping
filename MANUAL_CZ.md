@@ -176,7 +176,7 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | `scripts/preview_test_holes.py` | mapa děr zkušebního dílu Pozice a prvků k nim `nahledy/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | rozměry meshe z 3MF |
 | `scripts/product.py` | seznam výrobků pro skripty; kontroly a náhledy berou jako první argument výrobek (`remote` = ovladač, výchozí) |
-| `scripts/import_sound.py` | převezme štít a ozvučnici zvukového modulu z `..\CyberBrickSound` do `podklady/sound` (JSON v gitu, STL jen lokálně) |
+| `scripts/import_sound.py` | převezme štít a ozvučnici zvukového modulu z `..\CyberBrickSound` do `podklady/sound` (JSON v gitu, STL jen lokálně); deska ESP32-S3-Zero se do sítě štítu přidá ze STEP modelu od Waveshare, který se jednou ručně stáhne do `podklady/sound/ESP32-S3-Zero_v2.stp` ([odkaz](https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero_v2-138eb3753cf14afa3252058c380ca416.stp), git ho ignoruje) |
 | `scripts/compare_stl.py` | porovná dva exporty z Fusion (rozměry, objem, největší odchylka povrchu) |
 | `scripts/trace_fusion.py` | spustí Fusion skript bez Fusion a zapíše volání API; dva záznamy před změnou kódu a po ní musí být stejné; argument `receiver` pro desku přijímače |
 | `scripts/rename_script_folders.py` | přejmenuje složky Fusion skriptů na `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (jednou, 1. 12. 2026); ve Fusion pak skripty odebrat a přidat znovu |

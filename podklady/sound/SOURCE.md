@@ -1,8 +1,8 @@
 # Podklady zvukoveho modulu
 
-Prevzato skriptem `scripts/import_sound.py` dne 2026-11-30 z projektu `CyberBrickSound` (https://github.com/sourekv/CyberBrickSound).
+Prevzato skriptem `scripts/import_sound.py` dne 2026-12-01 z projektu `CyberBrickSound` (https://github.com/sourekv/CyberBrickSound).
 
-- commit `9607f06aea74` (2026-11-30): Pages: newer versions of the actions, on Node.js 24
+- commit `83326bcb8d8e` (2026-12-01): Rename the project to CyberBrickSound: GitHub and GitHub Pages links, titles
 - zmeny ve slozce hardware oproti commitu: zadne
 - zdroje: `hardware/shield/shield.kicad_pcb`, `hardware/speaker_box/speaker_box.scad` a STL ozvucnice
 
