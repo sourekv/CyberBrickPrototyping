@@ -399,12 +399,13 @@ def battery_chamfer(comp, body, region, p, warn):
         warn.append(f"Zkoseni luzka baterie se nepodarilo ({ex}), vynechano")
 
 
-def place_module(design, parent, mods, code, cache, x, y, z, turn=False):
+def place_module(design, parent, mods, code, cache, x, y, z, turn=False, angle=None):
     """Occurrence of the preview mesh of module `code` at (x, y, z), turned by 180 degrees about Z
-    when `turn`; the component is made once."""
+    when `turn` (or by `angle` radians when given); the component is made once."""
     mat = adsk.core.Matrix3D.create()
-    if turn:
-        mat.setToRotation(math.pi, adsk.core.Vector3D.create(0, 0, 1), adsk.core.Point3D.create(0, 0, 0))
+    a = angle if angle is not None else (math.pi if turn else None)
+    if a:
+        mat.setToRotation(a, adsk.core.Vector3D.create(0, 0, 1), adsk.core.Point3D.create(0, 0, 0))
     mat.translation = adsk.core.Vector3D.create(x * K, y * K, z * K)
     if code in cache:
         return parent.occurrences.addExistingComponent(cache[code], mat)

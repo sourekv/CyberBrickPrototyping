@@ -23,6 +23,7 @@ import adsk.core
 import adsk.fusion
 import importlib
 import importlib.util
+import math
 import os
 import sys
 import traceback
@@ -178,16 +179,29 @@ def build_disc(comp, x, y, hole, marks, p, name):
     return body
 
 
-PREVIEW_CODES = ("RX", "SW", "BAT", "AAA", "SRV", "LED")    # mesh in the board frame, not turned
+PREVIEW_CODES = ("RX", "SND", "SW", "BAT", "AAA", "SRV", "LED")    # mesh in the board frame
 
 
 def add_preview(design, root, mods, placed, p, warn):
-    """Sample fitting: the meshes of the parts on their holders. Not shown: the shield and the
-    speaker box (no mesh), the LED hub (turned by 90 degrees) and a standing motor (its mesh lies)."""
+    """Sample fitting: the meshes of the parts on their holders. Not shown: the speaker box and a
+    standing motor (its mesh lies)."""
     holder = F.preview_holder(design, root, warn)
     cache = {}
+    missing = [c for c in ("SND",) if any(q["code"] == c for q in placed)
+               and not os.path.exists(os.path.join(F.MOD_DIR, mods[c]["preview"]))]
+    if missing:
+        warn.append("Ukazka zvukoveho modulu: chybi podklady/sound/shield.stl (spustit scripts/import_sound.py)")
     for q in placed:
         code = q["code"]
+        if code in missing:
+            continue
+        if code == "LH":                                   # turned by 90 degrees across the row
+            try:
+                F.place_module(design, holder, mods, code, cache, q["x"], q["y"], L.holders(q, mods, p)["seat"],
+                               angle=-math.pi / 2 if q.get("turn") else None)
+            except Exception:
+                warn.append("Nahled LH se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
+            continue
         if code == "MOT" and not L.motor_standing(p):
             z = L.holders(q, mods, p)["seat"]
             F.place_part(design, holder, mods, code, cache, q["x"] + q.get("mx", 0.0), q["y"], z,

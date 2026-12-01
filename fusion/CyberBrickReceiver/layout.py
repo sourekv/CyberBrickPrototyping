@@ -154,7 +154,10 @@ def extra_mods(sound_dir=SOUND_DIR):
         "h": round(max(ys) - min(ys), 2), "pcb_t": 1.6,
         "below": round(-sh["heights"]["parts_bottom_z"], 2), "above": round(sh["zero"]["z_top"] + 2.0, 2),
         "holes": [[h["x"], h["y"], h["d"]] for h in sh["holes"]],
-        "connectors": sh["connectors"], "usb_c": usb, "outline": sh["board"]["outline"]}}
+        "connectors": sh["connectors"], "usb_c": usb, "outline": sh["board"]["outline"],
+        # mesh of the shield with its parts from KiCad (made by scripts/import_sound.py, only local),
+        # relative to fusion/common/moduly like the other preview meshes
+        "preview": "../../../podklady/sound/shield.stl"}}
     box = json.loads((Path(sound_dir) / "speaker_box.json").read_text(encoding="utf-8"))
     for ml, b in box["boxes_ml"].items():
         mods[f"BOX{ml}"] = {"label": f"Ozvucnice {ml} ml", "kind": "speaker", "d": b["outer_d"],
