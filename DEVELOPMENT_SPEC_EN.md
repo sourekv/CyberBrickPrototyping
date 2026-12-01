@@ -123,10 +123,10 @@ A new script `fusion/CyberBrick_Receiver` with its own `layout.py` (PARAMS, PREV
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| SoundModules | 1 | number of sound modules (each with its own receiver) |
-| SpeakerBox | 30 | speaker box: 30 ml, 15 ml, 0 = bare speaker without a box |
+| SoundModules | 1 | number of sound modules, each with its own receiver; 0 = no sound module and no speaker box, one receiver only (decided 2026-12-01) |
+| SpeakerBox | 30 | speaker box: 30 ml, 15 ml, 0 = bare speaker without a box; only with a sound module |
 | Battery | 1 | 0 none (powered from USB), 1 = 14500 with a switch, 2 = AAA box |
-| Servos | 4 | number of servos (with the sound module on S4, S1 to S3 are left for servos) |
+| Servos | 4 | number of servos, 1 to 4; with a sound module at most 3, as S4 is taken by the sound module (decided 2026-12-01) |
 | Motors | 2 | number of 030 motors in holders (M1, M2) |
 | LedHubs | 2 | number of LED hubs with RGB LEDs |
 | CableGap, BedRound, Clearance, ScrewHoleDiameter and the rest of Výroba | as on the remote | the same values verified by printing |

@@ -123,10 +123,10 @@ Nový skript `fusion/CyberBrick_Receiver` s vlastním `layout.py` (PARAMS, PREVI
 
 | Parametr | Výchozí | Význam |
 |---|---|---|
-| SoundModules | 1 | počet zvukových modulů (každý s vlastním přijímačem) |
-| SpeakerBox | 30 | ozvučnice: 30 ml, 15 ml, 0 = jen reproduktor bez ozvučnice |
+| SoundModules | 1 | počet zvukových modulů, každý s vlastním přijímačem; 0 = bez zvukového modulu a ozvučnice, jen jeden přijímač (rozhodnuto 1. 12. 2026) |
+| SpeakerBox | 30 | ozvučnice: 30 ml, 15 ml, 0 = jen reproduktor bez ozvučnice; jen se zvukovým modulem |
 | Battery | 1 | 0 žádná (napájení z USB), 1 = 14500 s vypínačem, 2 = box AAA |
-| Servos | 4 | počet serv (se zvukovým modulem na S4 zbývají pro serva S1 až S3) |
+| Servos | 4 | počet serv 1 až 4; se zvukovým modulem nejvýš 3, protože S4 bere zvukový modul (rozhodnuto 1. 12. 2026) |
 | Motors | 2 | počet motorů 030 v držácích (M1, M2) |
 | LedHubs | 2 | počet LED hubů s RGB LED |
 | CableGap, BedRound, Clearance, ScrewHoleDiameter a ostatní z Výroby | jako ovladač | stejné hodnoty ověřené tiskem |

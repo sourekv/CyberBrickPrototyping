@@ -8,7 +8,8 @@ Board frame (mm): X = right, Y = away from the user, Z = up, bottom of the board
 
 The platform is built in rows, front (near the user) to back:
   1. power: battery 14500 with the switch XA007, or the 3x AAA box (Battery);
-  2. sound: per sound module (SoundModules) its receiver XA003 + XA004 (RX) and the shield of the
+  2. receiver: always at least one receiver XA003 + XA004 (RX); per sound module (SoundModules,
+     0 = none) its own receiver and the shield of the
      sound module (SND) side by side on the same kind of bed ("receiver position", the boards have
      the same outline and holes), the speaker box (BOX) to the right of the shield;
   3. motors 030 (Motors) lying in holders, LED hubs (LedHubs) each with its RGB LEDs (LedsPerHub);
@@ -16,7 +17,8 @@ The platform is built in rows, front (near the user) to back:
      for the body, the tabs on the top face of the block.
 The battery and the speaker box (standing or lying, SpeakerLying) are held by a velcro strap
 through two slots, as the battery on the remote (Strap). With a sound module on S4 only
-     S1..S3 of each receiver are free, so at most 3 x SoundModules servos are placed.
+     A receiver has S1..S4; a sound module takes S4 of its receiver, so 1 to 4 servos without the
+     sound module and 1 to 3 with it (Servos is limited to what can be connected).
 Each row is centred; the board is the bounding rectangle grown by EdgeMargin.
 
 What to edit here: PARAMS (defaults of a new design).
@@ -29,11 +31,11 @@ from cb_geometry import *                     # noqa: F401,F403
 from cb_geometry import BATTERY_CODES, bed_size, defaults_of, dialog_groups_of
 
 PARAMS = {        # name: (default, unit, comment)
-    "SoundModules": (1, "", "Pocet zvukovych modulu, kazdy s vlastnim prijimacem"),
+    "SoundModules": (1, "", "Pocet zvukovych modulu, kazdy s vlastnim prijimacem (0 = bez zvukoveho modulu a ozvucnice, jen jeden prijimac)"),
     "SpeakerBox": (30, "ml", "Ozvucnice: 30 nebo 15 ml, 0 = jen reproduktor bez ozvucnice"),
     "SpeakerLying": (0, "", "Ozvucnice: 0 = stoji (reproduktor nahoru), 1 = lezi v kolebce"),
     "Battery": (1, "", "Napajeni: 0 = zadne (z USB), 1 = 14500 7,4 V PC003 s vypinacem XA007, 2 = box 3x AAA XA012"),
-    "Servos": (4, "", "Pocet serv 9g (S4 kazdeho prijimace bere zvukovy modul, vejde se jich nejvys 3 x SoundModules)"),
+    "Servos": (4, "", "Pocet serv 9g, 1 az 4; se zvukovym modulem nejvys 3 (S4 bere zvukovy modul)"),
     "Motors": (2, "", "Pocet motoru 030 v drzacich (M1, M2)"),
     "LedHubs": (2, "", "Pocet LED hubu XA006"),
     "LedsPerHub": (1, "", "Pocet RGBW LED KB003 u kazdeho hubu (1 az 4)"),
@@ -94,7 +96,7 @@ DIALOG_CHOICES = {
     "TestPiece": ["žádné", "pozice přijímače a ozvučnice"],
 }
 DIALOG_CHECKS = ["SpeakerLying", "Strap", "MotorStanding", "DiscMark"]
-DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (0, 9), "Motors": (0, 2), "LedHubs": (0, 4),
+DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (1, 4), "Motors": (0, 2), "LedHubs": (0, 4),
                  "LedsPerHub": (1, 4), "DiscArms": (0, 6)}
 DIALOG_GROUPS = [
     ("Sestava", True, ["SoundModules", "SpeakerBox", "SpeakerLying", "Battery", "Servos", "Motors",
@@ -144,8 +146,15 @@ def _n(p, k):
 
 
 def servo_count(p):
-    """Servos that can be connected: each receiver has S1..S4 and S4 is taken by its sound module."""
-    return min(_n(p, "Servos"), 3 * _n(p, "SoundModules"))
+    """Servos that can be connected, 1 to 4: each receiver has S1..S4 and a sound module takes S4 of
+    its receiver, so with a sound module at most 3."""
+    n = max(1, min(4, _n(p, "Servos")))
+    return min(n, 4 * receivers(p) - _n(p, "SoundModules"))
+
+
+def receivers(p):
+    """Number of receivers: one for each sound module, at least one."""
+    return max(1, _n(p, "SoundModules"))
 
 
 def item_size(code, mods, p, turn=False):
@@ -287,10 +296,12 @@ def rows(mods, p):
     elif bat == "AAA":
         out.append([("AAA", "box 3x AAA", False)])
     box = f"BOX{_n(p, 'SpeakerBox')}" if _n(p, "SpeakerBox") else None
-    for i in range(_n(p, "SoundModules")):
-        r = [("RX", f"prijimac {i + 1}", False), ("SND", f"zvukovy modul {i + 1}", False)]
-        if box and box in mods:
-            r.append((box, f"ozvucnice {_n(p, 'SpeakerBox')} ml", False))
+    for i in range(receivers(p)):
+        r = [("RX", f"prijimac {i + 1}", False)]
+        if i < _n(p, "SoundModules"):          # the speaker box only with a sound module
+            r.append(("SND", f"zvukovy modul {i + 1}", False))
+            if box and box in mods:
+                r.append((box, f"ozvucnice {_n(p, 'SpeakerBox')} ml", False))
         out.append(r)
     r = [("MOT", f"M{i + 1}", False) for i in range(_n(p, "Motors"))]
     for i in range(_n(p, "LedHubs")):
