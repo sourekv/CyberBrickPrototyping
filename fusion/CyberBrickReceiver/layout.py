@@ -14,9 +14,11 @@ Holders (holders()):
   - receiver XA003 + XA004 and the shield of the sound module (same outline and holes): as on the
     remote, two raised blocks left and right, each of two posts with screw holes joined by a bar,
     open in front and at the back; the PCB high enough above the plate for the XA003 core;
-  - power switch XA007: a post with the screw hole and two support posts;
+  - power switch XA007: the same tray as on the remote (decided 2026-12-01), a block as high as
+    the remote board (TrayHeight) with the switch bed of the remote cut into it (recess, rounded
+    cavity, screw hole: cb_fusion.switch_beds is reused as it is);
   - battery 14500 / 3x AAA box: the same tray as on the remote (decided 2026-12-01), a block on the
-    plate as high as the remote board (BatteryTrayHeight) with the bed of the remote cut into it
+    plate as high as the remote board (TrayHeight) with the bed of the remote cut into it
     (cradle of the pack cross-section or the plain bed of the box, strap slots, groove on the bottom,
     chamfer, fillet: cb_fusion.battery_beds is reused as it is);
   - speaker box: standing in a ring (no strap: it cannot hold a standing box), or lying in two
@@ -69,8 +71,11 @@ PARAMS = {        # name: (default, unit, comment)
     "ServoBlockHeight": (17.0, "mm", "Vyska bloku serva nad deskou: telo serva pod uchyty ma 16,3 mm"),
     "HolderWall": (2.4, "mm", "Stena drzaku (blok serva, vez motoru, vanicka baterie, prstenec a sedla ozvucnice)"),
     "BatteryWall": (6.0, "mm", "Vyska prstence ozvucnice nad deskou"),
-    "BatteryTrayHeight": (10.0, "mm", "Vanicka baterie: vyska od spodku desky, stejna jako deska ovladace (luzko je stejne jako na ovladaci)"),
-    "FloorThickness": (1.2, "mm", "Vanicka baterie: nejmensi tloustka dna nad drazkou pro pasek (jako na ovladaci)"),
+    "TrayHeight": (10.0, "mm", "Vanicky baterie a vypinace: vyska od spodku desky, stejna jako deska ovladace (luzka jsou stejna jako na ovladaci)"),
+    "FloorThickness": (1.2, "mm", "Vanicky: nejmensi tloustka dna pod dutinou vypinace a nad drazkou pro pasek (jako na ovladaci)"),
+    "PcbRecess": (1.6, "mm", "Vanicka vypinace: hloubka luzka pro desku vypinace (jako na ovladaci)"),
+    "CavityMargin": (0.6, "mm", "Vanicka vypinace: rezerva pod vyvody v dutine (jako na ovladaci)"),
+    "BedRound": (3.0, "mm", "Vanicka vypinace: zaobleni rohu luzka, u rohu desky vypinace mensi (jako na ovladaci)"),
     "Strap": (1, "", "1 = pasek se suchym zipem pres baterii a lezici ozvucnici: dva otvory v desce vedle sten a drazka zespodu (stojici ozvucnice drzi jen v prstenci)"),
     "StrapWidth": (14.0, "mm", "Sirka pasku se suchym zipem (otvor je o 1 mm delsi)"),
     "StrapSlot": (2.0, "mm", "Sirka otvoru pro pasek"),
@@ -95,8 +100,9 @@ DIALOG_LABELS = {
     "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice", "SpeakerLying": "Ozvučnice leží",
     "Battery": "Napájení", "Servos": "Serva", "Motors": "Motory 030", "LedHubs": "LED huby",
     "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "HolderWall": "Stěna držáků",
-    "BatteryWall": "Výška prstence ozvučnice", "BatteryTrayHeight": "Výška vaničky baterie",
-    "FloorThickness": "Dno vaničky baterie",
+    "BatteryWall": "Výška prstence ozvučnice", "TrayHeight": "Výška vaniček baterie a vypínače",
+    "FloorThickness": "Dno vaniček", "PcbRecess": "Hloubka lůžka vypínače",
+    "CavityMargin": "Rezerva v dutině vypínače", "BedRound": "Zaoblení rohů lůžka vypínače",
     "Strap": "Pásek přes baterii a ozvučnici", "StrapWidth": "Šířka pásku", "StrapSlot": "Šířka otvoru pro pásek",
     "StrapDepth": "Hloubka drážky pro pásek", "BatteryChamfer": "Zkosení otvorů pro pásek",
     "StrapRound": "Zaoblení hrany pro pásek",
@@ -224,7 +230,6 @@ def strapped(code, p):
     return not code.startswith("BOX") or int(round(p.get("SpeakerLying", 0))) == 1
 PCB_CODES = ("RX", "SND")
 POST_R = 2.8            # posts with a screw hole
-SUPPORT_R = 1.5         # support posts without a hole
 SEAT_MARGIN = 0.5       # free space under the lowest part of a PCB
 SERVO_HOLES = (13.36, 0.0)   # screw holes of the servo tabs (x, y) from the servo axis, from the CAD
 SERVO_HOLE_D = 1.6      # self tapping screw of the servo
@@ -243,7 +248,7 @@ def envelope_pad(code, p, mods):
     """(x, y) the item takes beyond its bed: walls, the disc of a motor, the strap slots."""
     wall = p["HolderWall"]
     strap = p["StrapSlot"] if strapped(code, p) else 0.0
-    if code == "SRV":
+    if code in ("SRV", "SW"):
         return wall, wall
     if code == "MOT":
         c = p["Clearance"]
@@ -353,19 +358,16 @@ def holders(q, mods, p):
                       H, seat))
         out["seat"] = seat
     elif code == "SW":
-        m = mods["SW"]
-        seat = H + m["below"] + SEAT_MARGIN
-        hx, hy, _ = m["holes"][0]
-        J.append((("circle", x + hx, y + hy, POST_R), H, seat))
-        out["holes"].append((x + hx, y + hy, seat, p["ScrewHoleDiameter"]))
-        sx = -m["w"] / 2 + 2.5 if hx > 0 else m["w"] / 2 - 2.5      # supports at the other end
-        for sy in (m["h"] / 2 - 2.5, -m["h"] / 2 + 2.5):
-            J.append((("circle", x + sx, y + sy, SUPPORT_R), H, seat))
-        out["seat"] = seat
+        # the tray of the remote: a block as high as the remote board, the recess, cavity and screw
+        # hole are cut by cb_fusion.switch_beds (out["switch"] = top of the tray)
+        top = max(H, p["TrayHeight"])
+        J.append((("rect", x0 - wall, y0 - wall, x1 + wall, y1 + wall), H, top))
+        out["switch"] = top
+        out["seat"] = top - p["PcbRecess"]
     elif code in ("BAT", "AAA"):
         # the tray of the remote: a block as high as the remote board, the bed, slots, groove,
         # chamfer and fillet are cut by cb_fusion.battery_beds (out["battery"] = top of the tray)
-        top = max(H, p["BatteryTrayHeight"])
+        top = max(H, p["TrayHeight"])
         s = p["StrapSlot"] if strapped(code, p) else 0.0
         J.append((("rect", x0 - wall, y0 - s - wall, x1 + wall, y1 + s + wall), H, top))
         out["battery"] = top

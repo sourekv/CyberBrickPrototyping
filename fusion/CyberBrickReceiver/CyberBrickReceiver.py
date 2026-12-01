@@ -102,6 +102,9 @@ def holder_features(comp, body, mods, placed, p, warn):
     for q, h in zip(placed, hs):
         if "battery" in h:
             F.battery_beds(comp, body, mods, [q], dict(p, BoardThickness=h["battery"]), warn)
+        if "switch" in h:          # switch tray: the switch bed of the remote (cavity from pozice.json)
+            _, slot = F.load_modules()
+            F.switch_beds(comp, body, mods, slot, [q], dict(p, BoardThickness=h["switch"]), warn)
     for i, ((z0, z1), shapes) in enumerate(grouped([c for h in hs for c in h["cut"]])):
         sk = F.Sk(comp, z0, f"Kapsy_{i + 1}")
         for s in shapes:

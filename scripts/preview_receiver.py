@@ -1,6 +1,7 @@
 """Nahled rozlozeni desky prijimace shora (stejny layout.py a drzaky holders() jako Fusion skript):
 zluta = drzaky na desce, bila = kapsy, fialova = otvory pro pasek (carkovane drazka zespodu), modra = diry.
 Spousti ho scripts/preview_layout.py receiver. Vystup: nahledy/rozlozeni_prijimac.png - nekolik sestav."""
+import json
 import sys
 from pathlib import Path
 
@@ -18,6 +19,7 @@ P = load(name="receiver")
 L, mods = P.L, P.mods
 meshes = {k: trimesh.load_mesh(P.mod_dir / v["preview"]) for k, v in mods.items()
           if "preview" in v and (P.mod_dir / v["preview"]).exists()}
+SLOT = json.loads((P.mod_dir / "pozice.json").read_text(encoding="utf-8"))   # switch cavity of the remote
 COLORS = {"RX": "#4dabf7", "SND": "#51cf66", "BAT": "#f59f00", "AAA": "#f59f00", "SW": "#f59f00",
           "MOT": "#ae3ec9", "LH": "#e64980", "LED": "#e64980", "SRV": "#868e96"}
 
@@ -66,6 +68,14 @@ def draw(ax, title, over):
                 ax.add_patch(shape_patch(s, fill=False, color="m", lw=0.8, ls="--"))
             else:
                 ax.add_patch(shape_patch(s, color="m" if through else "white", lw=0, zorder=3 if through else 2))
+        if "switch" in hd:                           # the tray of the remote: bed and cavity
+            ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, color="white", lw=0, zorder=2))
+            cav = L.path_outline(SLOT["switch_cavity"])
+            if cav:
+                ax.add_patch(plt.Polygon([(x + a, y + b) for a, b in cav], closed=True, fill=False,
+                                         color="0.4", lw=0.6, zorder=3))
+            for hx, hy, _ in mods["SW"]["holes"]:
+                ax.add_patch(plt.Circle((x + hx, y + hy), p["ScrewHoleDiameter"] / 2, color="b", zorder=4))
         if "battery" in hd:                          # the tray of the remote: bed, slots, groove
             ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, color="white", lw=0, zorder=2))
             slots, groove = hd["battery_strap"]
