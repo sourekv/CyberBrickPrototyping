@@ -716,10 +716,35 @@ def add_dialog_inputs(inputs, vals, L, version):
             elif unit_ == "mm":
                 inp = ch.addValueInput(k, label, "mm", adsk.core.ValueInput.createByReal(v * K))
             else:
-                lo, hi = L.DIALOG_LIMITS.get(k, (0, 20))
+                lo, hi = limits_of(L, vals).get(k, (0, 20))
                 v = min(hi, max(lo, int(round(v))))      # Fusion refuses a value outside the limits
                 inp = ch.addIntegerSpinnerCommandInput(k, label, lo, hi, 1, v)
             inp.tooltip = comment
+
+
+def limits_of(L, vals):
+    """Limits of the number inputs: L.DIALOG_LIMITS, narrowed by L.dialog_limits(vals) when the
+    product has it (a limit that depends on other values, e.g. servos without / with a sound module)."""
+    lim = dict(L.DIALOG_LIMITS)
+    if hasattr(L, "dialog_limits"):
+        lim.update(L.dialog_limits(vals))
+    return lim
+
+
+def update_limits(inputs, L):
+    """After a change in the window: set the dependent limits again and keep the values inside."""
+    if not hasattr(L, "dialog_limits"):
+        return
+    vals = dialog_values(inputs, L)
+    for k, (lo, hi) in L.dialog_limits(vals).items():
+        inp = adsk.core.IntegerSpinnerCommandInput.cast(inputs.itemById(k))
+        if inp is None:
+            continue
+        if inp.value > hi:
+            inp.value = hi
+        if inp.value < lo:
+            inp.value = lo
+        inp.minimumValue, inp.maximumValue = lo, hi
 
 
 def choice_index(L, k, v):
@@ -757,10 +782,18 @@ class _Created(adsk.core.CommandCreatedEventHandler):
             cmd = args.command
             cmd.okButtonText = "Vygenerovat"
             cmd.setDialogInitialSize(420, 560)
-            for h, ev in ((_Execute(), cmd.execute), (_Destroy(), cmd.destroy)):
+            for h, ev in ((_Execute(), cmd.execute), (_Destroy(), cmd.destroy), (_Changed(), cmd.inputChanged)):
                 ev.add(h)
                 _handlers.append(h)
             add_dialog_inputs(cmd.commandInputs, read_params(_cmd["L"], _cmd["legacy"]), _cmd["L"], _cmd["version"])
+        except Exception:
+            ui.messageBox("Chyba okna:\n{}".format(traceback.format_exc()))
+
+
+class _Changed(adsk.core.InputChangedEventHandler):
+    def notify(self, args):
+        try:
+            update_limits(args.input.parentCommand.commandInputs, _cmd["L"])
         except Exception:
             ui.messageBox("Chyba okna:\n{}".format(traceback.format_exc()))
 

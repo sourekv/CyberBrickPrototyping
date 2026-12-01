@@ -46,7 +46,7 @@ PARAMS = {        # name: (default, unit, comment)
     "SpeakerBox": (30, "ml", "Ozvucnice: 30 nebo 15 ml, 0 = jen reproduktor bez ozvucnice"),
     "SpeakerLying": (0, "", "Ozvucnice: 0 = stoji v prstenci (reproduktor nahoru), 1 = lezi ve dvou sedlech"),
     "Battery": (1, "", "Napajeni: 0 = zadne (z USB), 1 = 14500 7,4 V PC003 s vypinacem XA007, 2 = box 3x AAA XA012"),
-    "Servos": (4, "", "Pocet serv 9g, 1 az 4; se zvukovym modulem nejvys 3 (S4 bere zvukovy modul)"),
+    "Servos": (3, "", "Pocet serv 9g: bez zvukoveho modulu 1 az 4, s jednim zvukovym modulem 1 az 3 (S4 bere zvukovy modul)"),
     "Motors": (2, "", "Pocet motoru 030 v drzacich (M1, M2)"),
     "LedHubs": (2, "", "Pocet LED hubu XA006"),
     "LedsPerHub": (1, "", "Pocet RGBW LED KB003 u kazdeho hubu (1 az 4)"),
@@ -116,6 +116,11 @@ DIALOG_GROUPS = [
                                                 "StrapDepth", "EdgeChamfer", "DiscHole"]),
     ("Rozměry a tvar (měnit jen výjimečně)", False, []),
 ]
+
+
+def dialog_limits(vals):
+    """Limits that depend on other values: the servos that can be connected (servo_count)."""
+    return {"Servos": (1, max(1, min(4, 4 * receivers(vals) - _n(vals, "SoundModules"))))}
 
 
 def dialog_groups():

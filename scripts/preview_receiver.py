@@ -96,7 +96,7 @@ CONFIGS = [
     ("Vychozi: 14500, ozvucnice 30 ml stoji, 3 serva, 2 motory nastojato, 2 LED huby", {}),
     ("Motory nalezato, ozvucnice 30 ml lezi, 4 LED u hubu", {"MotorStanding": 0, "SpeakerLying": 1, "LedsPerHub": 4}),
     ("Box AAA, ozvucnice 15 ml, bez motoru", {"Battery": 2, "SpeakerBox": 15, "Motors": 0}),
-    ("Bez zvukoveho modulu: 4 serva, 2 motory, 2 LED huby", {"SoundModules": 0}),
+    ("Bez zvukoveho modulu: 4 serva, 2 motory, 2 LED huby", {"SoundModules": 0, "Servos": 4}),
 ]
 fig, axs = plt.subplots(1, len(CONFIGS), figsize=(6 * len(CONFIGS), 7))
 for ax, (title, over) in zip(np.atleast_1d(axs), CONFIGS):
