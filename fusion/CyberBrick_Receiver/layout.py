@@ -1,7 +1,7 @@
 """Layout of the receiver board - the counterpart of the remote: the receiver with the output parts
 (sound module, servos, motors, lights), also the test platform of the sound module. Pure Python
-(no Fusion API), shared by the Fusion script CyberBrick_Receiver.py (to come) and by the scripts in
-scripts/ (preview_layout.py receiver).
+(no Fusion API), shared by the Fusion script CyberBrick_Receiver.py and by the scripts in
+scripts/ (preview_layout.py receiver, preview_motor_disc.py).
 The geometry shared with the other products is in fusion/common/cb_geometry.py.
 
 Board frame (mm): X = right, Y = away from the user, Z = up, bottom of the board Z = 0.
@@ -70,7 +70,7 @@ PARAMS = {        # name: (default, unit, comment)
     "EdgeMargin": (5.0, "mm", "Okraj desky kolem luzek"),
     "EdgeChamfer": (1.0, "mm", "Zkoseni horni a spodni obvodove hrany desky (0 = bez zkoseni)"),
     "ShowModules": (1, "", "Ukazka osazeni: 0 = jen deska, 1 = zjednodusene meshe"),
-    "TestPiece": (1, "", "Zkusebni dily vedle desky: 0 = zadne, 1 = pozice prijimace a ozvucnice"),
+    "TestPiece": (1, "", "Zkusebni dily vedle desky: 0 = zadne, 1 = pozice prijimace a kotouce motoru (dira -0,1 / 0 / +0,1 mm)"),
 }
 
 DIALOG_LABELS = {
@@ -93,7 +93,7 @@ DIALOG_LABELS = {
 DIALOG_CHOICES = {
     "Battery": ["žádné (USB)", "14500 7,4 V s vypínačem", "box 3x AAA (vypínač vestavěný)"],
     "ShowModules": ["ne, jen deska", "zjednodušené meshe"],
-    "TestPiece": ["žádné", "pozice přijímače a ozvučnice"],
+    "TestPiece": ["žádné", "pozice přijímače a kotouče motoru"],
 }
 DIALOG_CHECKS = ["SpeakerLying", "Strap", "MotorStanding", "DiscMark"]
 DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (1, 4), "Motors": (0, 2), "LedHubs": (0, 4),
@@ -285,6 +285,59 @@ def item_strap(q, p):
     ov = STRAP_INTO
     slots = [(q["x"] - hl, y1 - ov, q["x"] + hl, y1 + t), (q["x"] - hl, y0 - t, q["x"] + hl, y0 + ov)]
     return slots, (q["x"] - hl, y0 - t, q["x"] + hl, y1 + t)
+
+
+POST_R = 2.8          # corner posts of the receiver position, around the screw holes
+CAVITY_MARGIN = 0.5   # free space under the lowest part of the receiver
+PCB_CODES = ("RX", "SND")
+
+
+def receiver_bed(q, mods, p):
+    """Receiver position (the receiver XA003 + XA004 and the shield of the sound module have the same
+    outline and holes): the board lies on four corner posts CableGap above the top face, the cable
+    runs under it between the posts; the XA003 core hangs into a cavity in the board.
+    Returns {"cavity": (x0, y0, x1, y1), "depth": mm below the top face, "short": mm missing,
+    "posts": [(x, y)], "post_r", "seat": z of the bottom of the PCB, "holes": [(x, y)]}."""
+    m = mods[q["code"]]
+    c = p["Clearance"]
+    H = p["BoardThickness"]
+    below = max(mods[k]["below"] for k in PCB_CODES if k in mods)
+    need = max(0.0, below + CAVITY_MARGIN - p["CableGap"])
+    depth = min(need, H - p["FloorThickness"])
+    holes = [(q["x"] + x, q["y"] + y) for x, y, _ in m["holes"]]
+    cav = (q["x"] - m["w"] / 2 - c, q["y"] - m["h"] / 2 - c, q["x"] + m["w"] / 2 + c, q["y"] + m["h"] / 2 + c)
+    # each post: a circle around the hole joined with the square to the nearest cavity corner, so no
+    # thin gap stays between the post and the wall (0.9 mm from the XA003 core, scripts check)
+    corners = []
+    for hx, hy in holes:
+        cx = cav[0] if hx < q["x"] else cav[2]
+        cy = cav[1] if hy < q["y"] else cav[3]
+        corners.append((min(hx, cx), min(hy, cy), max(hx, cx), max(hy, cy)))
+    return {"cavity": cav, "depth": depth, "short": need - depth, "posts": holes, "post_r": POST_R,
+            "post_corners": corners, "seat": H + p["CableGap"], "holes": holes}
+
+
+TEST_NAMES = {"RX": "Pozice_prijimace", "DISC": "Kotouc"}
+DISC_STEPS = (-0.1, 0.0, 0.1)      # test discs: hole DiscHole + step
+
+
+def test_pieces(mods, p):
+    """Codes of the test pieces printed next to the board (TestPiece)."""
+    if not _n(p, "TestPiece"):
+        return []
+    return ["RX", "DISC"]
+
+
+def disc_hole_steps(p):
+    return [round(p["DiscHole"] + s, 3) for s in DISC_STEPS]
+
+
+def disc_marks(k, p):
+    """k small bumps (d 1 mm) near the rim opposite the notch: the number of the test disc (1 =
+    smallest hole), readable after printing. Returns [(x, y)] around the disc centre."""
+    r = p["DiscDiameter"] / 2 - 0.9
+    return [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in
+            (180.0 + 12.0 * (i - (k - 1) / 2) for i in range(k))]
 
 
 def rows(mods, p):

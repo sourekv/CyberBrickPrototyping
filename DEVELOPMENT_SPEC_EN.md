@@ -130,7 +130,7 @@ A new script `fusion/CyberBrick_Receiver` with its own `layout.py` (PARAMS, PREV
 | Motors | 2 | number of 030 motors in holders (M1, M2) |
 | LedHubs | 2 | number of LED hubs with RGB LEDs |
 | CableGap, BedRound, Clearance, ScrewHoleDiameter and the rest of Výroba | as on the remote | the same values verified by printing |
-| TestPiece | 1 | test pieces: receiver slot, speaker box |
+| TestPiece | 1 | test pieces: receiver slot and three motor discs with the hole −0.1 / 0 / +0.1 mm |
 
 **Sources:**
 
@@ -149,7 +149,7 @@ A new script `fusion/CyberBrick_Receiver` with its own `layout.py` (PARAMS, PREV
 
 1. Layout preview (`scripts/preview_layout.py` for the platform) and approval. **State 2026-12-01:** the first proposal is done (`fusion/CyberBrick_Receiver/layout.py`, `python scripts/preview_layout.py receiver`, image `nahledy/rozlozeni_prijimac.png`). Rows from the front: power, the receiver with the sound module and speaker box, motors and LED hubs, servos. The default set is 138 x 175 mm with the motors standing, 177 x 175 mm with the motors lying. Waiting for approval.
    **Decided 2026-12-01:** the servos stand in raised blocks (`ServoBlockHeight` 18 mm, the body below the tabs is 16.3 mm), the rest of the board stays 10 mm. The speaker box comes in both variants, standing and lying (`SpeakerLying`), held by a velcro strap with the same slots as the battery (`Strap`). The number of LEDs per hub is a choice of 1 to 4 (`LedsPerHub`, the LEDs of one hub in a 2 x 2 grid).
-2. Receiver slot test piece, print and try with both the shield and the receiver.
+2. Receiver slot test piece, print and try with both the shield and the receiver. **State 2026-12-01:** the Fusion script `fusion/CyberBrick_Receiver/CyberBrick_Receiver.py` (version 2026-12 a) builds the board outline with the receiver positions and the test pieces. Position: the receiver or shield board lies on four corner posts `CableGap` above the top face (the cable runs under it), the XA003 core reaches into a cavity 6.7 mm deep, M2.5 screws go into the posts; the posts keep 0.9 mm from the core. Discs: three pieces with the hole `DiscHole` −0.1 / 0 / +0.1 mm, marked by 1 / 2 / 3 bumps near the rim, printed flat with the hub up. Verified without Fusion (`scripts/trace_fusion.py receiver`), waiting for a Fusion run and a test print. The beds of the battery, speaker box, servos, motors and LEDs come in the next version.
 3. The whole platform in Fusion, checks `check_stl.py` and `check_thin_top.py`, print.
 
 Done when: the printed platform holds the receiver, the sound module, the speaker box and power, the cables run in channels, USB-C and Boot/Reset can be used and the module plays according to the remote.

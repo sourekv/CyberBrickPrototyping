@@ -169,7 +169,7 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | `scripts/product.py` | list of products for the scripts; the checks and previews take the product as their first argument (`remote` = the remote, default) |
 | `scripts/import_sound.py` | copies the sound module shield and speaker box from `..\CyberBrickSound` to `podklady/sound` (JSON in git, STL local only) |
 | `scripts/compare_stl.py` | compares two Fusion exports (dimensions, volume, largest surface deviation) |
-| `scripts/trace_fusion.py` | runs a Fusion script without Fusion and records the API calls; two records before and after a code change must be equal |
+| `scripts/trace_fusion.py` | runs a Fusion script without Fusion and records the API calls; two records before and after a code change must be equal; the argument `receiver` for the receiver board |
 | `scripts/rename_project.ps1` | renames the project folder to `CyberBrickPrototyping` and copies Claude's memory (once, see `README_EN.md`) |
 
 The module meshes `fusion/common/moduly/*.stl` are derived from the Bambu CAD, so they are not in git. After cloning the repository, make them with `scripts/download_cad.ps1` and then `python scripts/prepare_modules.py`; without them the sample fitting from meshes (ShowModules 1) is not inserted.

@@ -167,7 +167,7 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | `scripts/product.py` | seznam výrobků pro skripty; kontroly a náhledy berou jako první argument výrobek (`remote` = ovladač, výchozí) |
 | `scripts/import_sound.py` | převezme štít a ozvučnici zvukového modulu z `..\CyberBrickSound` do `podklady/sound` (JSON v gitu, STL jen lokálně) |
 | `scripts/compare_stl.py` | porovná dva exporty z Fusion (rozměry, objem, největší odchylka povrchu) |
-| `scripts/trace_fusion.py` | spustí Fusion skript bez Fusion a zapíše volání API; dva záznamy před změnou kódu a po ní musí být stejné |
+| `scripts/trace_fusion.py` | spustí Fusion skript bez Fusion a zapíše volání API; dva záznamy před změnou kódu a po ní musí být stejné; argument `receiver` pro desku přijímače |
 | `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, viz `README_CZ.md`) |
 
 Sítě modulů `fusion/common/moduly/*.stl` jsou odvozené z CAD od Bambu, a proto nejsou v gitu. Po naklonování repozitáře je vyrobí `scripts/download_cad.ps1` a pak `python scripts/prepare_modules.py`; bez nich se nevloží ukázka osazení ze sítí (ShowModules 1).

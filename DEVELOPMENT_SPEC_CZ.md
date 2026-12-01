@@ -130,7 +130,7 @@ Nový skript `fusion/CyberBrick_Receiver` s vlastním `layout.py` (PARAMS, PREVI
 | Motors | 2 | počet motorů 030 v držácích (M1, M2) |
 | LedHubs | 2 | počet LED hubů s RGB LED |
 | CableGap, BedRound, Clearance, ScrewHoleDiameter a ostatní z Výroby | jako ovladač | stejné hodnoty ověřené tiskem |
-| TestPiece | 1 | zkušební díly: pozice přijímače, ozvučnice |
+| TestPiece | 1 | zkušební díly: pozice přijímače a tři kotouče motoru s dírou −0,1 / 0 / +0,1 mm |
 
 **Podklady:**
 
@@ -149,7 +149,7 @@ Nový skript `fusion/CyberBrick_Receiver` s vlastním `layout.py` (PARAMS, PREVI
 
 1. Náhled rozložení (`scripts/preview_layout.py` pro platformu) a schválení. **Stav 1. 12. 2026:** první návrh je hotový (`fusion/CyberBrick_Receiver/layout.py`, `python scripts/preview_layout.py receiver`, obrázek `nahledy/rozlozeni_prijimac.png`). Řady odpředu: napájení, přijímač se zvukovým modulem a ozvučnicí, motory a LED huby, serva. Výchozí sestava má 138 x 175 mm s motory nastojato, s motory naležato 177 x 175 mm. Čeká na schválení.
    **Rozhodnuto 1. 12. 2026:** serva stojí ve vyvýšených blocích (`ServoBlockHeight` 18 mm, tělo pod úchyty má 16,3 mm), zbytek desky zůstává 10 mm. Ozvučnice v obou variantách, stojící i ležící (`SpeakerLying`), drží ji pásek se suchým zipem se stejnými otvory jako u baterie (`Strap`). Počet LED u hubu je volitelný 1 až 4 (`LedsPerHub`, LED jednoho hubu v mřížce 2 x 2).
-2. Zkušební díl pozice přijímače, tisk a zkouška se štítem i přijímačem.
+2. Zkušební díl pozice přijímače, tisk a zkouška se štítem i přijímačem. **Stav 1. 12. 2026:** Fusion skript `fusion/CyberBrick_Receiver/CyberBrick_Receiver.py` (verze 2026-12 a) staví obrys desky s pozicemi přijímače a zkušební díly. Pozice: deska přijímače nebo štítu leží na čtyřech rohových sloupcích `CableGap` nad horní plochou (kabel vede pod ní), jádro XA003 zasahuje do dutiny hluboké 6,7 mm, šrouby M2,5 do sloupků; sloupky mají od jádra odstup 0,9 mm. Kotouče: tři kusy s dírou `DiscHole` −0,1 / 0 / +0,1 mm, označené 1 / 2 / 3 výstupky u okraje, tisk naplocho nábojem nahoru. Ověřeno bez Fusion (`scripts/trace_fusion.py receiver`), čeká na spuštění ve Fusion a zkušební tisk. Lůžka baterie, ozvučnice, serv, motorů a LED přijdou v další verzi.
 3. Celá platforma ve Fusion, kontrola `check_stl.py` a `check_thin_top.py`, tisk.
 
 Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvučnice a napájení, kabely vedou v kanálech, USB-C a Boot/Reset jdou použít a modul hraje podle ovladače.

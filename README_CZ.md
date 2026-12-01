@@ -9,7 +9,7 @@ Parametrické tištěné díly pro moduly Bambu Lab CyberBrick, generované skri
 | Výrobek | Fusion skript | Návod | Stav |
 |---|---|---|---|
 | Dálkový ovladač s univerzálními pozicemi | `fusion/CyberBrick_Remote` | [MANUAL_CZ.md](MANUAL_CZ.md) | verze z6, ověřený tiskem |
-| Deska přijímače, protějšek ovladače: přijímač se zvukovým modulem, servy, motory a světly | `fusion/CyberBrick_Receiver` | `RECEIVER_CZ.md` | v přípravě, viz zadání |
+| Deska přijímače, protějšek ovladače: přijímač se zvukovým modulem, servy, motory a světly | `fusion/CyberBrick_Receiver` | `RECEIVER_CZ.md` | v přípravě: pozice přijímače a zkušební díly, viz zadání |
 
 ## Dokumenty
 

@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "",
+	"description": {
+		"": "CyberBrick Prototyping Receiver - parametric board for the CyberBrick receiver, sound module, servos, motors and LEDs; test pieces for the receiver position and the motor disc."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

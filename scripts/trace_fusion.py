@@ -2,7 +2,7 @@
 ktery jen zapisuje volani (nazev metody a argumenty, cisla zaokrouhlena na 1e-6). Dva zaznamy
 pred zmenou kodu a po ni se pak porovnaji: shodny zaznam = Fusion postavi stejna telesa.
 
-Pouziti: python scripts/trace_fusion.py [remote] vystup.txt
+Pouziti: python scripts/trace_fusion.py [remote|receiver] vystup.txt
 Sestavy: vychozi hodnoty a nekolik dalsich (viz CONFIGS). Nahradni adsk nevraci zadne hrany ani
 plochy, takze vyber hran pro zaobleni a zkoseni se tu neprojevi (ten porovna az STL z Fusion)."""
 import importlib.util
@@ -89,6 +89,12 @@ CONFIGS = {
         ("CableGap 0, AAA vlevo", {"CableGap": 0.0, "BatteryLeft": 2, "BatteryRight": 0}),
         ("2 x 3, bez kanalu, obalka", {"SlotColumns": 2, "SlotRows": 3, "Passages": 0, "RectOutline": 0,
                                        "Strap": 0, "ShowModules": 0}),
+    ],
+    "receiver": [
+        ("vychozi", {}),
+        ("bez zvukoveho modulu, bez kotoucu", {"SoundModules": 0, "TestPiece": 0}),
+        ("2 zvukove moduly, CableGap 8, bez znacky", {"SoundModules": 2, "CableGap": 8.0, "DiscMark": 0,
+                                                       "ShowModules": 0}),
     ],
 }
 
