@@ -69,6 +69,7 @@ PARAMS = {        # name: (default, unit, comment)
     "DiscSlot": (1.6, "mm", "Kotouc: sirka spiraloveho prorezu"),
     "DiscMark": (1, "", "Kotouc: 1 = jeden zarez na obvodu jako znacka pro mereni otacek"),
     "LedGap": (3.0, "mm", "Mezera mezi rameckami LED jednoho hubu (mrizka az 2 x 2)"),
+    "ServoHorn": (1, "", "Paka serva v ukazce osazeni: 0 = zadna, 1 = rovna, 2 = krizova, 3 = jednostranna (site z CAD od Bambu)"),
     "ServoBlockHeight": (17.0, "mm", "Vyska bloku serva nad deskou: telo serva pod uchyty ma 16,3 mm"),
     "HolderWall": (2.4, "mm", "Stena drzaku (blok serva, vez motoru, vanicka baterie, prstenec ozvucnice)"),
     "SpeakerRingHeight": (11.0, "mm", "Vyska prstence ozvucnice nad deskou (ozvucnice v nem stoji, reproduktor nahoru)"),
@@ -101,7 +102,7 @@ PARAMS = {        # name: (default, unit, comment)
 DIALOG_LABELS = {
     "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice",
     "Battery": "Napájení", "Servos": "Serva", "Motors": "Motory 030", "LedHubs": "LED huby",
-    "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "HolderWall": "Stěna držáků",
+    "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "ServoHorn": "Páka serva (ukázka)", "HolderWall": "Stěna držáků",
     "SpeakerRingHeight": "Výška prstence ozvučnice", "TrayHeight": "Výška vaniček baterie a vypínače",
     "FloorThickness": "Dno vaniček", "PcbRecess": "Hloubka lůžka vypínače",
     "CavityMargin": "Rezerva v dutině vypínače", "BedRound": "Zaoblení rohů lůžka vypínače",
@@ -124,6 +125,7 @@ DIALOG_CHOICES = {
     "Battery": ["žádné (USB)", "14500 7,4 V s vypínačem", "box 3x AAA (vypínač vestavěný)"],
     "ShowModules": ["ne, jen deska", "zjednodušené meshe"],
     "TestPiece": ["žádné", "přijímač, servo a motor"],
+    "ServoHorn": ["žádná", "rovná", "křížová", "jednostranná"],
     "SpeakerBox": ["žádná (jen reproduktor)", "15 ml", "30 ml"],
 }
 DIALOG_CHOICE_VALUES = {"SpeakerBox": [0, 15, 30]}     # the items stand for these values, not 0, 1, 2
@@ -132,7 +134,7 @@ DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (1, 4), "Motors": (0, 2), "Le
                  "LedsPerHub": (1, 4), "DiscArms": (0, 6)}
 DIALOG_GROUPS = [
     ("Sestava", True, ["SoundModules", "SpeakerBox", "Battery", "Servos", "Motors",
-                       "LedHubs", "LedsPerHub", "ShowModules", "TestPiece"]),
+                       "LedHubs", "LedsPerHub", "ShowModules", "ServoHorn", "TestPiece"]),
     ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
                                                 "StrapDepth", "BatteryChamfer", "StrapRound", "EdgeChamfer",
                                                 "HolderRound",

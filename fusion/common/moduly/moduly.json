@@ -641,7 +641,12 @@
     1.0
    ]
   ],
-  "preview": "SRV.stl"
+  "preview": "SRV.stl",
+  "horns": {
+   "1": "SRV_paka_rovna.stl",
+   "2": "SRV_paka_krizova.stl",
+   "3": "SRV_paka_jednostranna.stl"
+  }
  },
  "MOT": {
   "label": "Motor 030 LA024",

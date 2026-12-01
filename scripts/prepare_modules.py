@@ -310,6 +310,44 @@ def main():
               f"  nad {info['above']:5.2f}  diry {info['holes']}  nahled {len(small.faces)} troj.")
     (OUT / "moduly.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     motor_standing_preview()
+    servo_horn_previews()
+
+
+# servo horns of the 9g servo in the Bambu CAD (laid out flat beside the servo, hub up): file name part
+# -> preview mesh; the number is the choice ServoHorn of the receiver
+SERVO_HORNS = {"1": ("line arm", "SRV_paka_rovna.stl"), "2": ("cross arm", "SRV_paka_krizova.stl"),
+               "3": ("half arm1", "SRV_paka_jednostranna.stl")}
+
+
+def servo_horn_previews():
+    """Preview meshes of the servo horns in the frame of the servo (SRV.stl): turned over, the hub on
+    the shaft (x, y from moduly.json), the hub socket over the whole shaft (the shaft top at the
+    bottom of the horn plate), the arm along x."""
+    data = json.loads((OUT / "moduly.json").read_text(encoding="utf-8"))
+    srv = data["SRV"]
+    top = srv["above"]                                   # shaft tip above the underside of the tabs
+    horns = {}
+    for k, (pattern, name) in SERVO_HORNS.items():
+        m = trimesh.load_mesh(find_stl(pattern))
+        z0, z1 = m.bounds[0][2], m.bounds[1][2]
+        # the hub = the part above the plate: the plate is the widest section, the hub much smaller
+        zs = np.arange(z0 + 0.05, z1, 0.05)
+        areas = [m.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1]) for z in zs]
+        areas = [s.to_2D()[0].area if s is not None else 0.0 for s in areas]
+        big = max(areas)
+        plate_top = max(z for z, a in zip(zs, areas) if a > 0.5 * big)
+        hub = m.slice_plane([0, 0, plate_top + 0.1], [0, 0, 1])
+        hx, hy = (hub.bounds[0][:2] + hub.bounds[1][:2]) / 2
+        hub_h = z1 - plate_top
+        # turn over (x, y, z) -> (x, -y, -z): the hub points down onto the shaft
+        v = m.vertices - [hx, hy, z1]
+        v = v * [1, -1, -1] + [srv["shaft"]["x"], srv["shaft"]["y"], top - hub_h]
+        out = trimesh.Trimesh(v, m.faces[:, ::-1], process=False)
+        out.export(OUT / name)
+        horns[k] = name
+        print(f"{name}: {np.ptp(v[:, 0]):.1f} x {np.ptp(v[:, 1]):.1f} mm, naboj {hub_h:.2f} mm, z {v[:, 2].min():.2f}..{v[:, 2].max():.2f}")
+    srv["horns"] = horns
+    (OUT / "moduly.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 MOT_WIRES_FROM = 23.0       # the free wires of the 030 motor start this far behind the middle of the can

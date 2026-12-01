@@ -233,6 +233,18 @@ def add_preview(design, root, mods, placed, p, warn):
         if code in PREVIEW_CODES:
             F.place_part(design, holder, mods, code, cache, q["x"], q["y"], L.holders(q, mods, p)["seat"],
                          bool(q.get("flip")), False, [], warn)
+        horn = mods["SRV"].get("horns", {}).get(str(int(round(p.get("ServoHorn", 0)))))
+        if code == "SRV" and horn:
+            # the servo horn on the shaft (mesh in the frame of the servo, scripts/prepare_modules.py)
+            if os.path.exists(os.path.join(F.MOD_DIR, horn)):
+                ms = dict(mods, SRVH=dict(mods["SRV"], label="Paka serva", preview=horn))
+                try:
+                    F.place_module(design, holder, ms, "SRVH", cache, q["x"], q["y"], L.holders(q, mods, p)["seat"])
+                except Exception:
+                    warn.append("Nahled paky serva se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
+            elif "SRVH" not in cache:
+                cache["SRVH"] = None
+                warn.append(f"Ukazka paky serva: chybi {horn} (spustit scripts/prepare_previews.ps1)")
 
 
 def run(context):

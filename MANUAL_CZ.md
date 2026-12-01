@@ -117,10 +117,12 @@ Ukázka osazení (ShowModules 1) vkládá na desku zjednodušené sítě součá
 ```
 
 Skript jde spustit znovu, hotové kroky přeskočí. Postupně:
-1. stáhne CAD modulů od Bambu (`scripts/download_cad.ps1`) a vyrobí z něj sítě modulů (`scripts/prepare_modules.py`, `fusion/common/moduly/*.stl`);
+1. stáhne CAD modulů od Bambu (`scripts/download_cad.ps1`) a vyrobí z něj sítě modulů (`scripts/prepare_modules.py`, `fusion/common/moduly/*.stl`), včetně tří pák serva (rovná, křížová, jednostranná) nasazených na hřídeli;
 2. naklonuje projekt [CyberBrickSound](https://github.com/sourekv/CyberBrickSound) vedle tohoto projektu, když tam ještě není;
 3. stáhne model ESP32-S3-Zero od Waveshare (STEP) do `podklady/sound`;
 4. vyrobí síť štítu zvukového modulu i s deskou Zero a zkopíruje sítě ozvučnice (`scripts/import_sound.py`). Síť štítu potřebuje KiCad 8 nebo novější (`kicad-cli`); bez něj ji skript vynechá a napíše to.
+
+Páku serva v ukázce přijímače vybírá volba **Páka serva (ukázka)** (`ServoHorn`) ve skupině Sestava: 0 = žádná, 1 = rovná (výchozí), 2 = křížová, 3 = jednostranná. Páka je jen v ukázce, desku nemění.
 
 Bez sítí se deska vygeneruje celá, jen ukázka osazení zůstane prázdná a závěrečné okno vypíše, co chybí.
 

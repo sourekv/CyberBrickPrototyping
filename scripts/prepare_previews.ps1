@@ -2,7 +2,7 @@
 # Site nejsou v gitu kvuli licencim (viz MANUAL_CZ.md, kapitola Site pro ukazku osazeni), proto si je
 # kazdy vyrobi sam z puvodnich zdroju. Skript jde spustit znovu, hotove kroky preskoci nebo obnovi.
 #
-#   1. CAD modulu od Bambu (scripts/download_cad.ps1) a z nich site modulu (scripts/prepare_modules.py)
+#   1. CAD modulu od Bambu (scripts/download_cad.ps1) a z nich site modulu a paky serva (scripts/prepare_modules.py)
 #   2. projekt CyberBrickSound vedle tohoto (git clone, kdyz chybi)
 #   3. model ESP32-S3-Zero od Waveshare (STEP, kdyz chybi)
 #   4. stit a ozvucnice zvukoveho modulu (scripts/import_sound.py; stit potrebuje KiCad 8 nebo novejsi)
@@ -44,7 +44,7 @@ Write-Host '4/4 Stit a ozvucnice zvukoveho modulu'
 Invoke-Python 'import_sound.py' @($sound)
 
 $missing = @()
-foreach ($f in @('fusion\common\moduly\RX.stl', 'fusion\common\moduly\MOT_stoji.stl', 'podklady\sound\shield.stl',
+foreach ($f in @('fusion\common\moduly\RX.stl', 'fusion\common\moduly\MOT_stoji.stl', 'fusion\common\moduly\SRV_paka_rovna.stl', 'podklady\sound\shield.stl',
                  'podklady\sound\speaker_box_30ml.stl', 'podklady\sound\speaker_box_cap.stl')) {
     if (-not (Test-Path (Join-Path $root $f))) { $missing += $f }
 }

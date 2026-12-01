@@ -93,6 +93,11 @@ def draw(ax, title, over):
         ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color=col, lw=0.8))
         if code in meshes and code != "MOT":
             draw_mesh(ax, code, x, y, q["turn"], q.get("flip", False))
+        horn = mods["SRV"].get("horns", {}).get(str(int(round(p.get("ServoHorn", 0)))))
+        if code == "SRV" and horn and (P.mod_dir / horn).exists():     # the servo horn on the shaft
+            hv = trimesh.load_mesh(P.mod_dir / horn)
+            ax.add_collection(PolyCollection(hv.vertices[hv.faces][:, :, :2] + [x, y], facecolor="#e8590c",
+                                             edgecolor="none", alpha=0.25))
         if code == "SND":
             m = mods["SND"]
             ax.fill(*zip(*[(x + a, y + b) for a, b in m["outline"]]), color=col, alpha=0.15, lw=0)

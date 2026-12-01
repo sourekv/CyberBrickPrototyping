@@ -119,10 +119,12 @@ The sample fitting (ShowModules 1) puts simplified meshes of the parts on the bo
 ```
 
 The script can be run again, it skips the finished steps. In turn it:
-1. downloads the Bambu module CAD (`scripts/download_cad.ps1`) and makes the module meshes from it (`scripts/prepare_modules.py`, `fusion/common/moduly/*.stl`);
+1. downloads the Bambu module CAD (`scripts/download_cad.ps1`) and makes the module meshes from it (`scripts/prepare_modules.py`, `fusion/common/moduly/*.stl`), including the three servo horns (straight, cross, single-sided) mounted on the shaft;
 2. clones the [CyberBrickSound](https://github.com/sourekv/CyberBrickSound) project next to this one when it is not there yet;
 3. downloads the Waveshare ESP32-S3-Zero model (STEP) to `podklady/sound`;
 4. makes the mesh of the sound module shield with the Zero board and copies the speaker box meshes (`scripts/import_sound.py`). The shield mesh needs KiCad 8 or newer (`kicad-cli`); without it the script leaves it out and says so.
+
+The servo horn in the receiver sample fitting is chosen by **Páka serva (ukázka)** (`ServoHorn`) in the Sestava group: 0 = none, 1 = straight (default), 2 = cross, 3 = single-sided. The horn is only in the sample fitting, it does not change the board.
 
 Without the meshes the whole board is still generated, only the sample fitting stays empty and the final message lists what is missing.
 
