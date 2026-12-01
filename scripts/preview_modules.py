@@ -1,5 +1,5 @@
 """Nahled modulu v ramci desky: pohled shora (XY) a zepredu (XZ), obrys DPS a diry.
-Vystup: nahledy/moduly.png"""
+Vystup: previews/moduly.png"""
 import json
 from pathlib import Path
 
@@ -10,7 +10,7 @@ import trimesh
 from matplotlib.collections import PolyCollection
 
 ROOT = Path(__file__).resolve().parent.parent
-MOD = ROOT / "fusion" / "common" / "moduly"
+MOD = ROOT / "fusion" / "common" / "modules"
 data = json.loads((MOD / "moduly.json").read_text(encoding="utf-8"))
 
 fig, axs = plt.subplots(2, len(data), figsize=(3.2 * len(data), 6.5))
@@ -30,7 +30,7 @@ for i, (code, d) in enumerate(data.items()):
         ax.autoscale()
         ax.set_aspect("equal")
         ax.set_title(f"{code} {'shora' if row == 0 else 'zepredu'}", fontsize=9)
-out = ROOT / "nahledy" / "moduly.png"
+out = ROOT / "previews" / "moduly.png"
 out.parent.mkdir(exist_ok=True)
 fig.tight_layout()
 fig.savefig(out, dpi=90)

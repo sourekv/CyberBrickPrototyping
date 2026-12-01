@@ -1,13 +1,13 @@
 """Nahled pojeti desky prijimace: rez tremi variantami (soucasna plna deska, tenka deska na
 ramecku s kabely pod ni, tenka deska s okrajem a kabely nahore). Jen pro rozhodnuti, rozmery
-priblizne. Vystup: nahledy/pojeti_desky.png"""
+priblizne. Vystup: previews/pojeti_desky.png"""
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-OUT = Path(__file__).resolve().parent.parent / "nahledy" / "pojeti_desky.png"
+OUT = Path(__file__).resolve().parent.parent / "previews" / "pojeti_desky.png"
 BOARD, PART, CABLE = "#f2c94c", "#adb5bd", "#e8590c"
 
 

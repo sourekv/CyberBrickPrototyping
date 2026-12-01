@@ -2,14 +2,14 @@
 
 Česky | [English](MANUAL_EN.md) | Přehled projektu: [README_CZ.md](README_CZ.md)
 
-Parametrická deska ovladače pro moduly Bambu Lab CyberBrick s jednotnými pozicemi. Inspirace: deska od MalcTheOracle (`podklady/PrototypingRemote_OneButtonRocker.3mf`).
+Parametrická deska ovladače pro moduly Bambu Lab CyberBrick s jednotnými pozicemi. Inspirace: deska od MalcTheOracle (`resources/PrototypingRemote_OneButtonRocker.3mf`).
 
 ## Jak to funguje
 
 - Deska je mřížka stejných **pozic**. Do každé pozice jde přišroubovat kterýkoli z těchto prvků: dvouosý joystick XA011, jednoosý joystick XA009, tlačítko XA008, třípolohová kolébka XA010 nebo vysílač XA003 + XA005.
 - Každý prvek leží v pozici na svém místě, aby jeho díry padly na společnou sadu 9 děr. Prvek se přišroubuje šrouby M2,5x6 (AA050) přímo do desky.
 - Pozice má mělké lůžko desky plošného spoje a pod ním jednu souvislou dutinu se všemi rohy zaoblenými (vlevo nahoře 1 mm, jinde 1,5 mm): svislé hrany vlevo a vpravo, vpravo jeden odskok kolem nožiček joysticku a tlačítka, nahoře ústí do lůžka, dole sahá pod vysílač. Dutina obsahuje vývody všech prvků. Materiál kolem ní tvoří okraj lůžka a bloky s dírami pro šrouby, kolem děr zůstává aspoň 1 mm. Tvar je v `scripts/prepare_slot.py` (CAV_POLY), skript ho zkontroluje.
-- Vnější rohy lůžek pozic a vypínačů jsou zaoblené (BedRound 3 mm). Kde je roh desky plošného spoje blízko, zaoblení se samo zmenší: pozice dole 2,5 mm, vypínač vlevo 0,6 mm. Spočítá to `scripts/prepare_slot.py` ze skutečných obrysů desek, náhled `nahledy/zaobleni_luzek.png`. Rohy bloků s dírami, kde se kanály kříží, mají stejný poloměr jako roh lůžka; kde se dutina otevírá do kanálu, jsou zaoblené 1,5 mm. Všechny rohy kanálů jsou zaoblené: konce u okraje mřížky poloměrem 3 mm (kanály nad a pod mřížkou 2,75 mm). Kde konec kanálu leží na hraně lůžka pozice, je roh zaoblený jen pod lůžkem (výplň lícuje s horní plochou bloků) a nahoře zůstává rovná hrana lůžka, jinak by tam zůstal tenký břit. Rohy lůžek, které leží přímo na hraně kanálu, jsou ostré (zaoblení by nechalo tenký břit), roh bloku tam zaoblí zaoblení křížení. Tenká místa nahoře i pod lůžky hledá `scripts/check_thin_top.py`.
+- Vnější rohy lůžek pozic a vypínačů jsou zaoblené (BedRound 3 mm). Kde je roh desky plošného spoje blízko, zaoblení se samo zmenší: pozice dole 2,5 mm, vypínač vlevo 0,6 mm. Spočítá to `scripts/prepare_slot.py` ze skutečných obrysů desek, náhled `previews/zaobleni_luzek.png`. Rohy bloků s dírami, kde se kanály kříží, mají stejný poloměr jako roh lůžka; kde se dutina otevírá do kanálu, jsou zaoblené 1,5 mm. Všechny rohy kanálů jsou zaoblené: konce u okraje mřížky poloměrem 3 mm (kanály nad a pod mřížkou 2,75 mm). Kde konec kanálu leží na hraně lůžka pozice, je roh zaoblený jen pod lůžkem (výplň lícuje s horní plochou bloků) a nahoře zůstává rovná hrana lůžka, jinak by tam zůstal tenký břit. Rohy lůžek, které leží přímo na hraně kanálu, jsou ostré (zaoblení by nechalo tenký břit), roh bloku tam zaoblí zaoblení křížení. Tenká místa nahoře i pod lůžky hledá `scripts/check_thin_top.py`.
 - Kabely: mezery mezi pozicemi jsou celé vyříznuté jako kanály (bez tenkých stěn), svislé jen mezi nejnižší a nejvyšší řadou kanálů. Dutina pozice se otevírá nahoru a dolů do kanálu (horní řada do kanálu nad mřížkou, dolní do kanálu pod ní). Deska plošného spoje leží na blocích s dírami a drží ji šrouby. Nad mřížkou a pod ní vede kanál přes celou šířku mřížky, ten dolní je šachta na napájecí kabely a konektory přes celou mezeru nad bateriemi a vypínači (PowerRowGap 20 mm), se stěnou k jejich lůžkům (1,5 mm, u otvorů pro pásek 2,5 mm se zkosením). Ta jsou bez kanálů, kabely baterie i vypínače vedou horem (konektory vypínače jsou na horní straně).
 - Zvýšené bloky pod moduly (CableGap 4,5 mm): bloky s dírami vlevo a vpravo od dutiny jsou souvisle zvýšené až k desce modulu, která na nich leží 4,5 mm nad horní plochou desky. Pod modulem zůstává volná dutina uprostřed pozice, otevřená nahoru i dolů do kanálů. Napájecí kabel z vypínače do vysílače tak vede pod moduly podélně skrz dutiny a spodní pozice jdou osadit; vývody modulů sahají do dutiny jen asi 3 mm pod desku modulu. Svislé vypouklé rohy bloků jsou zaoblené všechny stejně, 3 mm (BedRound), i u ústí dutiny do kanálu. Kde je hrana souvislá (po obou stranách kanál nebo dutina), jde zaoblení až na dno kanálu; kde blok navazuje na plný okraj desky, jen nad horní plochou. Zaoblený konec kanálu u rohu bloku jde až k horní ploše desky (bez zvýšených bloků končí o hloubku lůžka níž). Kolem děr zůstává stěna 1 mm. Dutina je pak vždy průchozí nahoru i dolů: pod mřížkou vede kanál i na desce bez baterií a na zkušebním dílu Pozice. CableGap 0 = desky v lůžku jako dřív.
 - Závěrečné okno skriptu ukazuje verzi skriptu. Když neodpovídá poslední úpravě, Fusion spustil starší načtenou verzi: skript zastavit nebo Fusion restartovat a spustit znovu.
@@ -38,15 +38,15 @@ Kam který prvek položit (posun středu desky plošného spoje od středu pozic
 5. Tisk: pravý klik na těleso `Deska` > Save As Mesh.
 6. Zkušební díly: skript vytvoří samostatný díl na každou součást použitou na desce, každý typ jednou: `Zkusebni_dil_Pozice` (díry pro šrouby a vůle desek, 45 x 53 mm, s CableGap 0 45 x 48 mm), `Zkusebni_dil_Vypinac` (31 x 43 mm), `Zkusebni_dil_Baterie_14500` (lůžko s páskem, 62 x 39 mm) a `Zkusebni_dil_Box_AAA` (74 x 48 mm). Komponenta i těleso mají stejný název, leží ve sloupci vpravo od desky, se stejnými parametry. Tisk: pravý klik na těleso > Save As Mesh, název souboru stejný jako těleso (kontrola `check_stl.py` najde všechny `Zkusebni_dil*.stl`). TestPiece 0 = bez zkušebních dílů, TestPiece 2 = všechny čtyři díly, i když součást na desce není (např. box AAA k desce se dvěma bateriemi 14500).
 7. Ukázka ze STEP (ShowModules 2), jednou předem: STEP od Bambu má jiný počátek a natočení než STL, ze kterých se počítala deska. Proto:
-   1. Ve Fusion přidat a spustit skript `fusion/CyberBrickStepExport` (stejně jako v bodě 1). Importuje STEP každého modulu a uloží ho jako STL do `podklady/step_stl` (pár minut, otevírá a zavírá dočasné designy).
-   2. Spustit `python scripts/align_step.py`. Srovná každý STEP s původním STL a zapíše převod do `fusion/common/moduly/moduly.json`; vypíše odchylku (má být pod 0,2 mm).
+   1. Ve Fusion přidat a spustit skript `fusion/CyberBrickStepExport` (stejně jako v bodě 1). Importuje STEP každého modulu a uloží ho jako STL do `resources/step_stl` (pár minut, otevírá a zavírá dočasné designy).
+   2. Spustit `python scripts/align_step.py`. Srovná každý STEP s původním STL a zapíše převod do `fusion/common/modules/moduly.json`; vypíše odchylku (má být pod 0,2 mm).
    3. Spustit `CyberBrickRemote` a v okně zvolit Ukázka osazení: tělesa ze STEP. Moduly bez převodu se vloží jako mesh a závěrečné okno je vyjmenuje.
 
 ## Otvory zkušebních dílů a prvky
 
-Díly jsou v tisku natočené stejně jako na desce: X vpravo, Y od uživatele (horní okraj dílu je dál od uživatele). Mapa děr dílu Pozice je v `nahledy/diry_zkusebnich_dilu.png` (vytvoří `scripts/preview_test_holes.py`).
+Díly jsou v tisku natočené stejně jako na desce: X vpravo, Y od uživatele (horní okraj dílu je dál od uživatele). Mapa děr dílu Pozice je v `previews/diry_zkusebnich_dilu.png` (vytvoří `scripts/preview_test_holes.py`).
 
-![Mapa děr zkušebního dílu Pozice](nahledy/diry_zkusebnich_dilu.png)
+![Mapa děr zkušebního dílu Pozice](previews/diry_zkusebnich_dilu.png)
 
 **Zkušební díl Pozice** (`Zkusebni_dil_Pozice`): mělké lůžko desky plošného spoje, pod ním dutina pro vývody prvků (svislý pruh uprostřed, vpravo s odskokem) a 9 děr pro šrouby M2,5. Souřadnice jsou od středu pozice v mm, písmena shora dolů a zleva doprava:
 
@@ -117,9 +117,9 @@ Ukázka osazení (ShowModules 1) vkládá na desku zjednodušené sítě součá
 ```
 
 Skript jde spustit znovu, hotové kroky přeskočí. Postupně:
-1. stáhne CAD modulů od Bambu (`scripts/download_cad.ps1`) a vyrobí z něj sítě modulů (`scripts/prepare_modules.py`, `fusion/common/moduly/*.stl`), včetně tří pák serva (rovná, křížová, jednostranná) nasazených na hřídeli;
+1. stáhne CAD modulů od Bambu (`scripts/download_cad.ps1`) a vyrobí z něj sítě modulů (`scripts/prepare_modules.py`, `fusion/common/modules/*.stl`), včetně tří pák serva (rovná, křížová, jednostranná) nasazených na hřídeli;
 2. naklonuje projekt [CyberBrickSound](https://github.com/sourekv/CyberBrickSound) vedle tohoto projektu, když tam ještě není;
-3. stáhne model ESP32-S3-Zero od Waveshare (STEP) do `podklady/sound`;
+3. stáhne model ESP32-S3-Zero od Waveshare (STEP) do `resources/sound`;
 4. vyrobí síť štítu zvukového modulu i s deskou Zero a zkopíruje sítě ozvučnice (`scripts/import_sound.py`). Síť štítu potřebuje KiCad 8 nebo novější (`kicad-cli`); bez něj ji skript vynechá a napíše to.
 
 Páku serva v ukázce přijímače vybírá volba **Páka serva (ukázka)** (`ServoHorn`) ve skupině Sestava: 0 = žádná, 1 = rovná (výchozí), 2 = křížová, 3 = jednostranná. Páka je jen v ukázce, desku nemění.
@@ -176,39 +176,39 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | Skript | Co dělá |
 |---|---|
 | `scripts/prepare_previews.ps1` | po naklonování připraví všechny sítě pro ukázku osazení (viz Sítě pro ukázku osazení) |
-| `scripts/download_cad.ps1` | stáhne CAD modely součástek z Bambu wiki do `podklady/cad` |
+| `scripts/download_cad.ps1` | stáhne CAD modely součástek z Bambu wiki do `resources/cad` |
 | `scripts/measure_parts.py` | rozměry STL součástek |
-| `scripts/analyze_pcbs.py` | obrysy desek a díry (`podklady/pcb_analyza.json`) |
-| `scripts/prepare_modules.py` | data modulů a zjednodušené náhledy do `fusion/common/moduly` (společné pro všechny výrobky) |
+| `scripts/analyze_pcbs.py` | obrysy desek a díry (`resources/pcb_analyza.json`) |
+| `scripts/prepare_modules.py` | data modulů a zjednodušené náhledy do `fusion/common/modules` (společné pro všechny výrobky) |
 | `scripts/common_slot_search.py` | hledá posunutí prvků pro společnou sadu děr |
-| `scripts/common_slot.py` | kontrola jednotné pozice, obrázek `nahledy/jednotna_pozice.png` |
-| `scripts/prepare_slot.py` | data jednotné pozice `fusion/common/moduly/pozice.json` (díry, dutina pozice, dutina vypínače) |
+| `scripts/common_slot.py` | kontrola jednotné pozice, obrázek `previews/jednotna_pozice.png` |
+| `scripts/prepare_slot.py` | data jednotné pozice `fusion/common/modules/pozice.json` (díry, dutina pozice, dutina vypínače) |
 | `scripts/find_connectors.py` | výpis těles modulů, hledání konektorů |
-| `scripts/preview_slot_posts.py` | obrázek dutiny pozice a lůžka vypínače `nahledy/pozice_sloupky.png` |
-| `scripts/preview_boss_options.py` | porovnání variant sloupků `nahledy/moznosti_sloupku.png` |
-| `scripts/preview_bed_corners.py` | zaoblení rohů lůžek proti obrysům desek `nahledy/zaobleni_luzek.png` |
+| `scripts/preview_slot_posts.py` | obrázek dutiny pozice a lůžka vypínače `previews/pozice_sloupky.png` |
+| `scripts/preview_boss_options.py` | porovnání variant sloupků `previews/moznosti_sloupku.png` |
+| `scripts/preview_bed_corners.py` | zaoblení rohů lůžek proti obrysům desek `previews/zaobleni_luzek.png` |
 | `scripts/cable_reach.py` | délka přívodu baterie a vzdálenosti k vypínači a vysílačům |
 | `scripts/check_stl.py` | kontrola exportu z Fusion: rozměry, uzavřenost, tenká místa v řezech |
 | `scripts/check_thin_top.py` | hledá tenká místa (pod 0,8 mm) nahoře a pod lůžky, na desce i zkušebním dílu |
 | `scripts/check_sketch_profiles.py` | kontrola, že náčrty kanálů neuzavírají navíc plochu (simulace profilů Fusion) |
-| `scripts/preview_battery_bed.py` | průřez lůžkem baterie `nahledy/luzko_baterie.png` |
-| `scripts/ref_battery_bed.py` | rozbor lůžka baterie v referenční desce `nahledy/ref_baterie.png` |
-| `fusion/CyberBrickStepExport` | Fusion skript: STEP modulů uloží jako STL do `podklady/step_stl` (pro ShowModules 2) |
+| `scripts/preview_battery_bed.py` | průřez lůžkem baterie `previews/luzko_baterie.png` |
+| `scripts/ref_battery_bed.py` | rozbor lůžka baterie v referenční desce `previews/ref_baterie.png` |
+| `fusion/CyberBrickStepExport` | Fusion skript: STEP modulů uloží jako STL do `resources/step_stl` (pro ShowModules 2) |
 | `scripts/align_step.py` | srovná STEP s STL, zapíše převod STEP do rámce desky (`step_to_board`) |
-| `scripts/preview_modules.py` | obrázek modulů `nahledy/moduly.png` |
-| `scripts/preview_layout.py` | obrázek sestav desky `nahledy/rozlozeni.png`; s argumentem `receiver` sestavy desky přijímače `nahledy/rozlozeni_prijimac.png` (kreslí `scripts/preview_receiver.py`) |
-| `scripts/preview_motor_disc.py` | kotouč na hřídel motoru 030 a řezy držáky motoru na desce přijímače (věž, motor nastojato) `nahledy/kotouc_motoru.png` |
-| `scripts/preview_receiver_concepts.py` | řez třemi pojetími desky přijímače (plná deska, kabely pod deskou, kabely nahoře) `nahledy/pojeti_desky.png` |
-| `scripts/preview_test_holes.py` | mapa děr zkušebního dílu Pozice a prvků k nim `nahledy/diry_zkusebnich_dilu.png` |
+| `scripts/preview_modules.py` | obrázek modulů `previews/moduly.png` |
+| `scripts/preview_layout.py` | obrázek sestav desky `previews/rozlozeni.png`; s argumentem `receiver` sestavy desky přijímače `previews/rozlozeni_prijimac.png` (kreslí `scripts/preview_receiver.py`) |
+| `scripts/preview_motor_disc.py` | kotouč na hřídel motoru 030 a řezy držáky motoru na desce přijímače (věž, motor nastojato) `previews/kotouc_motoru.png` |
+| `scripts/preview_receiver_concepts.py` | řez třemi pojetími desky přijímače (plná deska, kabely pod deskou, kabely nahoře) `previews/pojeti_desky.png` |
+| `scripts/preview_test_holes.py` | mapa děr zkušebního dílu Pozice a prvků k nim `previews/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | rozměry meshe z 3MF |
 | `scripts/product.py` | seznam výrobků pro skripty; kontroly a náhledy berou jako první argument výrobek (`remote` = ovladač, výchozí) |
-| `scripts/import_sound.py` | převezme štít a ozvučnici zvukového modulu z `..\CyberBrickSound` do `podklady/sound` (JSON v gitu, STL jen lokálně); deska ESP32-S3-Zero se do sítě štítu přidá ze STEP modelu od Waveshare, který se jednou ručně stáhne do `podklady/sound/ESP32-S3-Zero_v2.stp` ([odkaz](https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero_v2-138eb3753cf14afa3252058c380ca416.stp), git ho ignoruje) |
+| `scripts/import_sound.py` | převezme štít a ozvučnici zvukového modulu z `..\CyberBrickSound` do `resources/sound` (JSON v gitu, STL jen lokálně); deska ESP32-S3-Zero se do sítě štítu přidá ze STEP modelu od Waveshare, který se jednou ručně stáhne do `resources/sound/ESP32-S3-Zero_v2.stp` ([odkaz](https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero_v2-138eb3753cf14afa3252058c380ca416.stp), git ho ignoruje) |
 | `scripts/compare_stl.py` | porovná dva exporty z Fusion (rozměry, objem, největší odchylka povrchu) |
 | `scripts/trace_fusion.py` | spustí Fusion skript bez Fusion a zapíše volání API; dva záznamy před změnou kódu a po ní musí být stejné; argument `receiver` pro desku přijímače |
 | `scripts/rename_script_folders.py` | přejmenuje složky Fusion skriptů na `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (jednou, 1. 12. 2026); ve Fusion pak skripty odebrat a přidat znovu |
 | `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, viz `README_CZ.md`) |
 
-Sítě modulů `fusion/common/moduly/*.stl` jsou odvozené z CAD od Bambu, a proto nejsou v gitu. Po naklonování repozitáře je spolu se sítěmi zvukového modulu vyrobí `scripts/prepare_previews.ps1` (viz Sítě pro ukázku osazení); bez nich se nevloží ukázka osazení ze sítí (ShowModules 1).
+Sítě modulů `fusion/common/modules/*.stl` jsou odvozené z CAD od Bambu, a proto nejsou v gitu. Po naklonování repozitáře je spolu se sítěmi zvukového modulu vyrobí `scripts/prepare_previews.ps1` (viz Sítě pro ukázku osazení); bez nich se nevloží ukázka osazení ze sítí (ShowModules 1).
 
 Pořadí při změně dat: `prepare_modules.py`, pak `prepare_slot.py`; pro ukázku ze STEP navíc `CyberBrickStepExport` ve Fusion a `align_step.py`.
 

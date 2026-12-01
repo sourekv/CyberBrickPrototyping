@@ -11,7 +11,7 @@
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $sound = Join-Path $root '..\CyberBrickSound'
-$zeroStep = Join-Path $root 'podklady\sound\ESP32-S3-Zero_v2.stp'
+$zeroStep = Join-Path $root 'resources\sound\ESP32-S3-Zero_v2.stp'
 $zeroUrl = 'https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero_v2-138eb3753cf14afa3252058c380ca416.stp'
 
 function Invoke-Python([string]$script, [string[]]$arguments = @()) {
@@ -44,8 +44,8 @@ Write-Host '4/4 Stit a ozvucnice zvukoveho modulu'
 Invoke-Python 'import_sound.py' @($sound)
 
 $missing = @()
-foreach ($f in @('fusion\common\moduly\RX.stl', 'fusion\common\moduly\MOT_stoji.stl', 'fusion\common\moduly\SRV_paka_rovna.stl', 'podklady\sound\shield.stl',
-                 'podklady\sound\speaker_box_30ml.stl', 'podklady\sound\speaker_box_cap.stl')) {
+foreach ($f in @('fusion\common\modules\RX.stl', 'fusion\common\modules\MOT_stoji.stl', 'fusion\common\modules\SRV_paka_rovna.stl', 'resources\sound\shield.stl',
+                 'resources\sound\speaker_box_30ml.stl', 'resources\sound\speaker_box_cap.stl')) {
     if (-not (Test-Path (Join-Path $root $f))) { $missing += $f }
 }
 if ($missing) {

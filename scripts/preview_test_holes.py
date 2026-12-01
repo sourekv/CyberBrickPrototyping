@@ -1,5 +1,5 @@
 """Mapa der zkusebniho dilu Pozice: ktera dira patri ke kteremu prvku.
-Vystup: nahledy/diry_zkusebnich_dilu.png (pohled shora, X vpravo, Y od uzivatele)."""
+Vystup: previews/diry_zkusebnich_dilu.png (pohled shora, X vpravo, Y od uzivatele)."""
 import json
 from pathlib import Path
 
@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Circle
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD = ROOT / "fusion" / "common" / "moduly"
+MOD = ROOT / "fusion" / "common" / "modules"
 slot = json.loads((MOD / "pozice.json").read_text(encoding="utf-8"))
 mods = json.loads((MOD / "moduly.json").read_text(encoding="utf-8"))
 
@@ -65,7 +65,7 @@ def main():
     ax.set_ylabel("Y (mm), od uživatele")
     ax.set_title("Zkušební díl Pozice: díry pro šrouby M2,5 a prvky\n"
                  "(čárkovaně obrys desky prvku, šedě dutina)", fontsize=10)
-    out = ROOT / "nahledy" / "diry_zkusebnich_dilu.png"
+    out = ROOT / "previews" / "diry_zkusebnich_dilu.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
     for i, h in enumerate(holes_sorted()):
         print(LETTERS[i], h, [NAMES[c] for c in users(h)])

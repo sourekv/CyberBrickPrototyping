@@ -17,7 +17,7 @@ import adsk.fusion
 import cb_geometry as G
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MOD_DIR = os.path.join(HERE, "moduly")
+MOD_DIR = os.path.join(HERE, "modules")
 app = None
 ui = None
 
@@ -585,7 +585,7 @@ def preview_appearance(design, warn):
 
 
 def load_modules(slot_file="pozice.json"):
-    """Module data (moduly.json) and the slot data (pozice.json) from fusion/common/moduly."""
+    """Module data (moduly.json) and the slot data (pozice.json) from fusion/common/modules."""
     with open(os.path.join(MOD_DIR, "moduly.json"), encoding="utf-8") as fh:
         mods = json.load(fh)
     slot = None

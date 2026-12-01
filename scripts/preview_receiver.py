@@ -1,6 +1,6 @@
 """Nahled rozlozeni desky prijimace shora (stejny layout.py a drzaky holders() jako Fusion skript):
 zluta = drzaky na desce, bila = kapsy, fialova = otvory pro pasek (carkovane drazka zespodu), modra = diry.
-Spousti ho scripts/preview_layout.py receiver. Vystup: nahledy/rozlozeni_prijimac.png - nekolik sestav."""
+Spousti ho scripts/preview_layout.py receiver. Vystup: previews/rozlozeni_prijimac.png - nekolik sestav."""
 import json
 import sys
 from pathlib import Path
@@ -120,6 +120,6 @@ fig, axs = plt.subplots(1, len(CONFIGS), figsize=(6 * len(CONFIGS), 7))
 for ax, (title, over) in zip(np.atleast_1d(axs), CONFIGS):
     draw(ax, title, over)
 fig.tight_layout()
-out = P.root / "nahledy" / "rozlozeni_prijimac.png"
+out = P.root / "previews" / "rozlozeni_prijimac.png"
 fig.savefig(out, dpi=80)
 print(out)

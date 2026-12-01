@@ -14,7 +14,7 @@ L = P.L
 
 mods = P.mods
 slot = P.slot
-stl = next((ROOT / "podklady" / "cad").rglob("*Battery-PC003*.stl"))
+stl = next((ROOT / "resources" / "cad").rglob("*Battery-PC003*.stl"))
 full_len = float(trimesh.load_mesh(stl).extents[1])
 lead = full_len - mods["BAT"]["w"]
 print(f"baterie 14500: celkem {full_len:.1f} mm, telo {mods['BAT']['w']:.1f} mm, privod s konektorem {lead:.1f} mm")

@@ -16,7 +16,7 @@ rim. Test pieces (TestPiece): the receiver position, a servo block and a motor h
 
 The script opens a settings window filled with the active design's User Parameters (or the
 defaults from layout.py); Vygenerovat builds a fresh design that stores the values as User
-Parameters again. Shared code in fusion/common (cb_geometry.py, cb_fusion.py, moduly/).
+Parameters again. Shared code in fusion/common (cb_geometry.py, cb_fusion.py, modules/).
 
 Frame: X = right, Y = away from the user, Z = up, bottom of the board at Z = 0.
 """
@@ -186,7 +186,7 @@ def add_preview(design, root, mods, placed, p, warn):
     missing = [c for c in ("SND",) if any(q["code"] == c for q in placed)
                and not os.path.exists(os.path.join(F.MOD_DIR, mods[c]["preview"]))]
     if missing:
-        warn.append("Ukazka zvukoveho modulu: chybi podklady/sound/shield.stl (spustit scripts/import_sound.py)")
+        warn.append("Ukazka zvukoveho modulu: chybi resources/sound/shield.stl (spustit scripts/import_sound.py)")
     for q in placed:
         code = q["code"]
         if code in missing:
@@ -203,7 +203,7 @@ def add_preview(design, root, mods, placed, p, warn):
             # the cap turned over (180 degrees about X) onto the thread
             m = mods[code]
             if not os.path.exists(os.path.join(F.MOD_DIR, m["preview"])):
-                warn.append("Ukazka ozvucnice: chybi podklady/sound/speaker_box_*.stl (spustit scripts/import_sound.py)")
+                warn.append("Ukazka ozvucnice: chybi resources/sound/speaker_box_*.stl (spustit scripts/import_sound.py)")
                 continue
             H = p["BoardThickness"]
             try:

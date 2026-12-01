@@ -1,4 +1,4 @@
-"""Nahled jedne pozice: dutina, vyrezy pro vyvody, teleso sloupku a diry. Vystup: nahledy/pozice_sloupky.png"""
+"""Nahled jedne pozice: dutina, vyrezy pro vyvody, teleso sloupku a diry. Vystup: previews/pozice_sloupky.png"""
 import sys
 from pathlib import Path
 
@@ -36,5 +36,5 @@ for hx, hy, _ in m["holes"]:
 ax2.set_aspect("equal")
 ax2.autoscale()
 ax2.set_title("Luzko vypinace: dutina jako jeden tvar (hneda), luzko (cara)", fontsize=9)
-fig.savefig(ROOT / "nahledy" / "pozice_sloupky.png", dpi=90)
+fig.savefig(ROOT / "previews" / "pozice_sloupky.png", dpi=90)
 print("hotovo")

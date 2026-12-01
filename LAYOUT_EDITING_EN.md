@@ -2,7 +2,7 @@
 
 [Česky](LAYOUT_EDITING_CZ.md) | English
 
-The file `fusion/CyberBrickRemote/layout.py` sets the default board assembly. Only two places in it are edited by hand: **PARAMS** (default parameter values) and **PREVIEW** (which module the sample fitting puts into which slot). The rest of the file is computation; do not change it. The geometry shared with the other products (beds, cavities, channels, strap) is in `fusion/common/cb_geometry.py` and the module data in `fusion/common/moduly`.
+The file `fusion/CyberBrickRemote/layout.py` sets the default board assembly. Only two places in it are edited by hand: **PARAMS** (default parameter values) and **PREVIEW** (which module the sample fitting puts into which slot). The rest of the file is computation; do not change it. The geometry shared with the other products (beds, cavities, channels, strap) is in `fusion/common/cb_geometry.py` and the module data in `fusion/common/modules`.
 
 ## When a change in layout.py takes effect
 
@@ -97,7 +97,7 @@ python scripts/preview_layout.py
 python scripts/check_thin_top.py
 ```
 
-1. `preview_layout.py` draws the assemblies to `nahledy/rozlozeni.png`. For your own assembly add a line to `CONFIGS` in that script, e.g. `("My assembly", {"SlotColumns": 3, "BatteryRight": 0}),`.
+1. `preview_layout.py` draws the assemblies to `previews/rozlozeni.png`. For your own assembly add a line to `CONFIGS` in that script, e.g. `("My assembly", {"SlotColumns": 3, "BatteryRight": 0}),`.
 2. `check_thin_top.py` must report 0 thin spots.
 3. Then Fusion (run the script, Vygenerovat in the window), export the STL and check:
 

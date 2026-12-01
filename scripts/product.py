@@ -1,5 +1,5 @@
 """Vyrobky projektu pro skripty v scripts/: slozka Fusion skriptu, nazev hlavniho dilu a nacteni
-layout.py vyrobku se spolecnymi daty modulu (fusion/common/moduly).
+layout.py vyrobku se spolecnymi daty modulu (fusion/common/modules).
 
 Pouziti ve skriptu:
     from product import load
@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMON = ROOT / "fusion" / "common"
-MOD_DIR = COMMON / "moduly"
+MOD_DIR = COMMON / "modules"
 
 PRODUCTS = {
     "remote": {"script": "CyberBrickRemote", "board": "Deska_ovladace", "slot": "pozice.json"},

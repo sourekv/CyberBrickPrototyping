@@ -2,7 +2,7 @@
 
 [Česky](MANUAL_CZ.md) | English | Project overview: [README_EN.md](README_EN.md)
 
-A parametric remote control base board for Bambu Lab CyberBrick modules, built from identical slots. Inspired by the board by MalcTheOracle (`podklady/PrototypingRemote_OneButtonRocker.3mf`).
+A parametric remote control base board for Bambu Lab CyberBrick modules, built from identical slots. Inspired by the board by MalcTheOracle (`resources/PrototypingRemote_OneButtonRocker.3mf`).
 
 Names of Fusion components, bodies and script files are Czech (for example `Deska_ovladace` = remote board, `Zkusebni_dil` = test piece). They are kept as they are, with the English meaning given where they first appear.
 
@@ -11,7 +11,7 @@ Names of Fusion components, bodies and script files are Czech (for example `Desk
 - The board is a grid of identical **slots**. Any of these modules can be screwed into any slot: dual-axis joystick XA011, single-axis joystick XA009, button XA008, three-position rocker XA010 or transmitter XA003 + XA005.
 - Each module sits at its own offset in the slot so that its holes hit a common set of 9 holes. The module is fastened with M2.5x6 screws (AA050) directly into the board.
 - A slot has a shallow recess for the PCB and below it one continuous cavity with all corners rounded (1 mm top left, 1.5 mm elsewhere): straight sides left and right, one step on the right around the joystick and button pins, open into the recess at the top, reaching under the transmitter at the bottom. The cavity holds the pins of all modules. The material around it forms the recess ledge and the blocks with the screw holes, with at least 1 mm around each hole. The shape is in `scripts/prepare_slot.py` (CAV_POLY), and the script checks it.
-- The outer corners of the slot and switch recesses are rounded (BedRound 3 mm). Where a PCB corner is close, the radius shrinks by itself: 2.5 mm at the bottom of a slot, 0.6 mm on the left of the switch. `scripts/prepare_slot.py` computes this from the real PCB outlines, preview `nahledy/zaobleni_luzek.png`. Where channels cross, the corners of the screw blocks have the same radius as the recess corner; where the cavity opens into a channel they are rounded 1.5 mm. All channel corners are rounded: the ends at the grid edge with 3 mm (channels above and below the grid 2.75 mm). Where a channel end lies on the edge of a slot recess, the corner is rounded only below the recess (the fill is flush with the top of the blocks) and the straight recess edge stays at the top, otherwise a thin blade would remain. Recess corners lying right on a channel edge are sharp (rounding would leave a thin blade); the crossing rounding rounds the block corner there. `scripts/check_thin_top.py` looks for thin spots at the top and below the recesses.
+- The outer corners of the slot and switch recesses are rounded (BedRound 3 mm). Where a PCB corner is close, the radius shrinks by itself: 2.5 mm at the bottom of a slot, 0.6 mm on the left of the switch. `scripts/prepare_slot.py` computes this from the real PCB outlines, preview `previews/zaobleni_luzek.png`. Where channels cross, the corners of the screw blocks have the same radius as the recess corner; where the cavity opens into a channel they are rounded 1.5 mm. All channel corners are rounded: the ends at the grid edge with 3 mm (channels above and below the grid 2.75 mm). Where a channel end lies on the edge of a slot recess, the corner is rounded only below the recess (the fill is flush with the top of the blocks) and the straight recess edge stays at the top, otherwise a thin blade would remain. Recess corners lying right on a channel edge are sharp (rounding would leave a thin blade); the crossing rounding rounds the block corner there. `scripts/check_thin_top.py` looks for thin spots at the top and below the recesses.
 - Cables: the gaps between slots are cut out entirely as channels (no thin walls), the vertical ones only between the lowest and the highest row channel. The slot cavity opens up and down into a channel (the top row into the channel above the grid, the bottom row into the one below it). The PCB rests on the blocks with the holes and is held by the screws. Above and below the grid a channel runs across the full grid width, the lower one is a shaft for the power cables and connectors filling the whole gap above the batteries and switches (PowerRowGap 20 mm), with a wall towards their beds (1.5 mm, at the strap slots 2.5 mm with the chamfer). Those have no channels; the battery and switch cables run over the top (the switch connectors are on its upper side).
 - Raised blocks under the modules (CableGap 4.5 mm): the blocks with the holes left and right of the cavity are raised continuously up to the module PCB, which lies on them 4.5 mm above the top surface of the board. Below the module the cavity in the middle of the slot stays open, up and down into the channels. So the power cable from the switch to the transmitter runs below the modules lengthwise through the cavities and the bottom slots can be fitted; the module pins reach only about 3 mm below the module PCB into the cavity. The convex vertical corners of the blocks are all rounded the same, 3 mm (BedRound), also where the cavity opens into a channel. Where the edge is continuous (a channel or the cavity on both sides), the rounding runs down to the channel floor; where the block meets the solid board margin, only above the top surface. The rounded channel end at a block corner goes up to the top surface of the board (without the raised blocks it ends one recess depth lower). A 1 mm wall remains around the holes. The cavity is then always open up and down: a channel runs below the grid also on a board without batteries and on the Pozice test piece. CableGap 0 = PCBs in the recess as before.
 - The final message of the script shows the script version. If it does not match the latest change, Fusion ran an older loaded copy: stop the script or restart Fusion and run it again.
@@ -40,15 +40,15 @@ Where to place each module (offset of the PCB centre from the slot centre, X to 
 5. Printing: right click on the body `Deska` > Save As Mesh.
 6. Test pieces: the script creates a separate piece for each part used on the board, each type once: `Zkusebni_dil_Pozice` (slot: screw holes and PCB clearance, 45 x 53 mm, with CableGap 0 45 x 48 mm), `Zkusebni_dil_Vypinac` (switch, 31 x 43 mm), `Zkusebni_dil_Baterie_14500` (bed with strap, 62 x 39 mm) and `Zkusebni_dil_Box_AAA` (74 x 48 mm). Component and body have the same name, they lie in a column to the right of the board and use the same parameters. Printing: right click on the body > Save As Mesh, file name the same as the body (`check_stl.py` finds all `Zkusebni_dil*.stl`). TestPiece 0 = no test pieces, TestPiece 2 = all four pieces, even when the part is not on the board (for example the AAA box for a board with two 14500 batteries).
 7. Sample fitting from STEP (ShowModules 2), once beforehand: the Bambu STEP files have a different origin and orientation than the STL files the board was computed from. Therefore:
-   1. In Fusion add and run the script `fusion/CyberBrickStepExport` (as in step 1). It imports the STEP of each module and saves it as STL to `podklady/step_stl` (a few minutes, it opens and closes temporary designs).
-   2. Run `python scripts/align_step.py`. It matches each STEP to the original STL and writes the transform to `fusion/common/moduly/moduly.json`; it prints the deviation (should be below 0.2 mm).
+   1. In Fusion add and run the script `fusion/CyberBrickStepExport` (as in step 1). It imports the STEP of each module and saves it as STL to `resources/step_stl` (a few minutes, it opens and closes temporary designs).
+   2. Run `python scripts/align_step.py`. It matches each STEP to the original STL and writes the transform to `fusion/common/modules/moduly.json`; it prints the deviation (should be below 0.2 mm).
    3. Run `CyberBrickRemote` and choose Ukázka osazení (sample fitting): tělesa ze STEP (bodies from STEP) in the window. Modules without a transform are inserted as meshes and the final message lists them.
 
 ## Test piece holes and modules
 
-The pieces are oriented in print as on the board: X to the right, Y away from the user (the top edge of the piece is farther from the user). The hole map of the Pozice piece is in `nahledy/diry_zkusebnich_dilu.png` (made by `scripts/preview_test_holes.py`; labels in Czech: vysílač = transmitter, kolébka = rocker, tlačítko = button, dutina = cavity).
+The pieces are oriented in print as on the board: X to the right, Y away from the user (the top edge of the piece is farther from the user). The hole map of the Pozice piece is in `previews/diry_zkusebnich_dilu.png` (made by `scripts/preview_test_holes.py`; labels in Czech: vysílač = transmitter, kolébka = rocker, tlačítko = button, dutina = cavity).
 
-![Hole map of the Pozice test piece](nahledy/diry_zkusebnich_dilu.png)
+![Hole map of the Pozice test piece](previews/diry_zkusebnich_dilu.png)
 
 **Test piece Pozice (slot)** (`Zkusebni_dil_Pozice`): a shallow PCB recess, below it the cavity for the module pins (vertical strip in the middle, with a step on the right) and 9 holes for M2.5 screws. Coordinates are from the slot centre in mm, letters top to bottom and left to right:
 
@@ -119,9 +119,9 @@ The sample fitting (ShowModules 1) puts simplified meshes of the parts on the bo
 ```
 
 The script can be run again, it skips the finished steps. In turn it:
-1. downloads the Bambu module CAD (`scripts/download_cad.ps1`) and makes the module meshes from it (`scripts/prepare_modules.py`, `fusion/common/moduly/*.stl`), including the three servo horns (straight, cross, single-sided) mounted on the shaft;
+1. downloads the Bambu module CAD (`scripts/download_cad.ps1`) and makes the module meshes from it (`scripts/prepare_modules.py`, `fusion/common/modules/*.stl`), including the three servo horns (straight, cross, single-sided) mounted on the shaft;
 2. clones the [CyberBrickSound](https://github.com/sourekv/CyberBrickSound) project next to this one when it is not there yet;
-3. downloads the Waveshare ESP32-S3-Zero model (STEP) to `podklady/sound`;
+3. downloads the Waveshare ESP32-S3-Zero model (STEP) to `resources/sound`;
 4. makes the mesh of the sound module shield with the Zero board and copies the speaker box meshes (`scripts/import_sound.py`). The shield mesh needs KiCad 8 or newer (`kicad-cli`); without it the script leaves it out and says so.
 
 The servo horn in the receiver sample fitting is chosen by **Páka serva (ukázka)** (`ServoHorn`) in the Sestava group: 0 = none, 1 = straight (default), 2 = cross, 3 = single-sided. The horn is only in the sample fitting, it does not change the board.
@@ -178,39 +178,39 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | Script | What it does |
 |---|---|
 | `scripts/prepare_previews.ps1` | after cloning, prepares all meshes for the sample fitting (see Meshes for the sample fitting) |
-| `scripts/download_cad.ps1` | downloads the CAD models of the parts from the Bambu wiki to `podklady/cad` |
+| `scripts/download_cad.ps1` | downloads the CAD models of the parts from the Bambu wiki to `resources/cad` |
 | `scripts/measure_parts.py` | dimensions of the part STLs |
-| `scripts/analyze_pcbs.py` | PCB outlines and holes (`podklady/pcb_analyza.json`) |
-| `scripts/prepare_modules.py` | module data and simplified previews to `fusion/common/moduly` (shared by all products) |
+| `scripts/analyze_pcbs.py` | PCB outlines and holes (`resources/pcb_analyza.json`) |
+| `scripts/prepare_modules.py` | module data and simplified previews to `fusion/common/modules` (shared by all products) |
 | `scripts/common_slot_search.py` | searches module offsets for a common hole set |
-| `scripts/common_slot.py` | check of the common slot, image `nahledy/jednotna_pozice.png` |
-| `scripts/prepare_slot.py` | common slot data `fusion/common/moduly/pozice.json` (holes, slot cavity, switch cavity) |
+| `scripts/common_slot.py` | check of the common slot, image `previews/jednotna_pozice.png` |
+| `scripts/prepare_slot.py` | common slot data `fusion/common/modules/pozice.json` (holes, slot cavity, switch cavity) |
 | `scripts/find_connectors.py` | lists module bodies, finds connectors |
-| `scripts/preview_slot_posts.py` | image of the slot cavity and the switch bed `nahledy/pozice_sloupky.png` |
-| `scripts/preview_boss_options.py` | comparison of boss variants `nahledy/moznosti_sloupku.png` |
-| `scripts/preview_bed_corners.py` | recess corner radii against the PCB outlines `nahledy/zaobleni_luzek.png` |
+| `scripts/preview_slot_posts.py` | image of the slot cavity and the switch bed `previews/pozice_sloupky.png` |
+| `scripts/preview_boss_options.py` | comparison of boss variants `previews/moznosti_sloupku.png` |
+| `scripts/preview_bed_corners.py` | recess corner radii against the PCB outlines `previews/zaobleni_luzek.png` |
 | `scripts/cable_reach.py` | battery lead length and distances to the switch and the transmitters |
 | `scripts/check_stl.py` | check of the Fusion export: dimensions, closed mesh, thin spots in sections |
 | `scripts/check_thin_top.py` | looks for thin spots (below 0.8 mm) at the top and below the beds, on the board and the test pieces |
 | `scripts/check_sketch_profiles.py` | checks that the channel sketches do not close extra areas (simulation of Fusion profiles) |
-| `scripts/preview_battery_bed.py` | section through the battery bed `nahledy/luzko_baterie.png` |
-| `scripts/ref_battery_bed.py` | analysis of the battery bed in the reference board `nahledy/ref_baterie.png` |
-| `fusion/CyberBrickStepExport` | Fusion script: saves the module STEP files as STL to `podklady/step_stl` (for ShowModules 2) |
+| `scripts/preview_battery_bed.py` | section through the battery bed `previews/luzko_baterie.png` |
+| `scripts/ref_battery_bed.py` | analysis of the battery bed in the reference board `previews/ref_baterie.png` |
+| `fusion/CyberBrickStepExport` | Fusion script: saves the module STEP files as STL to `resources/step_stl` (for ShowModules 2) |
 | `scripts/align_step.py` | matches STEP to STL, writes the STEP transform into the board frame (`step_to_board`) |
-| `scripts/preview_modules.py` | image of the modules `nahledy/moduly.png` |
-| `scripts/preview_layout.py` | image of board layouts `nahledy/rozlozeni.png`; with the argument `receiver` the layouts of the receiver board `nahledy/rozlozeni_prijimac.png` (drawn by `scripts/preview_receiver.py`) |
-| `scripts/preview_motor_disc.py` | the disc for the shaft of the 030 motor and sections of the motor holders on the receiver board (tower, standing motor) `nahledy/kotouc_motoru.png` |
-| `scripts/preview_receiver_concepts.py` | section of three concepts of the receiver board (solid board, cables below, cables on top) `nahledy/pojeti_desky.png` |
-| `scripts/preview_test_holes.py` | hole map of the Pozice test piece and the modules for each hole `nahledy/diry_zkusebnich_dilu.png` |
+| `scripts/preview_modules.py` | image of the modules `previews/moduly.png` |
+| `scripts/preview_layout.py` | image of board layouts `previews/rozlozeni.png`; with the argument `receiver` the layouts of the receiver board `previews/rozlozeni_prijimac.png` (drawn by `scripts/preview_receiver.py`) |
+| `scripts/preview_motor_disc.py` | the disc for the shaft of the 030 motor and sections of the motor holders on the receiver board (tower, standing motor) `previews/kotouc_motoru.png` |
+| `scripts/preview_receiver_concepts.py` | section of three concepts of the receiver board (solid board, cables below, cables on top) `previews/pojeti_desky.png` |
+| `scripts/preview_test_holes.py` | hole map of the Pozice test piece and the modules for each hole `previews/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | mesh dimensions from a 3MF |
 | `scripts/product.py` | list of products for the scripts; the checks and previews take the product as their first argument (`remote` = the remote, default) |
-| `scripts/import_sound.py` | copies the sound module shield and speaker box from `..\CyberBrickSound` to `podklady/sound` (JSON in git, STL local only); the ESP32-S3-Zero board is added to the shield mesh from the Waveshare STEP model, downloaded once by hand to `podklady/sound/ESP32-S3-Zero_v2.stp` ([link](https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero_v2-138eb3753cf14afa3252058c380ca416.stp), ignored by git) |
+| `scripts/import_sound.py` | copies the sound module shield and speaker box from `..\CyberBrickSound` to `resources/sound` (JSON in git, STL local only); the ESP32-S3-Zero board is added to the shield mesh from the Waveshare STEP model, downloaded once by hand to `resources/sound/ESP32-S3-Zero_v2.stp` ([link](https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero_v2-138eb3753cf14afa3252058c380ca416.stp), ignored by git) |
 | `scripts/compare_stl.py` | compares two Fusion exports (dimensions, volume, largest surface deviation) |
 | `scripts/trace_fusion.py` | runs a Fusion script without Fusion and records the API calls; two records before and after a code change must be equal; the argument `receiver` for the receiver board |
 | `scripts/rename_script_folders.py` | renames the Fusion script folders to `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (once, 2026-12-01); then remove the scripts in Fusion and add them again |
 | `scripts/rename_project.ps1` | renames the project folder to `CyberBrickPrototyping` and copies Claude's memory (once, see `README_EN.md`) |
 
-The module meshes `fusion/common/moduly/*.stl` are derived from the Bambu CAD, so they are not in git. After cloning the repository, `scripts/prepare_previews.ps1` makes them together with the sound module meshes (see Meshes for the sample fitting); without them the sample fitting from meshes (ShowModules 1) is not inserted.
+The module meshes `fusion/common/modules/*.stl` are derived from the Bambu CAD, so they are not in git. After cloning the repository, `scripts/prepare_previews.ps1` makes them together with the sound module meshes (see Meshes for the sample fitting); without them the sample fitting from meshes (ShowModules 1) is not inserted.
 
 Order after a data change: `prepare_modules.py`, then `prepare_slot.py`; for the STEP sample also `CyberBrickStepExport` in Fusion and `align_step.py`.
 

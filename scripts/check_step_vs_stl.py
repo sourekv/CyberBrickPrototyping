@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 
-CAD = Path(__file__).resolve().parent.parent / "podklady" / "cad"
+CAD = Path(__file__).resolve().parent.parent / "resources" / "cad"
 num = r"([-+\d.Ee]+)"
 pat = re.compile(r"CARTESIAN_POINT\s*\(\s*'[^']*'\s*,\s*\(\s*" + num + r"\s*,\s*" + num + r"\s*,\s*" + num)
 for stl in sorted(CAD.rglob("*.stl")):

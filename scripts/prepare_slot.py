@@ -1,4 +1,4 @@
-"""Data jednotne pozice pro Fusion skript: fusion/common/moduly/pozice.json
+"""Data jednotne pozice pro Fusion skript: fusion/common/modules/pozice.json
 
 Pozice (ramec: stred pozice, X vpravo, Y od uzivatele):
   - obalka vsech desek plosnych spoju (lozko),
@@ -26,7 +26,7 @@ from shapely.ops import unary_union
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "fusion" / "common"))
 from cb_geometry import path_outline  # noqa: E402
-MOD = ROOT / "fusion" / "common" / "moduly"
+MOD = ROOT / "fusion" / "common" / "modules"
 mods = json.loads((MOD / "moduly.json").read_text(encoding="utf-8"))
 
 PLACE = {"J2": (0.0, 2.5), "J1": (0.0, 2.5), "BTN": (2.5, 0.0), "RCK": (0.0, 4.25), "TX": (0.0, 0.0)}

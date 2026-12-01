@@ -10,7 +10,7 @@ Postup, se kterým stačí méně kol úprav.
 4. **U opravy co je špatně a jak to má být**, ne jen „špatně“.
    U rohů napiš, jestli jde o roh díry (vyříznutého tvaru, „vnitřní roh“) nebo roh materiálu, který vystupuje („vnější roh“), a jaký poloměr („stejný jako vevnitř“).
 5. **Víc nezávislých připomínek v jedné zprávě.** Pak stačí spustit Fusion jednou.
-6. **Nejdřív náhled.** Obrázky v `nahledy/` (`pozice_sloupky.png`, `rozlozeni.png`, `zaobleni_luzek.png`, `luzko_baterie.png`) jsou hned; Fusion spustit až na tvar, který sedí.
+6. **Nejdřív náhled.** Obrázky v `previews/` (`pozice_sloupky.png`, `rozlozeni.png`, `zaobleni_luzek.png`, `luzko_baterie.png`) jsou hned; Fusion spustit až na tvar, který sedí.
 7. **Snímek s rámečkem.** Zakroužkované místo a jedna věta („tyhle stěny vynechat“) stačí; napiš i důvod („nic nevede mimo ovladač“), podle něj se upraví i podobná místa jinde.
 8. **Z Fusion poslat:**
    - řádek s verzí ze závěrečného okna,

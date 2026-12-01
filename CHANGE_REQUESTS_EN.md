@@ -10,7 +10,7 @@ A way of asking that needs fewer rounds of changes.
 4. **For a fix, what is wrong and how it should be**, not just "wrong".
    For corners, say whether it is the corner of a hole (a cut-out shape, "inner corner") or a corner of material that sticks out ("outer corner"), and which radius ("same as inside").
 5. **Several independent remarks in one message.** Then Fusion needs to run only once.
-6. **Preview first.** The images in `nahledy/` (`pozice_sloupky.png`, `rozlozeni.png`, `zaobleni_luzek.png`, `luzko_baterie.png`) are ready at once; run Fusion only for a shape that fits.
+6. **Preview first.** The images in `previews/` (`pozice_sloupky.png`, `rozlozeni.png`, `zaobleni_luzek.png`, `luzko_baterie.png`) are ready at once; run Fusion only for a shape that fits.
 7. **A screenshot with a circle.** A circled spot and one sentence ("leave these walls out") are enough; give the reason too ("nothing leads off the remote"), so similar spots elsewhere are changed the same way.
 8. **Send from Fusion:**
    - the version line from the final message,

@@ -1,9 +1,9 @@
-"""Prevezme podklady zvukoveho modulu z projektu CyberBrickSound do podklady/sound/.
+"""Prevezme podklady zvukoveho modulu z projektu CyberBrickSound do resources/sound/.
 
 Projekt CyberBrickSound se hleda ve vedlejsi slozce (../CyberBrickSound), jinou cestu jde zadat:
     python scripts/import_sound.py [cesta/k/CyberBrickSound] [--no-3d]
 
-Zapise (soubory v podklady/sound se rucne neupravuji, po zmene stitu nebo ozvucnice staci skript spustit
+Zapise (soubory v resources/sound se rucne neupravuji, po zmene stitu nebo ozvucnice staci skript spustit
 znovu a zmeny jsou videt v git diff):
   shield.json       z hardware/shield/shield.kicad_pcb: obrys desky, montazni diry, soucastky (poloha, strana,
                     obrys podle courtyard), konektory J1 (vstup S, V, G), J2 (reproduktor), patice J3 a J4
@@ -14,7 +14,7 @@ znovu a zmeny jsou videt v git diff):
   *.stl             jen lokalne (git je ignoruje): stit z KiCadu (kicad-cli, modely .step) i s deskou
                     ESP32-S3-Zero, ozvucnice a vicko zkopirovane z hardware/speaker_box
 
-ESP32-S3-Zero: model STEP od Waveshare se stahuje rucne do podklady/sound/ESP32-S3-Zero_v2.stp
+ESP32-S3-Zero: model STEP od Waveshare se stahuje rucne do resources/sound/ESP32-S3-Zero_v2.stp
 (odkaz ZERO_URL, git ho ignoruje). Kdyz tam je, prevede se pres kicad-cli na sit a vlozi se do
 shield.stl na sve misto v paticich; bez nej je stit bez Zero.
 
@@ -38,7 +38,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "podklady" / "sound"
+OUT = ROOT / "resources" / "sound"
 KICAD = Path(os.environ.get("KICAD_DIR", r"C:\Program Files\KiCad"))
 
 # ESP32-S3-Zero (Waveshare) and its sockets: values of CyberBrickSound tools/shield_layout.py

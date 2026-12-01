@@ -21,10 +21,10 @@ Parametrické tištěné díly pro moduly Bambu Lab CyberBrick, generované skri
 
 | Složka | Obsah |
 |---|---|
-| `fusion/` | Fusion skripty výrobků a společný kód `fusion/common`: geometrie (`cb_geometry.py`), stavba ve Fusion a okno nastavení (`cb_fusion.py`), data a sítě modulů (`moduly/`) |
+| `fusion/` | Fusion skripty výrobků a společný kód `fusion/common`: geometrie (`cb_geometry.py`), stavba ve Fusion a okno nastavení (`cb_fusion.py`), data a sítě modulů (`modules/`) |
 | `scripts/` | příprava dat a kontroly, společné pro všechny výrobky |
-| `podklady/` | CAD od Bambu (`cad/`, stahuje `scripts/download_cad.ps1`) a `sound/`: štít a ozvučnice zvukového modulu z projektu `CyberBrickSound` (`scripts/import_sound.py`) |
-| `nahledy/` | obrázky náhledů |
+| `resources/` | CAD od Bambu (`cad/`, stahuje `scripts/download_cad.ps1`) a `sound/`: štít a ozvučnice zvukového modulu z projektu `CyberBrickSound` (`scripts/import_sound.py`) |
+| `previews/` | obrázky náhledů |
 
 ## Po naklonování
 
@@ -46,10 +46,10 @@ Projekt má tři licence podle druhu díla, stejně jako projekt `CyberBrickSoun
 |---|---|---|
 | Hardware: podklady pro výrobu tištěných dílů, tedy Fusion skripty výrobků s jejich `layout.py` (`fusion/`), a díly z nich vyrobené (STL, 3MF) | **CERN-OHL-S-2.0** (CERN Open Hardware Licence Version 2 - Strongly Reciprocal) | [LICENSE_HARDWARE](LICENSE_HARDWARE) |
 | Software: pomocné skripty (`scripts/`) | **GNU GPL v3 nebo novější** | [LICENSE](LICENSE) |
-| Dokumentace a obrázky (`*_CZ.md`, `*_EN.md`, `nahledy/`) | **CC BY-SA 4.0** | [LICENSE_DOCS](LICENSE_DOCS) |
+| Dokumentace a obrázky (`*_CZ.md`, `*_EN.md`, `previews/`) | **CC BY-SA 4.0** | [LICENSE_DOCS](LICENSE_DOCS) |
 
 Cizí podklady si nechávají vlastní licenci:
-- CAD modulů od Bambu (`podklady/cad/`, stahuje se, není v gitu) a sítě z něj odvozené (`fusion/common/moduly/*.stl`, nejsou v gitu, vyrobí je `scripts/prepare_modules.py`) podléhají podmínkám Bambu Lab;
-- podklady zvukového modulu převzaté z `CyberBrickSound` (`podklady/sound/`) zůstávají pod CERN-OHL-S-2.0.
+- CAD modulů od Bambu (`resources/cad/`, stahuje se, není v gitu) a sítě z něj odvozené (`fusion/common/modules/*.stl`, nejsou v gitu, vyrobí je `scripts/prepare_modules.py`) podléhají podmínkám Bambu Lab;
+- podklady zvukového modulu převzaté z `CyberBrickSound` (`resources/sound/`) zůstávají pod CERN-OHL-S-2.0.
 
 Upozornění k hardwaru (CERN-OHL-S v2): The hardware design sources in `fusion/` describe Open Hardware and are licensed under the CERN-OHL-S v2. You may redistribute and modify them and make products using them under the terms of the CERN-OHL-S v2 (https://ohwr.org/cern_ohl_s_v2.txt). They are distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE. Please see the CERN-OHL-S v2 for applicable conditions.

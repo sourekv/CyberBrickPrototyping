@@ -1,9 +1,9 @@
-"""Vypise rozmery (bounding box) STL modelu soucastek v podklady/cad."""
+"""Vypise rozmery (bounding box) STL modelu soucastek v resources/cad."""
 from pathlib import Path
 
 import trimesh
 
-root = Path(__file__).resolve().parent.parent / "podklady" / "cad"
+root = Path(__file__).resolve().parent.parent / "resources" / "cad"
 for stl in sorted(root.rglob("*.stl")):
     m = trimesh.load_mesh(stl)
     lo, hi = m.bounds

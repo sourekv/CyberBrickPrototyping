@@ -5,8 +5,8 @@ scripts in scripts/.
 Frame (mm): X = right, Y = away from the user, Z = up, bottom of the part Z = 0.
 
 Placements are dicts {code, x, y[, flip][, index]}: code "SLOT" = origin of a universal slot
-(moduly/pozice.json, made by scripts/prepare_slot.py), any other code = centre of the bed of that
-module from moduly/moduly.json (made by scripts/prepare_modules.py). Here are the beds and their
+(modules/pozice.json, made by scripts/prepare_slot.py), any other code = centre of the bed of that
+module from modules/moduly.json (made by scripts/prepare_modules.py). Here are the beds and their
 rounded corners, the slot cavities, the cable channels, the raised blocks (CableGap), the battery
 beds with the velcro strap and the board outline. What a product places where is in its layout.py.
 """
@@ -89,7 +89,7 @@ def convex_hull(points):
     return lower[:-1] + upper[:-1]          # counter-clockwise
 
 
-# passage windows relative to the slot origin, clear of the bosses (see moduly/pozice.json)
+# passage windows relative to the slot origin, clear of the bosses (see modules/pozice.json)
 def slot_cavity_key(q, placed, p):
     """Which cavity variant a slot gets: "<top open><bottom open>"; a side is open when a channel
     runs next to it (a slot above / below, the channel above the grid, the channel below the grid

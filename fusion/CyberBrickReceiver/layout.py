@@ -100,7 +100,7 @@ PARAMS = {        # name: (default, unit, comment)
 }
 
 DIALOG_LABELS = {
-    "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice",
+    "SoundModules": "Zvukové modules", "SpeakerBox": "Ozvučnice",
     "Battery": "Napájení", "Servos": "Serva", "Motors": "Motory 030", "LedHubs": "LED huby",
     "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "ServoHorn": "Páka serva (ukázka)", "HolderWall": "Stěna držáků",
     "SpeakerRingHeight": "Výška prstence ozvučnice", "TrayHeight": "Výška vaniček baterie a vypínače",
@@ -157,7 +157,7 @@ def defaults():
     return defaults_of(PARAMS)
 
 
-SOUND_DIR = Path(__file__).resolve().parent.parent.parent / "podklady" / "sound"
+SOUND_DIR = Path(__file__).resolve().parent.parent.parent / "resources" / "sound"
 
 
 def extra_mods(sound_dir=SOUND_DIR):
@@ -174,8 +174,8 @@ def extra_mods(sound_dir=SOUND_DIR):
         "holes": [[h["x"], h["y"], h["d"]] for h in sh["holes"]],
         "connectors": sh["connectors"], "usb_c": usb, "outline": sh["board"]["outline"],
         # mesh of the shield with its parts from KiCad (made by scripts/import_sound.py, only local),
-        # relative to fusion/common/moduly like the other preview meshes
-        "preview": "../../../podklady/sound/shield.stl"}}
+        # relative to fusion/common/modules like the other preview meshes
+        "preview": "../../../resources/sound/shield.stl"}}
     box = json.loads((Path(sound_dir) / "speaker_box.json").read_text(encoding="utf-8"))
     for ml, b in box["boxes_ml"].items():
         mods[f"BOX{ml}"] = {"label": f"Ozvucnice {ml} ml", "kind": "speaker", "d": b["outer_d"],
@@ -186,8 +186,8 @@ def extra_mods(sound_dir=SOUND_DIR):
                             # meshes of the box (standing on its bottom, cable hole at +x) and of the cap
                             # (printed top down) from CyberBrickSound; the cap goes on turned over, its
                             # top plate at cap_top_z above the bottom of the box (as speaker_box.scad)
-                            "preview": f"../../../podklady/sound/speaker_box_{ml}ml.stl",
-                            "cap_preview": "../../../podklady/sound/speaker_box_cap.stl",
+                            "preview": f"../../../resources/sound/speaker_box_{ml}ml.stl",
+                            "cap_preview": "../../../resources/sound/speaker_box_cap.stl",
                             "cap_top_z": round(b["total_h"] + box["scad_values"]["rim_proud"]
                                                + box["scad_values"]["cap_top"], 3)}
     return mods

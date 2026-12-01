@@ -1,6 +1,6 @@
 """Zaobleni vnejsich rohu luzek (BedRound) proti skutecnym obrysum desek plosnych spoju
 a vnejsi rohy sten mezi kanaly (stejny polomer) na jednom krizeni kanalu.
-Vystup: nahledy/zaobleni_luzek.png"""
+Vystup: previews/zaobleni_luzek.png"""
 import json
 import sys
 from pathlib import Path
@@ -59,5 +59,5 @@ ax.set_title("Roh mrizky: sede bloky s dirami, hnede dutiny, modre kanaly", font
 for ax in axs:
     ax.set_aspect("equal")
 fig.tight_layout()
-fig.savefig(ROOT / "nahledy" / "zaobleni_luzek.png", dpi=90)
+fig.savefig(ROOT / "previews" / "zaobleni_luzek.png", dpi=90)
 print("hotovo")

@@ -1,8 +1,8 @@
 # Stahne CAD modely (STEP v ZIP) soucastek CyberBrick z Bambu wiki
-# a rozbali kazdy do vlastni podslozky v podklady\cad.
+# a rozbali kazdy do vlastni podslozky v resources\cad.
 $ErrorActionPreference = 'Stop'
 $base = 'https://wiki.bambulab.com/cyberbrick/manual/'
-$root = Join-Path $PSScriptRoot '..\podklady\cad'
+$root = Join-Path $PSScriptRoot '..\resources\cad'
 $files = @(
     'cad_multi-function_controller_core-xa003.zip',
     'cad_remote_control_transmitter-xa003-xa005.zip',

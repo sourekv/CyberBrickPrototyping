@@ -2,7 +2,7 @@
 
 Česky | [English](LAYOUT_EDITING_EN.md)
 
-Soubor `fusion/CyberBrickRemote/layout.py` určuje výchozí sestavu desky. Ručně se v něm mění jen dvě místa: **PARAMS** (výchozí hodnoty parametrů) a **PREVIEW** (který modul ukázka osazení dá do které pozice). Zbytek souboru je výpočet, ten neměnit. Geometrie společná s dalšími výrobky (lůžka, dutiny, kanály, pásek) je ve `fusion/common/cb_geometry.py` a data modulů ve `fusion/common/moduly`.
+Soubor `fusion/CyberBrickRemote/layout.py` určuje výchozí sestavu desky. Ručně se v něm mění jen dvě místa: **PARAMS** (výchozí hodnoty parametrů) a **PREVIEW** (který modul ukázka osazení dá do které pozice). Zbytek souboru je výpočet, ten neměnit. Geometrie společná s dalšími výrobky (lůžka, dutiny, kanály, pásek) je ve `fusion/common/cb_geometry.py` a data modulů ve `fusion/common/modules`.
 
 ## Kdy se změna v layout.py projeví
 
@@ -97,7 +97,7 @@ python scripts/preview_layout.py
 python scripts/check_thin_top.py
 ```
 
-1. `preview_layout.py` nakreslí sestavy do `nahledy/rozlozeni.png`. Pro vlastní sestavu přidat řádek do `CONFIGS` v tom skriptu, např. `("Moje sestava", {"SlotColumns": 3, "BatteryRight": 0}),`.
+1. `preview_layout.py` nakreslí sestavy do `previews/rozlozeni.png`. Pro vlastní sestavu přidat řádek do `CONFIGS` v tom skriptu, např. `("Moje sestava", {"SlotColumns": 3, "BatteryRight": 0}),`.
 2. `check_thin_top.py` musí hlásit 0 tenkých míst.
 3. Pak Fusion (spustit skript, v okně Vygenerovat), export STL a kontrola:
 

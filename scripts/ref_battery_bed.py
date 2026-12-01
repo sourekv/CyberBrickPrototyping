@@ -1,5 +1,5 @@
-"""Rozbor lozka baterie v referencni desce MalcTheOracle (podklady/OneButtonRocker_3mf):
-mapa hloubky shora a profily rezu pres nejhlubsi kapsu. Vystup: nahledy/ref_baterie.png + vypis."""
+"""Rozbor lozka baterie v referencni desce MalcTheOracle (resources/OneButtonRocker_3mf):
+mapa hloubky shora a profily rezu pres nejhlubsi kapsu. Vystup: previews/ref_baterie.png + vypis."""
 import re
 import sys
 from pathlib import Path
@@ -11,7 +11,7 @@ import numpy as np
 import trimesh
 
 ROOT = Path(__file__).resolve().parent.parent
-OBJ = sorted((ROOT / "podklady" / "OneButtonRocker_3mf" / "3D" / "Objects").glob("*.model"))
+OBJ = sorted((ROOT / "resources" / "OneButtonRocker_3mf" / "3D" / "Objects").glob("*.model"))
 text = OBJ[0].read_text(encoding="utf-8")
 v = np.array(re.findall(r'<vertex x="([-\d.e]+)" y="([-\d.e]+)" z="([-\d.e]+)"', text), float)
 f = np.array(re.findall(r'<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"', text), int)
@@ -49,7 +49,7 @@ if len(xx):
         ax.set_aspect("equal")
         ax.set_title(f"rez {'xy'[axis]} = {val:.1f}")
 fig.tight_layout()
-fig.savefig(ROOT / "nahledy" / "ref_baterie.png", dpi=80)
+fig.savefig(ROOT / "previews" / "ref_baterie.png", dpi=80)
 print("hotovo")
 
 # profile of the battery bed across Y at several X (surface height from above)

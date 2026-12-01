@@ -1,14 +1,14 @@
 # podklady od Bambu (CAD modulu) a cizi modely: velke, daji se stahnout znovu (viz NAVOD.md)
-podklady/cad/
-podklady/step_stl/
-podklady/*.3mf
-podklady/OneButtonRocker_3mf/
+resources/cad/
+resources/step_stl/
+resources/*.3mf
+resources/OneButtonRocker_3mf/
 
 # exporty z Fusion pro tisk (vznikaji znovu ze skriptu)
 /*.stl
 
 # site modulu odvozene z CAD od Bambu: jen lokalne, vyrobi je scripts/prepare_modules.py
-fusion/common/moduly/*.stl
+fusion/common/modules/*.stl
 overeni/
 /*.3mf
 
