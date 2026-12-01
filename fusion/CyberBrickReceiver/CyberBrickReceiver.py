@@ -73,12 +73,13 @@ def draw(sk, shape):
 
 
 def grouped(items):
-    """[(shape, z0, z1)] grouped by (z0, z1): one sketch and one extrude per group."""
+    """[(shape, z0, z1[, tag])] grouped by (z0, z1, tag): one sketch and one extrude per group (the
+    tag keeps apart shapes that together would enclose an area). Returns [((z0, z1), shapes)]."""
     g = {}
-    for shape, z0, z1 in items:
+    for shape, z0, z1, *tag in items:
         if z1 - z0 > 1e-6:
-            g.setdefault((round(z0, 4), round(z1, 4)), []).append(shape)
-    return sorted(g.items())
+            g.setdefault((round(z0, 4), round(z1, 4), tag[0] if tag else ""), []).append(shape)
+    return [((z0, z1), shapes) for (z0, z1, _), shapes in sorted(g.items())]
 
 
 def holder_features(comp, body, mods, placed, p, warn):

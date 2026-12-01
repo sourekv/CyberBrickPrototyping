@@ -52,7 +52,7 @@ def draw(ax, title, over):
         code, x, y, w, h = q["code"], q["x"], q["y"], q["w"], q["h"]
         col = COLORS.get(code, "k")
         hd = L.holders(q, mods, p)
-        for s, z0, z1 in hd["join"]:
+        for s, z0, z1, *_ in hd["join"]:
             ax.add_patch(shape_patch(s, color="#e0a800", alpha=0.75, lw=0))
         for x0, x1, prof in hd["yz"]:
             ys = [a for a, _ in prof]

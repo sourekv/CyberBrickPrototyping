@@ -340,7 +340,7 @@ def rot(dx, dy, turn):
 
 def holders(q, mods, p):
     """Everything printed for one placed item, standing on the plate (Z = BoardThickness):
-    {"join": [(shape, z0, z1)], "cut": [(shape, z0, z1)], "holes": [(x, y, z_top, d)],
+    {"join": [(shape, z0, z1[, sketch tag])], "cut": [(shape, z0, z1)], "holes": [(x, y, z_top, d)],
      "yz": [(x0, x1, [(y, z)])] (saddles drawn across Y, extruded along X), "seat": z of the part}.
     shape = ("rect", x0, y0, x1, y1) | ("circle", x, y, r) | ("poly", [(x, y)]) | ("path", segs of
     cb_geometry.bed_path); "strap": (slots, groove) for the chamfer and fillet of the strap slots.
@@ -365,9 +365,17 @@ def holders(q, mods, p):
         xi = max(abs(hx) for hx, _, _ in m["holes"]) + 0.4
         yi = m["h"] / 2 + c + 0.1
         yo = yi + RX_END_BAR
-        for s in (-1, 1):
-            J.append((("rect", x + min(s * xi, s * m["w"] / 2), y - yo, x + max(s * xi, s * m["w"] / 2), y + yo), H, seat))
-            J.append((("rect", x - m["w"] / 2, y + min(s * yi, s * yo), x + m["w"] / 2, y + max(s * yi, s * yo)), H, seat))
+        # each half (side bar, its two posts, halves of the end bars) in its own sketch: a closed ring
+        # in one sketch would give the inside as a profile too and fill the frame
+        J[:] = J[:-len(m["holes"])] if m["holes"] else J
+        for hx, hy, _ in m["holes"]:
+            J.append((("circle", x + hx, y + hy, POST_R), H, seat, "R" if hx > 0 else "L"))
+        for s, tag in ((-1, "L"), (1, "R")):
+            J.append((("rect", x + min(s * xi, s * m["w"] / 2), y - yo, x + max(s * xi, s * m["w"] / 2), y + yo),
+                      H, seat, tag))
+            for e in (-1, 1):
+                J.append((("rect", x + min(0.0, s * m["w"] / 2), y + min(e * yi, e * yo),
+                           x + max(0.0, s * m["w"] / 2), y + max(e * yi, e * yo)), H, seat, tag))
         out["seat"] = seat
     elif code == "SW":
         m = mods["SW"]
