@@ -166,7 +166,7 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | `scripts/preview_test_holes.py` | hole map of the Pozice test piece and the modules for each hole `nahledy/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | mesh dimensions from a 3MF |
 | `scripts/product.py` | list of products for the scripts; the checks and previews take the product as their first argument (`remote` = the remote, default) |
-| `scripts/import_sound.py` | copies the sound module shield and speaker box from `..\cyberbrick_sound` to `podklady/sound` (JSON in git, STL local only) |
+| `scripts/import_sound.py` | copies the sound module shield and speaker box from `..\CyberBrickSound` to `podklady/sound` (JSON in git, STL local only) |
 | `scripts/compare_stl.py` | compares two Fusion exports (dimensions, volume, largest surface deviation) |
 | `scripts/trace_fusion.py` | runs a Fusion script without Fusion and records the API calls; two records before and after a code change must be equal |
 | `scripts/rename_project.ps1` | renames the project folder to `CyberBrickPrototyping` and copies Claude's memory (once, see `README_EN.md`) |

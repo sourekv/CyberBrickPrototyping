@@ -164,7 +164,7 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | `scripts/preview_test_holes.py` | mapa děr zkušebního dílu Pozice a prvků k nim `nahledy/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | rozměry meshe z 3MF |
 | `scripts/product.py` | seznam výrobků pro skripty; kontroly a náhledy berou jako první argument výrobek (`remote` = ovladač, výchozí) |
-| `scripts/import_sound.py` | převezme štít a ozvučnici zvukového modulu z `..\cyberbrick_sound` do `podklady/sound` (JSON v gitu, STL jen lokálně) |
+| `scripts/import_sound.py` | převezme štít a ozvučnici zvukového modulu z `..\CyberBrickSound` do `podklady/sound` (JSON v gitu, STL jen lokálně) |
 | `scripts/compare_stl.py` | porovná dva exporty z Fusion (rozměry, objem, největší odchylka povrchu) |
 | `scripts/trace_fusion.py` | spustí Fusion skript bez Fusion a zapíše volání API; dva záznamy před změnou kódu a po ní musí být stejné |
 | `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, viz `README_CZ.md`) |

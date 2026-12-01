@@ -2,7 +2,7 @@
 
 [Česky](DEVELOPMENT_SPEC_CZ.md) | English
 
-State of 2026-11-30. Specification for the next work: renaming the project, shared code for several products, development of the remote control, and a new product: a platform for testing the sound module of the `cyberbrick_sound` project.
+State of 2026-11-30. Specification for the next work: renaming the project, shared code for several products, development of the remote control, and a new product: a platform for testing the sound module of the `CyberBrickSound` project.
 
 ## Goal
 
@@ -18,7 +18,7 @@ State of 2026-11-30. Specification for the next work: renaming the project, shar
 - The Box AAA test piece and the Pozice (slot) test piece with raised blocks (CableGap 4.5 mm) are verified as well.
 - Module data: `moduly/moduly.json`, `moduly/pozice.json` and the simplified meshes `moduly/*.stl`. `scripts/prepare_modules.py` and `scripts/prepare_slot.py` make them from Bambu's official CAD (`scripts/download_cad.ps1`).
 
-**Sound module** (project `cyberbrick_sound` in the sibling folder `..\cyberbrick_sound`, its own git, hardware licence CERN-OHL-S-2.0):
+**Sound module** (project `CyberBrickSound` in the sibling folder `..\CyberBrickSound`, its own git, hardware licence CERN-OHL-S-2.0):
 
 - Shield rev A: board 29 x 30 mm, four 2.7 mm holes 23.0 x 24.0 mm apart, 3 mm from the edges. This is **the same outline and the same holes as the XA004 receiver shield**.
 - An ESP32-S3-Zero (18 x 23.5 mm) sits on the shield in a socket; the whole stack is about 14 mm tall.
@@ -98,7 +98,7 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
 
 **Inspiration:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) on MakerWorld (by hargo). A 100 x 100 mm plate for all output parts of the kit: at the top four servos standing with pointers on their horns and the battery beside them, in the middle two LED hubs with RGB LEDs in slots, at the bottom two 030 motors in holders pushed into slots, the receiver between them and the switch on the right. The receiver and the LED hubs sit in screwless housings, a guide holds the cables. Looked at 2026-11-30, files not downloaded.
 
-**Purpose:** the sound module runs on the desk with a receiver, a speaker and power, without a model. The platform is for debugging the firmware and the sound sets, measuring current, and the long power test (item "Long power test with the motor running" in the `cyberbrick_sound` `roadmap.md`).
+**Purpose:** the sound module runs on the desk with a receiver, a speaker and power, without a model. The platform is for debugging the firmware and the sound sets, measuring current, and the long power test (item "Long power test with the motor running" in the `CyberBrickSound` `roadmap.md`).
 
 **Parts and beds** (items marked "to decide" are not confirmed yet):
 
@@ -141,7 +141,7 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
   - `LED` RGBW LED KB003: board 6 x 6 x 1 mm, 2.9 mm in total.
 
 - receiver: official CAD (`podklady/cad/cad_remote_control_receiver-xa003-xa004`), processed by `prepare_modules.py` into `fusion/common/moduly`;
-- sound module shield and speaker box: taken over by the script `scripts/import_sound.py` from the `cyberbrick_sound` project into `podklady/sound/` (see stage 5).
+- sound module shield and speaker box: taken over by the script `scripts/import_sound.py` from the `CyberBrickSound` project into `podklady/sound/` (see stage 5).
 
 **Procedure:**
 
@@ -151,18 +151,18 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
 
 Done when: the printed platform holds the receiver, the sound module, the speaker box and power, the cables run in channels, USB-C and Boot/Reset can be used and the module plays according to the remote.
 
-## Stage 5: link with the cyberbrick_sound project
+## Stage 5: link with the CyberBrickSound project
 
-- In `cyberbrick_sound` the platform is mentioned in `docs/roadmap.md` (test fixture) and in `hardware/README.md` as a link to this project, not as a copy.
-- The sources are taken over by a **copy script `scripts/import_sound.py`** (decided 2026-11-30, instead of a git submodule). The script reads the `cyberbrick_sound` project from the sibling folder (`..\cyberbrick_sound`, another path can be given as an argument) and writes into `podklady/sound/`:
+- In `CyberBrickSound` the platform is mentioned in `docs/roadmap.md` (test fixture) and in `hardware/README.md` as a link to this project, not as a copy.
+- The sources are taken over by a **copy script `scripts/import_sound.py`** (decided 2026-11-30, instead of a git submodule). The script reads the `CyberBrickSound` project from the sibling folder (`..\CyberBrickSound`, another path can be given as an argument) and writes into `podklady/sound/`:
   - from `hardware/shield/shield.kicad_pcb`: the board outline, the holes and the positions and directions of J1, J2, the Zero's USB-C and the Boot/Reset buttons, saved as `shield.json`;
   - a STEP export of the shield through `kicad-cli` (as `tools/make_shield_3d_kicad.py` does), and from it an STL for the sample fitting and the part heights above and below the board;
   - from `hardware/speaker_box/`: the speaker box dimensions from `speaker_box.scad` (diameter, 15 and 30 ml heights, cap, cable hole position) into `speaker_box.json`, and the STLs of the box and the cap;
-  - `SOURCE.md`: where the sources come from, the `cyberbrick_sound` commit hash, the date and the CERN-OHL-S-2.0 licence.
+  - `SOURCE.md`: where the sources come from, the `CyberBrickSound` commit hash, the date and the CERN-OHL-S-2.0 licence.
 - The copied data (`shield.json`, `speaker_box.json`, `SOURCE.md`) are in this project's git, so the project works without the sibling folder too. The STL meshes of the shield and the speaker box are local only, like all 3D models (decided 2026-11-30), and the same script makes them. After a change of the shield (rev B and later) or the speaker box, run the script again and the changes show in `git diff`.
-- **State 2026-11-30:** `scripts/import_sound.py` is done. It took the shield rev A (commit `9607f06` of `cyberbrick_sound`): board 29 x 30 x 1.6 mm, 2.7 mm holes 23 x 24 mm apart, J1 and the USB-C of the Zero at the top side, J2 at the bottom, the shield parts reach 10.1 mm above the bottom of the board and 1.5 mm below it. The Zero lies in the sockets 10.1 to 11.1 mm above the bottom of the shield. The Zero thickness, the USB-C size and the band of the Boot and Reset buttons are typical values, not data from the sources. Speaker box: diameter 44.4 mm (thread 46.8 mm), height 39.2 mm (15 ml) and 53.8 mm (30 ml), 10.3 mm more with the cap.
-- The files in `podklady/sound/` are not edited by hand. Values not found in `cyberbrick_sound` (for example clearances) belong in the platform PARAMS, not in the copied files.
-- **Decided 2026-11-30:** this project's hardware takes the licence of the `cyberbrick_sound` hardware, CERN-OHL-S-2.0 (`LICENSE_HARDWARE`, Licence section of the README). The licence of the scripts and documentation is not decided yet.
+- **State 2026-11-30:** `scripts/import_sound.py` is done. It took the shield rev A (commit `9607f06` of `CyberBrickSound`): board 29 x 30 x 1.6 mm, 2.7 mm holes 23 x 24 mm apart, J1 and the USB-C of the Zero at the top side, J2 at the bottom, the shield parts reach 10.1 mm above the bottom of the board and 1.5 mm below it. The Zero lies in the sockets 10.1 to 11.1 mm above the bottom of the shield. The Zero thickness, the USB-C size and the band of the Boot and Reset buttons are typical values, not data from the sources. Speaker box: diameter 44.4 mm (thread 46.8 mm), height 39.2 mm (15 ml) and 53.8 mm (30 ml), 10.3 mm more with the cap.
+- The files in `podklady/sound/` are not edited by hand. Values not found in `CyberBrickSound` (for example clearances) belong in the platform PARAMS, not in the copied files.
+- **Decided 2026-11-30:** this project's hardware takes the licence of the `CyberBrickSound` hardware, CERN-OHL-S-2.0 (`LICENSE_HARDWARE`, Licence section of the README). The licence of the scripts and documentation is not decided yet.
 
 ## Open questions
 

@@ -13,7 +13,7 @@ Parametrické tištěné díly pro moduly Bambu Lab CyberBrick, generované skri
 
 ## Dokumenty
 
-- [DEVELOPMENT_SPEC_CZ.md](DEVELOPMENT_SPEC_CZ.md): zadání dalšího rozvoje (přejmenování, společný kód `fusion/common`, ovladač, platforma zvuku, propojení s projektem `cyberbrick_sound`).
+- [DEVELOPMENT_SPEC_CZ.md](DEVELOPMENT_SPEC_CZ.md): zadání dalšího rozvoje (přejmenování, společný kód `fusion/common`, ovladač, platforma zvuku, propojení s projektem `CyberBrickSound`).
 - [CHANGE_REQUESTS_CZ.md](CHANGE_REQUESTS_CZ.md): jak zadávat úpravy.
 - [LAYOUT_EDITING_CZ.md](LAYOUT_EDITING_CZ.md): jak vyplnit `layout.py`.
 
@@ -23,7 +23,7 @@ Parametrické tištěné díly pro moduly Bambu Lab CyberBrick, generované skri
 |---|---|
 | `fusion/` | Fusion skripty výrobků a společný kód `fusion/common`: geometrie (`cb_geometry.py`), stavba ve Fusion a okno nastavení (`cb_fusion.py`), data a sítě modulů (`moduly/`) |
 | `scripts/` | příprava dat a kontroly, společné pro všechny výrobky |
-| `podklady/` | CAD od Bambu (`cad/`, stahuje `scripts/download_cad.ps1`) a `sound/`: štít a ozvučnice zvukového modulu z projektu `cyberbrick_sound` (`scripts/import_sound.py`) |
+| `podklady/` | CAD od Bambu (`cad/`, stahuje `scripts/download_cad.ps1`) a `sound/`: štít a ozvučnice zvukového modulu z projektu `CyberBrickSound` (`scripts/import_sound.py`) |
 | `nahledy/` | obrázky náhledů |
 
 ## Přejmenování složky
@@ -32,7 +32,7 @@ Skript `scripts/rename_project.ps1` přejmenuje složku na `CyberBrickPrototypin
 
 ## Licence
 
-Hardware projektu má stejnou licenci jako hardware projektu `cyberbrick_sound` (rozhodnuto 30. 11. 2026):
+Hardware projektu má stejnou licenci jako hardware projektu `CyberBrickSound` (rozhodnuto 30. 11. 2026):
 
 **CERN Open Hardware Licence Version 2 - Strongly Reciprocal (CERN-OHL-S-2.0)**, plné znění v [LICENSE_HARDWARE](LICENSE_HARDWARE).
 
@@ -40,7 +40,7 @@ Pod touto licencí jsou podklady pro výrobu tištěných dílů: Fusion skripty
 
 Cizí podklady si nechávají vlastní licenci:
 - CAD modulů od Bambu (`podklady/cad/`, stahuje se, není v gitu) a sítě z něj odvozené (`fusion/common/moduly/*.stl`, nejsou v gitu, vyrobí je `scripts/prepare_modules.py`) podléhají podmínkám Bambu Lab;
-- podklady zvukového modulu převzaté z `cyberbrick_sound` (`podklady/sound/`) zůstávají pod CERN-OHL-S-2.0.
+- podklady zvukového modulu převzaté z `CyberBrickSound` (`podklady/sound/`) zůstávají pod CERN-OHL-S-2.0.
 
 Licence pomocných skriptů v `scripts/` a dokumentace zatím není určená.
 

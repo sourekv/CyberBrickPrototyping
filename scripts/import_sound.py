@@ -1,7 +1,7 @@
-"""Prevezme podklady zvukoveho modulu z projektu cyberbrick_sound do podklady/sound/.
+"""Prevezme podklady zvukoveho modulu z projektu CyberBrickSound do podklady/sound/.
 
-Projekt cyberbrick_sound se hleda ve vedlejsi slozce (../cyberbrick_sound), jinou cestu jde zadat:
-    python scripts/import_sound.py [cesta/k/cyberbrick_sound] [--no-3d]
+Projekt CyberBrickSound se hleda ve vedlejsi slozce (../CyberBrickSound), jinou cestu jde zadat:
+    python scripts/import_sound.py [cesta/k/CyberBrickSound] [--no-3d]
 
 Zapise (soubory v podklady/sound se rucne neupravuji, po zmene stitu nebo ozvucnice staci skript spustit
 znovu a zmeny jsou videt v git diff):
@@ -10,7 +10,7 @@ znovu a zmeny jsou videt v git diff):
                     a z nich deska ESP32-S3-Zero s USB-C; s 3D exportem i vysky soucastek nad deskou a pod ni
   speaker_box.json  z hardware/speaker_box/speaker_box.scad: rozmery ozvucnice 15 a 30 ml, vicko, otvor
                     pro kabel (stejne vzorce jako v OpenSCAD)
-  SOURCE.md         odkud podklady jsou, hash commitu cyberbrick_sound, datum, licence
+  SOURCE.md         odkud podklady jsou, hash commitu CyberBrickSound, datum, licence
   *.stl             jen lokalne (git je ignoruje): stit z KiCadu (kicad-cli, modely .step), ozvucnice a vicko
                     zkopirovane z hardware/speaker_box
 
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "podklady" / "sound"
 KICAD = Path(os.environ.get("KICAD_DIR", r"C:\Program Files\KiCad"))
 
-# ESP32-S3-Zero (Waveshare) and its sockets: values of cyberbrick_sound tools/shield_layout.py
+# ESP32-S3-Zero (Waveshare) and its sockets: values of CyberBrickSound tools/shield_layout.py
 ZERO_W, ZERO_H, ZERO_T = 18.0, 23.5, 1.0      # board of the Zero (thickness approximate)
 SOCKET_H = 8.5                                 # female header body height
 USB_W, USB_H, USB_OVER = 9.0, 3.3, 1.0         # USB-C receptacle: width, height, overhang past the board edge (approx.)
@@ -337,14 +337,14 @@ def source_md(src):
     lines = [
         "# Podklady zvukoveho modulu",
         "",
-        f"Prevzato skriptem `scripts/import_sound.py` dne {date.today().isoformat()} z projektu `cyberbrick_sound`"
+        f"Prevzato skriptem `scripts/import_sound.py` dne {date.today().isoformat()} z projektu `CyberBrickSound`"
         + (f" ({remote})" if remote else "") + ".",
         "",
         f"- commit `{h[:12]}` ({d}): {subj[0] if subj else ''}",
         "- zmeny ve slozce hardware oproti commitu: " + ("ano, pozor (prevzata je pracovni kopie)" if dirty else "zadne"),
         "- zdroje: `hardware/shield/shield.kicad_pcb`, `hardware/speaker_box/speaker_box.scad` a STL ozvucnice",
         "",
-        "Licence: hardware projektu cyberbrick_sound je pod **CERN-OHL-S-2.0** (strongly reciprocal), plne zneni",
+        "Licence: hardware projektu CyberBrickSound je pod **CERN-OHL-S-2.0** (strongly reciprocal), plne zneni",
         "v `LICENSE_HARDWARE` tohoto projektu. Prevzate rozmery a site zustavaji pod touto licenci.",
         "",
         "Soubory se rucne neupravuji: po zmene stitu nebo ozvucnice spustit skript znovu. Hodnoty, ktere v podkladech",
@@ -359,9 +359,9 @@ def source_md(src):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     do_3d = "--no-3d" not in sys.argv
-    src = Path(args[0]) if args else ROOT.parent / "cyberbrick_sound"
+    src = Path(args[0]) if args else ROOT.parent / "CyberBrickSound"
     if not (src / "hardware" / "shield" / "shield.kicad_pcb").exists():
-        sys.exit(f"Projekt cyberbrick_sound nenalezen: {src}")
+        sys.exit(f"Projekt CyberBrickSound nenalezen: {src}")
     OUT.mkdir(parents=True, exist_ok=True)
     shield = shield_data(src, do_3d)
     box = speaker_box_data(src)

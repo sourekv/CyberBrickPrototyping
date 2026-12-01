@@ -2,7 +2,7 @@
 
 Česky | [English](DEVELOPMENT_SPEC_EN.md)
 
-Stav 30. 11. 2026. Zadání pro další práci: přejmenování projektu, společný kód pro více výrobků, rozvoj dálkového ovladače a nový výrobek, platforma pro testování zvukového modulu z projektu `cyberbrick_sound`.
+Stav 30. 11. 2026. Zadání pro další práci: přejmenování projektu, společný kód pro více výrobků, rozvoj dálkového ovladače a nový výrobek, platforma pro testování zvukového modulu z projektu `CyberBrickSound`.
 
 ## Cíl
 
@@ -18,7 +18,7 @@ Stav 30. 11. 2026. Zadání pro další práci: přejmenování projektu, spole�
 - Ověřené jsou i zkušební díly Box AAA a Pozice se zvýšenými bloky (CableGap 4,5 mm).
 - Data modulů: `moduly/moduly.json`, `moduly/pozice.json` a zjednodušené sítě `moduly/*.stl`. Vyrábí je `scripts/prepare_modules.py` a `scripts/prepare_slot.py` z oficiálních CAD od Bambu (`scripts/download_cad.ps1`).
 
-**Zvukový modul** (projekt `cyberbrick_sound` v sousední složce `..\cyberbrick_sound`, samostatný git, licence hardware CERN-OHL-S-2.0):
+**Zvukový modul** (projekt `CyberBrickSound` v sousední složce `..\CyberBrickSound`, samostatný git, licence hardware CERN-OHL-S-2.0):
 
 - Štít rev A: deska 29 x 30 mm, čtyři díry 2,7 mm s roztečí 23,0 x 24,0 mm, 3 mm od okrajů. Je to **stejný půdorys a stejné díry jako štít přijímače XA004**.
 - Na štítu sedí v patici ESP32-S3-Zero (18 x 23,5 mm), celá sestava je vysoká asi 14 mm.
@@ -98,7 +98,7 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
 
 **Inspirace:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) na MakerWorld (autor hargo). Deska 100 x 100 mm pro všechny výstupní díly sady: nahoře čtyři serva nastojato s ukazateli na páčkách a vedle nich baterie, uprostřed dva LED huby s RGB LED v drážkách, dole dva motory 030 v držácích zasunutých do drážek, mezi nimi přijímač a vpravo vypínač. Přijímač a LED huby jsou v pouzdrech bez šroubů, kabely vede vodítko. Prohlédnuto 30. 11. 2026, soubory jsme nestahovali.
 
-**Účel:** zvukový modul běží na stole s přijímačem, reproduktorem a napájením, bez modelu. Platforma slouží k ladění firmwaru a zvukových sad, k měření odběru a k dlouhé zkoušce napájení (bod „Long power test with the motor running“ v `roadmap.md` projektu `cyberbrick_sound`).
+**Účel:** zvukový modul běží na stole s přijímačem, reproduktorem a napájením, bez modelu. Platforma slouží k ladění firmwaru a zvukových sad, k měření odběru a k dlouhé zkoušce napájení (bod „Long power test with the motor running“ v `roadmap.md` projektu `CyberBrickSound`).
 
 **Součásti a lůžka** (položky označené „k rozhodnutí“ ještě nejsou potvrzené):
 
@@ -141,7 +141,7 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
   - `LED` RGBW LED KB003: destička 6 x 6 x 1 mm, celkem 2,9 mm.
 
 - přijímač: oficiální CAD (`podklady/cad/cad_remote_control_receiver-xa003-xa004`), zpracovat `prepare_modules.py` do `fusion/common/moduly`;
-- štít zvukového modulu a ozvučnice: převezme je skript `scripts/import_sound.py` z projektu `cyberbrick_sound` do `podklady/sound/` (viz etapa 5).
+- štít zvukového modulu a ozvučnice: převezme je skript `scripts/import_sound.py` z projektu `CyberBrickSound` do `podklady/sound/` (viz etapa 5).
 
 **Postup:**
 
@@ -151,18 +151,18 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
 
 Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvučnice a napájení, kabely vedou v kanálech, USB-C a Boot/Reset jdou použít a modul hraje podle ovladače.
 
-## Etapa 5: propojení s projektem cyberbrick_sound
+## Etapa 5: propojení s projektem CyberBrickSound
 
-- V `cyberbrick_sound` se platforma uvede v `docs/roadmap.md` (test fixture) a v `hardware/README.md` jako odkaz na tento projekt, ne jako kopie.
-- Podklady převezme **kopírovací skript `scripts/import_sound.py`** (rozhodnuto 30. 11. 2026, místo git submodule). Skript načte projekt `cyberbrick_sound` ze sousední složky (`..\cyberbrick_sound`, jinou cestu jde zadat parametrem) a zapíše do `podklady/sound/`:
+- V `CyberBrickSound` se platforma uvede v `docs/roadmap.md` (test fixture) a v `hardware/README.md` jako odkaz na tento projekt, ne jako kopie.
+- Podklady převezme **kopírovací skript `scripts/import_sound.py`** (rozhodnuto 30. 11. 2026, místo git submodule). Skript načte projekt `CyberBrickSound` ze sousední složky (`..\CyberBrickSound`, jinou cestu jde zadat parametrem) a zapíše do `podklady/sound/`:
   - z `hardware/shield/shield.kicad_pcb`: obrys desky, díry a polohy a směry konektorů J1, J2, USB-C desky Zero a tlačítek Boot/Reset, uloží je jako `shield.json`;
   - export STEP štítu přes `kicad-cli` (jako `tools/make_shield_3d_kicad.py`), z něj STL pro ukázku osazení a výšky součástek nad deskou i pod ní;
   - z `hardware/speaker_box/`: rozměry ozvučnice ze `speaker_box.scad` (průměr, výšky 15 a 30 ml, víčko, poloha otvoru pro kabel) do `speaker_box.json` a STL ozvučnice a víčka;
-  - `SOURCE.md`: odkud podklady jsou, hash commitu `cyberbrick_sound`, datum převzetí a licence CERN-OHL-S-2.0.
+  - `SOURCE.md`: odkud podklady jsou, hash commitu `CyberBrickSound`, datum převzetí a licence CERN-OHL-S-2.0.
 - Převzatá data (`shield.json`, `speaker_box.json`, `SOURCE.md`) jsou v gitu tohoto projektu, takže projekt jde použít i bez sousední složky. Sítě STL štítu a ozvučnice jsou jen lokálně, jako všechny 3D modely (rozhodnuto 30. 11. 2026), a vyrobí je tentýž skript. Po změně štítu (rev B a další) nebo ozvučnice stačí skript spustit znovu a změny jsou vidět v `git diff`.
-- **Stav 30. 11. 2026:** `scripts/import_sound.py` je hotový. Převzal štít rev A (commit `9607f06` projektu `cyberbrick_sound`): deska 29 x 30 x 1,6 mm, díry 2,7 mm s roztečí 23 x 24 mm, J1 a USB-C desky Zero na horní straně, J2 na dolní, součástky štítu sahají 10,1 mm nad spodek desky a 1,5 mm pod něj. Zero leží v paticích 10,1 až 11,1 mm nad spodkem štítu. Tloušťka Zero, velikost USB-C a pás tlačítek Boot a Reset jsou typické hodnoty, ne údaje z podkladů. Ozvučnice: průměr 44,4 mm (závit 46,8 mm), výška 39,2 mm (15 ml) a 53,8 mm (30 ml), s víčkem o 10,3 mm víc.
-- Soubory v `podklady/sound/` se ručně neupravují. Hodnoty, které v `cyberbrick_sound` nejsou (například vůle), patří do PARAMS platformy, ne do převzatých souborů.
-- **Rozhodnuto 30. 11. 2026:** hardware tohoto projektu přebírá licenci hardwaru `cyberbrick_sound`, CERN-OHL-S-2.0 (`LICENSE_HARDWARE`, oddíl Licence v README). Licence skriptů a dokumentace zatím není určená.
+- **Stav 30. 11. 2026:** `scripts/import_sound.py` je hotový. Převzal štít rev A (commit `9607f06` projektu `CyberBrickSound`): deska 29 x 30 x 1,6 mm, díry 2,7 mm s roztečí 23 x 24 mm, J1 a USB-C desky Zero na horní straně, J2 na dolní, součástky štítu sahají 10,1 mm nad spodek desky a 1,5 mm pod něj. Zero leží v paticích 10,1 až 11,1 mm nad spodkem štítu. Tloušťka Zero, velikost USB-C a pás tlačítek Boot a Reset jsou typické hodnoty, ne údaje z podkladů. Ozvučnice: průměr 44,4 mm (závit 46,8 mm), výška 39,2 mm (15 ml) a 53,8 mm (30 ml), s víčkem o 10,3 mm víc.
+- Soubory v `podklady/sound/` se ručně neupravují. Hodnoty, které v `CyberBrickSound` nejsou (například vůle), patří do PARAMS platformy, ne do převzatých souborů.
+- **Rozhodnuto 30. 11. 2026:** hardware tohoto projektu přebírá licenci hardwaru `CyberBrickSound`, CERN-OHL-S-2.0 (`LICENSE_HARDWARE`, oddíl Licence v README). Licence skriptů a dokumentace zatím není určená.
 
 ## Otevřené otázky
 
