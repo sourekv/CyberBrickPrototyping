@@ -23,8 +23,8 @@ Holders (holders()):
     chamfer, fillet: cb_fusion.battery_beds is reused as it is);
   - speaker box: standing in a ring (no strap: it cannot hold a standing box), or lying in two
     saddles with the strap as for the battery;
-  - servo 9g: a block with a pocket for the body, the tabs on its top with screw holes, a window
-    for the cable;
+  - servo 9g: a block with a pocket for the body, the tabs lie on its top (no screw holes), the
+    slot for the cable open from the top down to the plate (decided 2026-12-01);
   - motor 030 standing: a tower, the can on a ledge, the end bell and the connector below it, a
     window at the bottom for the cable, the disc on the shaft above (always standing: the lying
     variant was dropped 2026-12-01);
@@ -234,8 +234,6 @@ def strapped(code, p):
 PCB_CODES = ("RX", "SND")
 POST_R = 2.8            # posts with a screw hole
 SEAT_MARGIN = 0.5       # free space under the lowest part of a PCB
-SERVO_HOLES = (13.36, 0.0)   # screw holes of the servo tabs (x, y) from the servo axis, from the CAD
-SERVO_HOLE_D = 1.6      # self tapping screw of the servo
 SERVO_CABLE_W = 5.0     # window for the servo cable in the block wall
 MOT_REAR = 10.7         # end bell and connector below the can of a standing motor
 MOT_LEDGE = 2.0         # ledge carrying the can
@@ -400,11 +398,9 @@ def holders(q, mods, p):
         J.append((("rect", bx0, by0, bx1, by1), H, top))
         px, py = 11.5 + c, m["h"] / 2 + c                          # body below the tabs, from the CAD
         C.append((("rect", x - px, y - py, x + px, y + py), H, top))
-        cz = top + m["cable"]["z"]                                  # the cable leaves the body there
-        C.append((("rect", x + px - 0.1, y - SERVO_CABLE_W / 2, bx1 + 0.1, y + SERVO_CABLE_W / 2),
-                  H, min(top - 4.0, cz + 3.5)))
-        for sx in (-1, 1):
-            out["holes"].append((x + sx * SERVO_HOLES[0], y + SERVO_HOLES[1], top, SERVO_HOLE_D))
+        # slot for the cable through the end wall, open from the top down to the plate: the servo
+        # goes in with its cable from above (decided 2026-12-01, no screw holes for the tabs)
+        C.append((("rect", x + px - 0.1, y - SERVO_CABLE_W / 2, bx1 + 0.1, y + SERVO_CABLE_W / 2), H, top))
         out["seat"] = top
     elif code == "MOT":
         t = motor_tower(q, mods, p)
