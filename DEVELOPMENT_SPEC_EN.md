@@ -126,7 +126,7 @@ A new script `fusion/CyberBrickReceiver` with its own `layout.py` (PARAMS, PREVI
 | SoundModules | 1 | number of sound modules, each with its own receiver; 0 = no sound module and no speaker box, one receiver only (decided 2026-12-01) |
 | SpeakerBox | 30 | speaker box: 30 ml, 15 ml, 0 = bare speaker without a box; only with a sound module |
 | Battery | 1 | 0 none (powered from USB), 1 = 14500 with a switch, 2 = AAA box |
-| Servos | 3 | number of servos, 1 to 4; with one sound module at most 3, as S4 is taken by the sound module (decided 2026-12-01); the settings window keeps the limit by the number of sound modules |
+| Servos | 3 | number of servos, 1 to 4; with one sound module at most 3, as S4 is taken by the sound module (decided 2026-12-01); the settings window moves 4 servos back to 3 when there is one sound module |
 | Motors | 2 | number of 030 motors in holders (M1, M2) |
 | LedHubs | 2 | number of LED hubs with RGB LEDs |
 | BoardThickness, RimHeight, RimWidth | 3, 6, 2.4 mm | thin base plate with a rim on top; the holders stand up from it |

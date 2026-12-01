@@ -119,7 +119,8 @@ DIALOG_GROUPS = [
 
 
 def dialog_limits(vals):
-    """Limits that depend on other values: the servos that can be connected (servo_count)."""
+    """Limits that depend on other values: the servos that can be connected (servo_count). The window
+    moves a value outside back (the spinner itself keeps DIALOG_LIMITS)."""
     return {"Servos": (1, max(1, min(4, 4 * receivers(vals) - _n(vals, "SoundModules"))))}
 
 

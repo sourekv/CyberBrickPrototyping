@@ -716,8 +716,9 @@ def add_dialog_inputs(inputs, vals, L, version):
             elif unit_ == "mm":
                 inp = ch.addValueInput(k, label, "mm", adsk.core.ValueInput.createByReal(v * K))
             else:
-                lo, hi = limits_of(L, vals).get(k, (0, 20))
-                v = min(hi, max(lo, int(round(v))))      # Fusion refuses a value outside the limits
+                lo, hi = L.DIALOG_LIMITS.get(k, (0, 20))           # fixed while the window is open
+                dlo, dhi = limits_of(L, vals).get(k, (lo, hi))     # dependent limit: the start value
+                v = min(dhi, max(dlo, int(round(v))))      # Fusion refuses a value outside the limits
                 inp = ch.addIntegerSpinnerCommandInput(k, label, lo, hi, 1, v)
             inp.tooltip = comment
 
@@ -744,7 +745,8 @@ def update_limits(inputs, L):
             inp.value = hi
         if inp.value < lo:
             inp.value = lo
-        inp.minimumValue, inp.maximumValue = lo, hi
+        # the spinner limits cannot be changed while the window is open (read-only in the API): the
+        # spinner keeps L.DIALOG_LIMITS and a value outside the dependent limit is moved back here
 
 
 def choice_index(L, k, v):
