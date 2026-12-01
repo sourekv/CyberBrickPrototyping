@@ -115,7 +115,7 @@ Nový skript `fusion/CyberBrickReceiver` s vlastním `layout.py` (PARAMS, PREVIE
 **Rozložení a kabely:**
 
 - Kabel z J1 do S4 je krátký, pozice přijímače a zvukového modulu leží vedle sebe a konektory k sobě. Kabel z J2 do ozvučnice má nejvýš 20 cm (IC007).
-- Kabely vedou kanály jako na ovladači, napájecí kabel z vypínače do přijímače zespodu nebo dutinou pod moduly (CableGap).
+- Kabely leží na desce mezi držáky a vedou nejkratší cestou (rozhodnuto 1. 12. 2026, pojetí desky viz Postup bod 1).
 - USB-C desky Zero vede k okraji platformy, aby šel zapojit kabel bez sundání modulu. Boot/Reset musí jít stisknout.
 - Ozvučnice nesmí být zakrytá a nesmí přenášet chvění do desek. Rozhodnuto 1. 12. 2026: ozvučnice se od desky oddělí, materiál zatím není určený (možnosti v otevřených otázkách).
 
@@ -129,8 +129,9 @@ Nový skript `fusion/CyberBrickReceiver` s vlastním `layout.py` (PARAMS, PREVIE
 | Servos | 4 | počet serv 1 až 4; se zvukovým modulem nejvýš 3, protože S4 bere zvukový modul (rozhodnuto 1. 12. 2026) |
 | Motors | 2 | počet motorů 030 v držácích (M1, M2) |
 | LedHubs | 2 | počet LED hubů s RGB LED |
-| CableGap, BedRound, Clearance, ScrewHoleDiameter a ostatní z Výroby | jako ovladač | stejné hodnoty ověřené tiskem |
-| TestPiece | 1 | zkušební díly: pozice přijímače a tři kotouče motoru s dírou −0,1 / 0 / +0,1 mm |
+| BoardThickness, RimHeight, RimWidth | 3, 6, 2,4 mm | tenká základní deska s okrajem nahoře; držáky z ní vystupují |
+| Clearance, ScrewHoleDiameter, pásek a ostatní z Výroby | jako ovladač | stejné hodnoty ověřené tiskem |
+| TestPiece | 1 | zkušební díly: pozice přijímače, blok serva, držák motoru a tři kotouče motoru s dírou −0,1 / 0 / +0,1 mm |
 
 **Podklady:**
 
@@ -149,10 +150,11 @@ Nový skript `fusion/CyberBrickReceiver` s vlastním `layout.py` (PARAMS, PREVIE
 
 1. Náhled rozložení (`scripts/preview_layout.py` pro platformu) a schválení. **Stav 1. 12. 2026:** první návrh je hotový (`fusion/CyberBrickReceiver/layout.py`, `python scripts/preview_layout.py receiver`, obrázek `nahledy/rozlozeni_prijimac.png`). Řady odpředu: napájení, přijímač se zvukovým modulem a ozvučnicí, motory a LED huby, serva. Výchozí sestava má 138 x 175 mm s motory nastojato, s motory naležato 177 x 175 mm. Čeká na schválení.
    **Rozhodnuto 1. 12. 2026:** serva stojí ve vyvýšených blocích (`ServoBlockHeight` 18 mm, tělo pod úchyty má 16,3 mm), zbytek desky zůstává 10 mm. Ozvučnice v obou variantách, stojící i ležící (`SpeakerLying`), drží ji pásek se suchým zipem se stejnými otvory jako u baterie (`Strap`). Počet LED u hubu je volitelný 1 až 4 (`LedsPerHub`, LED jednoho hubu v mřížce 2 x 2).
-2. Zkušební díl pozice přijímače, tisk a zkouška se štítem i přijímačem. **Stav 1. 12. 2026:** Fusion skript `fusion/CyberBrickReceiver/CyberBrickReceiver.py` (verze 2026-12 a) staví obrys desky s pozicemi přijímače a zkušební díly. Pozice: deska přijímače nebo štítu leží na čtyřech rohových sloupcích `CableGap` nad horní plochou (kabel vede pod ní), jádro XA003 zasahuje do dutiny hluboké 6,7 mm, šrouby M2,5 do sloupků; sloupky mají od jádra odstup 0,9 mm. Kotouče: tři kusy s dírou `DiscHole` −0,1 / 0 / +0,1 mm, označené 1 / 2 / 3 výstupky u okraje, tisk naplocho nábojem nahoru. Ověřeno bez Fusion (`scripts/trace_fusion.py receiver`), čeká na spuštění ve Fusion a zkušební tisk. Lůžka baterie, ozvučnice, serv, motorů a LED přijdou v další verzi.
+   **Rozhodnuto 1. 12. 2026 (pojetí desky, varianta C):** deska přijímače je tenká základní deska (`BoardThickness` 3 mm) s okrajem nahoře po obvodu (`RimHeight` 6 mm, `RimWidth` 2,4 mm). Vše, co drží díly, z desky vystupuje nahoru, nic se do ní nezahlubuje, takže kabely leží na desce mezi držáky. Délky kabelů neznáme, proto mají vést nejkratší cestou: rozložení je co nejkompaktnější (`ModuleGap` 5 mm, `RowGap` 6 mm), přijímač je v prostřední řadě. Držáky (`holders()` v `layout.py`): přijímač a štít na čtyřech sloupcích 11,2 mm nad deskou (jádro XA003 pod deskou), vypínač na sloupku se šroubem a dvou podpěrách, baterie mezi nízkými stěnami (`BatteryWall` 6 mm) s dorazem na konci bez vývodů, ozvučnice v prstenci nebo naležato ve dvou sedlech, servo v bloku (`ServoBlockHeight` 17 mm nad deskou) s kapsou, dírami pro šrouby úchytů (±13,4 mm podle CAD) a oknem pro kabel, motor nastojato ve věži (`MotorBlockHeight` 31 mm: pod plechovkou zadní víčko a konektor 10,7 mm, plechovka na římse, okno pro kabel dopředu), naležato na podstavci 7 mm pod obloukem (kotouč 1 mm nad deskou, štěrbina v desce odpadá), LED hub na dvou podložkách se šroubem, LED v nízkém rámečku s mezerou pro kabel. Pásek přes baterii a ozvučnici prochází dvěma otvory v desce vedle stěn a drážkou zespodu. Náhled řezu variant `python scripts/preview_receiver_concepts.py` (`nahledy/pojeti_desky.png`).
+2. Zkušební díl pozice přijímače, tisk a zkouška se štítem i přijímačem. **Stav 1. 12. 2026:** Fusion skript `fusion/CyberBrickReceiver/CyberBrickReceiver.py` (verze 2026-12 a) staví obrys desky s pozicemi přijímače a zkušební díly. Pozice: deska přijímače nebo štítu leží na čtyřech rohových sloupcích `CableGap` nad horní plochou (kabel vede pod ní), jádro XA003 zasahuje do dutiny hluboké 6,7 mm, šrouby M2,5 do sloupků; sloupky mají od jádra odstup 0,9 mm. Kotouče: tři kusy s dírou `DiscHole` −0,1 / 0 / +0,1 mm, označené 1 / 2 / 3 výstupky u okraje, tisk naplocho nábojem nahoru. Ověřeno bez Fusion (`scripts/trace_fusion.py receiver`), čeká na spuštění ve Fusion a zkušební tisk. Lůžka baterie, ozvučnice, serv, motorů a LED přijdou v další verzi. **Stav 1. 12. 2026, verze 2026-12 b:** skript staví celou desku podle pojetí C (tenká deska s okrajem a držáky) a zkušební díly pozice přijímače, bloku serva, držáku motoru a kotoučů; ověřeno bez Fusion (`trace_fusion.py receiver`, čtyři sestavy), čeká na spuštění ve Fusion a zkušební tisk.
 3. Celá platforma ve Fusion, kontrola `check_stl.py` a `check_thin_top.py`, tisk.
 
-Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvučnice a napájení, kabely vedou v kanálech, USB-C a Boot/Reset jdou použít a modul hraje podle ovladače.
+Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvučnice a napájení, kabely vedou po desce nejkratší cestou, USB-C a Boot/Reset jdou použít a modul hraje podle ovladače.
 
 ## Etapa 5: propojení s projektem CyberBrickSound
 

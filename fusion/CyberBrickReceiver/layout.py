@@ -6,19 +6,30 @@ The geometry shared with the other products is in fusion/common/cb_geometry.py.
 
 Board frame (mm): X = right, Y = away from the user, Z = up, bottom of the board Z = 0.
 
-The platform is built in rows, front (near the user) to back:
+Build (decided 2026-12-01, variant C): a thin base plate (BoardThickness) with a rim on top along
+the outline (RimHeight, RimWidth); everything that holds the parts stands up from the plate
+(holders), nothing is cut into it, so the cables lie on the plate between the holders by the
+shortest way (their lengths are not known: the layout is kept compact, the receiver in the middle).
+Holders (holders()):
+  - receiver XA003 + XA004 and the shield of the sound module (same outline and holes): four
+    posts with screw holes, the PCB high enough above the plate for the XA003 core;
+  - power switch XA007: a post with the screw hole and two support posts;
+  - battery 14500 / 3x AAA box: low walls along the long sides and an end stop, velcro strap
+    through two slots in the plate next to the walls and a groove on the bottom;
+  - speaker box: standing in a ring, or lying in two saddles; strap as for the battery;
+  - servo 9g: a block with a pocket for the body, the tabs on its top with screw holes, a window
+    for the cable;
+  - motor 030 standing: a tower, the can on a ledge, the end bell and the connector below it, a
+    window at the bottom for the cable, the disc on the shaft above; lying: a pedestal and an arch;
+  - LED hub XA006: two pads with the screw hole; LED KB003: a low frame with a gap for the cable.
+
+Rows front (near the user) to back:
   1. power: battery 14500 with the switch XA007, or the 3x AAA box (Battery);
-  2. receiver: always at least one receiver XA003 + XA004 (RX); per sound module (SoundModules,
-     0 = none) its own receiver and the shield of the
-     sound module (SND) side by side on the same kind of bed ("receiver position", the boards have
-     the same outline and holes), the speaker box (BOX) to the right of the shield;
-  3. motors 030 (Motors) lying in holders, LED hubs (LedHubs) each with its RGB LEDs (LedsPerHub);
-  4. servos 9g (Servos) standing, shaft up, each in a raised block (ServoBlockHeight) with a pocket
-     for the body, the tabs on the top face of the block.
-The battery and the speaker box (standing or lying, SpeakerLying) are held by a velcro strap
-through two slots, as the battery on the remote (Strap). With a sound module on S4 only
-     A receiver has S1..S4; a sound module takes S4 of its receiver, so 1 to 4 servos without the
-     sound module and 1 to 3 with it (Servos is limited to what can be connected).
+  2. receiver: always at least one receiver (RX); per sound module (SoundModules, 0 = none) its own
+     receiver, the shield of the sound module (SND) and the speaker box (BOX) to the right;
+  3. motors 030 (Motors), LED hubs (LedHubs) each with its LEDs (LedsPerHub);
+  4. servos 9g (Servos): a receiver has S1..S4, a sound module takes S4 of its receiver, so 1 to 4
+     servos without the sound module and 1 to 3 with it.
 Each row is centred; the board is the bounding rectangle grown by EdgeMargin.
 
 What to edit here: PARAMS (defaults of a new design).
@@ -33,14 +44,14 @@ from cb_geometry import BATTERY_CODES, bed_size, defaults_of, dialog_groups_of
 PARAMS = {        # name: (default, unit, comment)
     "SoundModules": (1, "", "Pocet zvukovych modulu, kazdy s vlastnim prijimacem (0 = bez zvukoveho modulu a ozvucnice, jen jeden prijimac)"),
     "SpeakerBox": (30, "ml", "Ozvucnice: 30 nebo 15 ml, 0 = jen reproduktor bez ozvucnice"),
-    "SpeakerLying": (0, "", "Ozvucnice: 0 = stoji (reproduktor nahoru), 1 = lezi v kolebce"),
+    "SpeakerLying": (0, "", "Ozvucnice: 0 = stoji v prstenci (reproduktor nahoru), 1 = lezi ve dvou sedlech"),
     "Battery": (1, "", "Napajeni: 0 = zadne (z USB), 1 = 14500 7,4 V PC003 s vypinacem XA007, 2 = box 3x AAA XA012"),
     "Servos": (4, "", "Pocet serv 9g, 1 az 4; se zvukovym modulem nejvys 3 (S4 bere zvukovy modul)"),
     "Motors": (2, "", "Pocet motoru 030 v drzacich (M1, M2)"),
     "LedHubs": (2, "", "Pocet LED hubu XA006"),
     "LedsPerHub": (1, "", "Pocet RGBW LED KB003 u kazdeho hubu (1 az 4)"),
-    "MotorStanding": (1, "", "Motor 030: 1 = stoji ve vyvysenem bloku hrideli nahoru, kotouc je vodorovne nahore; 0 = lezi na plosce"),
-    "MotorBlockHeight": (20.5, "mm", "Vyska bloku motoru nastojato (od spodku desky): plechovka 18,6 mm + vule + dno, vyvody vedou dnem do kanalu"),
+    "MotorStanding": (1, "", "Motor 030: 1 = stoji ve vezi hrideli nahoru, kotouc je vodorovne nahore; 0 = lezi na podstavci pod obloukem"),
+    "MotorBlockHeight": (31.0, "mm", "Vyska veze motoru nastojato nad deskou: pod plechovkou je zadni vicko a konektor (10,7 mm) a rimsa 2 mm, plechovka 18,6 mm"),
     "DiscDiameter": (24.0, "mm", "Kotouc na hrideli motoru: prumer"),
     "DiscThickness": (1.2, "mm", "Kotouc: tloustka"),
     "DiscHubDiameter": (4.5, "mm", "Kotouc: prumer naboje"),
@@ -49,51 +60,49 @@ PARAMS = {        # name: (default, unit, comment)
     "DiscArms": (3, "", "Kotouc: pocet spiralovych prorezu (smer otaceni)"),
     "DiscSlot": (1.6, "mm", "Kotouc: sirka spiraloveho prorezu"),
     "DiscMark": (1, "", "Kotouc: 1 = jeden zarez na obvodu jako znacka pro mereni otacek"),
-    "LedGap": (3.0, "mm", "Mezera mezi luzky LED jednoho hubu (mrizka az 2 x 2)"),
-    "ServoBlockHeight": (18.0, "mm", "Vyska vyvyseneho bloku pro servo nastojato (od spodku desky): telo serva pod uchyty ma 16,3 mm, deska je tenci"),
-    "ServoBlockWall": (2.4, "mm", "Stena bloku serva kolem kapsy pro telo"),
-    "Strap": (1, "", "1 = pasek se suchym zipem pres baterii a ozvucnici: dva otvory vedle luzka a drazka zespodu (jako u ovladace)"),
+    "LedGap": (3.0, "mm", "Mezera mezi rameckami LED jednoho hubu (mrizka az 2 x 2)"),
+    "ServoBlockHeight": (17.0, "mm", "Vyska bloku serva nad deskou: telo serva pod uchyty ma 16,3 mm"),
+    "HolderWall": (2.4, "mm", "Stena drzaku (blok serva, vez motoru, steny baterie, prstenec a sedla ozvucnice)"),
+    "BatteryWall": (6.0, "mm", "Vyska sten u baterie a prstence ozvucnice nad deskou"),
+    "Strap": (1, "", "1 = pasek se suchym zipem pres baterii a ozvucnici: dva otvory v desce vedle sten a drazka zespodu"),
     "StrapWidth": (14.0, "mm", "Sirka pasku se suchym zipem (otvor je o 1 mm delsi)"),
     "StrapSlot": (2.0, "mm", "Sirka otvoru pro pasek"),
     "StrapDepth": (1.5, "mm", "Hloubka drazky pro pasek na spodku desky"),
-    "BatteryChamfer": (1.0, "mm", "Zkoseni horni hrany luzka baterie a otvoru pro pasek (0 = bez)"),
-    "StrapRound": (0.8, "mm", "Zaobleni hrany, pres kterou se pasek ohyba do drazky (0 = bez)"),
-    "BoardThickness": (10.0, "mm", "Tloustka desky"),
-    "FloorThickness": (1.2, "mm", "Nejmensi tloustka dna pod dutinami"),
-    "CableGap": (4.5, "mm", "Mezera pod deskami prijimace a stitu pro kabel"),
+    "BoardThickness": (3.0, "mm", "Tloustka zakladni desky"),
+    "RimHeight": (6.0, "mm", "Vyska okraje desky nad deskou (0 = bez okraje)"),
+    "RimWidth": (2.4, "mm", "Sirka okraje desky"),
     "Clearance": (0.3, "mm", "Vule kolem desek plosnych spoju a dilu"),
-    "BedRound": (3.0, "mm", "Zaobleni vnejsich rohu luzek"),
     "ScrewHoleDiameter": (2.2, "mm", "Prumer diry pro sroub M2,5 (rezani zavitu do plastu)"),
     "ScrewHoleDepth": (6.0, "mm", "Hloubka diry pro sroub"),
-    "ModuleGap": (7.0, "mm", "Mezera mezi luzky (vede v ni kanal pro kabely)"),
-    "RowGap": (10.0, "mm", "Mezera mezi radami (kanal pro kabely napric deskou)"),
-    "EdgeMargin": (5.0, "mm", "Okraj desky kolem luzek"),
+    "ModuleGap": (5.0, "mm", "Mezera mezi drzaky v rade (kabely co nejkratsi)"),
+    "RowGap": (6.0, "mm", "Mezera mezi radami (kabely co nejkratsi)"),
+    "EdgeMargin": (5.0, "mm", "Okraj desky kolem drzaku (vcetne okraje RimWidth)"),
     "EdgeChamfer": (1.0, "mm", "Zkoseni horni a spodni obvodove hrany desky (0 = bez zkoseni)"),
     "ShowModules": (1, "", "Ukazka osazeni: 0 = jen deska, 1 = zjednodusene meshe"),
-    "TestPiece": (1, "", "Zkusebni dily vedle desky: 0 = zadne, 1 = pozice prijimace a kotouce motoru (dira -0,1 / 0 / +0,1 mm)"),
+    "TestPiece": (1, "", "Zkusebni dily vedle desky: 0 = zadne, 1 = pozice prijimace, blok serva, drzak motoru a kotouce motoru (dira -0,1 / 0 / +0,1 mm)"),
 }
 
 DIALOG_LABELS = {
     "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice", "SpeakerLying": "Ozvučnice leží",
     "Battery": "Napájení", "Servos": "Serva", "Motors": "Motory 030", "LedHubs": "LED huby",
-    "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "ServoBlockWall": "Stěna bloku serva",
+    "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "HolderWall": "Stěna držáků",
+    "BatteryWall": "Výška stěn u baterie a ozvučnice",
     "Strap": "Pásek přes baterii a ozvučnici", "StrapWidth": "Šířka pásku", "StrapSlot": "Šířka otvoru pro pásek",
-    "StrapDepth": "Hloubka drážky pro pásek", "BatteryChamfer": "Zkosení lůžka baterie",
-    "StrapRound": "Zaoblení hrany pro pásek", "MotorStanding": "Motor nastojato (kotouč nahoře)",
-    "MotorBlockHeight": "Výška bloku motoru", "DiscDiameter": "Průměr kotouče", "DiscThickness": "Tloušťka kotouče",
+    "StrapDepth": "Hloubka drážky pro pásek", "MotorStanding": "Motor nastojato (kotouč nahoře)",
+    "MotorBlockHeight": "Výška věže motoru", "DiscDiameter": "Průměr kotouče", "DiscThickness": "Tloušťka kotouče",
     "DiscHubDiameter": "Průměr náboje kotouče", "DiscHubLength": "Délka náboje kotouče",
     "DiscHole": "Díra kotouče na hřídel", "DiscArms": "Spirálové průřezy kotouče", "DiscSlot": "Šířka průřezu",
-    "DiscMark": "Zářez na obvodu kotouče", "LedGap": "Mezera mezi LED", "ShowModules": "Ukázka osazení", "TestPiece": "Zkušební díly",
-    "BoardThickness": "Tloušťka desky", "FloorThickness": "Nejmenší tloušťka dna",
-    "CableGap": "Mezera pro kabel pod moduly", "Clearance": "Vůle kolem desek",
-    "BedRound": "Zaoblení rohů lůžek", "ScrewHoleDiameter": "Díra pro šroub M2,5",
-    "ScrewHoleDepth": "Hloubka díry pro šroub", "ModuleGap": "Mezera mezi lůžky",
-    "RowGap": "Mezera mezi řadami", "EdgeMargin": "Okraj desky", "EdgeChamfer": "Zkosení obvodu desky",
+    "DiscMark": "Zářez na obvodu kotouče", "LedGap": "Mezera mezi LED", "ShowModules": "Ukázka osazení",
+    "TestPiece": "Zkušební díly", "BoardThickness": "Tloušťka desky", "RimHeight": "Výška okraje desky",
+    "RimWidth": "Šířka okraje desky", "Clearance": "Vůle kolem desek",
+    "ScrewHoleDiameter": "Díra pro šroub M2,5", "ScrewHoleDepth": "Hloubka díry pro šroub",
+    "ModuleGap": "Mezera mezi držáky", "RowGap": "Mezera mezi řadami", "EdgeMargin": "Okraj desky",
+    "EdgeChamfer": "Zkosení obvodu desky",
 }
 DIALOG_CHOICES = {
     "Battery": ["žádné (USB)", "14500 7,4 V s vypínačem", "box 3x AAA (vypínač vestavěný)"],
     "ShowModules": ["ne, jen deska", "zjednodušené meshe"],
-    "TestPiece": ["žádné", "pozice přijímače a kotouče motoru"],
+    "TestPiece": ["žádné", "přijímač, servo, motor a kotouče"],
     "SpeakerBox": ["žádná (jen reproduktor)", "15 ml", "30 ml"],
 }
 DIALOG_CHOICE_VALUES = {"SpeakerBox": [0, 15, 30]}     # the items stand for these values, not 0, 1, 2
@@ -104,8 +113,7 @@ DIALOG_GROUPS = [
     ("Sestava", True, ["SoundModules", "SpeakerBox", "SpeakerLying", "Battery", "Servos", "Motors",
                        "MotorStanding", "LedHubs", "LedsPerHub", "ShowModules", "TestPiece"]),
     ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
-                                                "StrapDepth", "BatteryChamfer", "EdgeChamfer", "BedRound",
-                                                "StrapRound", "DiscHole"]),
+                                                "StrapDepth", "EdgeChamfer", "DiscHole"]),
     ("Rozměry a tvar (měnit jen výjimečně)", False, []),
 ]
 
@@ -138,6 +146,7 @@ def extra_mods(sound_dir=SOUND_DIR):
     for ml, b in box["boxes_ml"].items():
         mods[f"BOX{ml}"] = {"label": f"Ozvucnice {ml} ml", "kind": "speaker", "d": b["outer_d"],
                             "thread_d": b["thread_d"], "cap_d": box["cap"]["d"], "len": b["with_cap_h"],
+                            "body_len": b["total_h"],
                             "w": box["cap"]["d"], "h": box["cap"]["d"], "below": 0.0, "above": b["with_cap_h"],
                             "holes": []}
     return mods
@@ -159,12 +168,17 @@ def receivers(p):
     return max(1, _n(p, "SoundModules"))
 
 
+def motor_standing(p):
+    return int(round(p.get("MotorStanding", 0))) == 1
+
+
 def item_size(code, mods, p, turn=False):
-    """(w, h) of the bed of an item, in the board frame."""
+    """(w, h) of the bed of an item (the part with its clearance), in the board frame."""
     c = p["Clearance"]
     if code.startswith("LEDG"):              # the LEDs of one hub: a grid of up to 2 x 2
         n = int(code[4:])
         w, h = bed_size(mods["LED"], p)
+        w, h = w + 2 * LED_WALL, h + 2 * LED_WALL
         cols, rws = min(n, 2), (n + 1) // 2
         return cols * w + (cols - 1) * p["LedGap"], rws * h + (rws - 1) * p["LedGap"]
     m = mods[code]
@@ -186,37 +200,275 @@ def item_size(code, mods, p, turn=False):
 
 
 STRAPPED = ("BAT", "AAA", "BOX15", "BOX30")      # held by the velcro strap
+PCB_CODES = ("RX", "SND")
+POST_R = 2.8            # posts with a screw hole
+SUPPORT_R = 1.5         # support posts without a hole
+SEAT_MARGIN = 0.5       # free space under the lowest part of a PCB
+SERVO_HOLES = (13.36, 0.0)   # screw holes of the servo tabs (x, y) from the servo axis, from the CAD
+SERVO_HOLE_D = 1.6      # self tapping screw of the servo
+SERVO_CABLE_W = 5.0     # window for the servo cable in the block wall
+MOT_REAR = 10.7         # end bell and connector below the can of a standing motor
+MOT_LEDGE = 2.0         # ledge carrying the can
+MOT_PEDESTAL = 7.0      # lying motor: the disc (r 12) needs the shaft this high above the plate
+LED_WALL = 1.2          # frame around an LED
+LED_FRAME_H = 2.0
+LED_CABLE_GAP = 3.0     # gap in the LED frame for the IDC cable
+HUB_PAD_H = 2.0         # pads under the LED hub
+SADDLE_W = 6.0          # saddle of a lying speaker box, along the box
 
 
-def servo_block(q, p):
-    """Raised block of a standing servo (x0, y0, x1, y1): the pocket for the body under the tabs
-    plus a wall; the tabs lie on its top face (ServoBlockHeight)."""
-    t = p["ServoBlockWall"]
-    return (q["x"] - q["w"] / 2 - t, q["y"] - q["h"] / 2 - t, q["x"] + q["w"] / 2 + t, q["y"] + q["h"] / 2 + t)
+def battery_wall_side(code, mods):
+    """End of the battery bed closed by the end stop: the end away from the wires."""
+    return -1 if mods[code].get("wire_side", "+x") == "+x" else 1
 
 
-def motor_standing(p):
-    return int(round(p.get("MotorStanding", 0))) == 1
+def envelope_pad(code, p, mods):
+    """(x, y) the item takes beyond its bed: walls, the disc of a motor, the strap slots."""
+    wall = p["HolderWall"]
+    strap = p["StrapSlot"] if strap_on(p) else 0.0
+    if code == "SRV":
+        return wall, wall
+    if code == "MOT":
+        c = p["Clearance"]
+        can = mods["MOT"]["can"]
+        half = p["DiscDiameter"] / 2 + 1.0           # the disc needs 1 mm free around it
+        if motor_standing(p):
+            return (max(wall, half - (can["d"] / 2 + c)), max(wall, half - (can["flats"] / 2 + c)))
+        return 0.0, max(wall, half - (can["d"] / 2 + c))
+    if code in ("BAT", "AAA"):
+        return wall, wall + strap
+    if code in STRAPPED:
+        return 0.0, strap
+    return 0.0, 0.0
 
 
-def motor_disc_slot(q, mods, p):
-    """Lying motor: the upright disc in front of the motor and the slot in the board it dips into.
-    Returns {"disc": (x0, x1, y0, y1), "slot": (x0, y0, x1, y1), "depth": mm below the top face};
-    the motor lies on a flat on the top face, the shaft axis is flats / 2 above it."""
-    m = mods["MOT"]
-    face = q["x"] + q.get("mx", 0.0) + m["w"] / 2           # front face of the can (shaft at +x)
-    x0 = face + 1.0 + p["DiscHubLength"]                     # hub 1 mm in front of the face
-    x1 = x0 + p["DiscThickness"]
-    R = p["DiscDiameter"] / 2
-    depth = max(0.0, R + 1.0 - m["can"]["flats"] / 2)
-    return {"disc": (x0, x1, q["y"] - R, q["y"] + R), "depth": depth,
-            "slot": (x0 - 1.0, q["y"] - R - 1.0, x1 + 1.0, q["y"] + R + 1.0)}
+def item_strap(q, p, mods=None):
+    """Velcro strap across a battery or speaker box (along Y): two slots through the plate just
+    outside the walls of the bed and the groove on the bottom joining them.
+    Returns (slots, groove) or ([], None)."""
+    if not strap_on(p) or q["code"] not in STRAPPED:
+        return [], None
+    x = q["x"]
+    if q["code"].startswith("BOX") and int(round(p.get("SpeakerLying", 0))) and mods:
+        x = q["x"] - q["w"] / 2 + mods[q["code"]]["body_len"] / 2     # across the middle of the body
+    y0, y1 = q["y"] - q["h"] / 2, q["y"] + q["h"] / 2
+    if q["code"] in ("BAT", "AAA"):
+        y0, y1 = y0 - p["HolderWall"], y1 + p["HolderWall"]
+    hl = (p["StrapWidth"] + 1.0) / 2
+    t = p["StrapSlot"]
+    slots = [(x - hl, y1, x + hl, y1 + t), (x - hl, y0 - t, x + hl, y0)]
+    return slots, (x - hl, y0 - t, x + hl, y1 + t)
+
+
+def receiver_seat(mods, p):
+    """Height of the bottom of the receiver PCBs: the XA003 core (10.7 mm below) above the plate."""
+    below = max(mods[k]["below"] for k in PCB_CODES if k in mods)
+    return p["BoardThickness"] + below + SEAT_MARGIN
+
+
+def can_shape(x, y, p, mods, n=48):
+    """Pocket for the can of a standing motor seen from above: circle d / 2 + c cut by the flats."""
+    c = p["Clearance"]
+    can = mods["MOT"]["can"]
+    r, f = can["d"] / 2 + c, can["flats"] / 2 + c
+    a = math.asin(min(1.0, f / r))
+    pts = []
+    for a0, a1 in ((-a, a), (math.pi - a, math.pi + a)):       # the round sides at +x and -x
+        for i in range(n // 2 + 1):
+            t = a0 + (a1 - a0) * i / (n // 2)
+            pts.append((x + r * math.cos(t), y + r * math.sin(t)))
+    return pts
+
+
+def motor_tower(q, mods, p):
+    """Standing motor: heights of the tower above the bottom of the board."""
+    H = p["BoardThickness"]
+    top = H + p["MotorBlockHeight"]
+    ledge = top - (mods["MOT"]["w"] - 0.5)          # the can sticks out 0.5 mm, the disc hub above it
+    return {"top": top, "ledge": ledge, "short": H + MOT_REAR + MOT_LEDGE - ledge}
 
 
 def motor_block(q, p):
-    """Raised block of a standing motor (x0, y0, x1, y1): pocket for the can plus the wall."""
-    t = p["ServoBlockWall"]
+    """Outer rectangle of the holder of a standing motor (x0, y0, x1, y1)."""
+    t = p["HolderWall"]
     return (q["x"] - q["w"] / 2 - t, q["y"] - q["h"] / 2 - t, q["x"] + q["w"] / 2 + t, q["y"] + q["h"] / 2 + t)
+
+
+def servo_block(q, p):
+    """Outer rectangle of the servo block (x0, y0, x1, y1)."""
+    return motor_block(q, p)
+
+
+def motor_disc(q, mods, p):
+    """Lying motor: the upright disc in front of the can (x0, x1, y0, y1) and the shaft height."""
+    m = mods["MOT"]
+    face = q["x"] + q.get("mx", 0.0) + m["w"] / 2           # front face of the can (shaft at +x)
+    x0 = face + 1.0 + p["DiscHubLength"]
+    R = p["DiscDiameter"] / 2
+    return {"disc": (x0, x0 + p["DiscThickness"], q["y"] - R, q["y"] + R),
+            "axis": p["BoardThickness"] + MOT_PEDESTAL + m["can"]["flats"] / 2}
+
+
+def rot(dx, dy, turn):
+    """Offset in the module frame to the board frame (turned by 90 degrees as the preview mesh)."""
+    return (dy, -dx) if turn else (dx, dy)
+
+
+def holders(q, mods, p):
+    """Everything printed for one placed item, standing on the plate (Z = BoardThickness):
+    {"join": [(shape, z0, z1)], "cut": [(shape, z0, z1)], "holes": [(x, y, z_top, d)],
+     "yz": [(x0, x1, [(y, z)])] (saddles drawn across Y, extruded along X), "seat": z of the part}.
+    shape = ("rect", x0, y0, x1, y1) | ("circle", x, y, r) | ("poly", [(x, y)]).
+    The cuts only open pockets inside the holder's own joins (or go through the plate for the strap)."""
+    code = q["code"]
+    H = p["BoardThickness"]
+    c = p["Clearance"]
+    wall = p["HolderWall"]
+    x, y, w, h = q["x"], q["y"], q["w"], q["h"]
+    x0, y0, x1, y1 = x - w / 2, y - h / 2, x + w / 2, y + h / 2
+    out = {"join": [], "cut": [], "holes": [], "yz": [], "seat": H}
+    J, C = out["join"], out["cut"]
+    if code in PCB_CODES:
+        seat = receiver_seat(mods, p)
+        for hx, hy, _ in mods[code]["holes"]:
+            J.append((("circle", x + hx, y + hy, POST_R), H, seat))
+            out["holes"].append((x + hx, y + hy, seat, p["ScrewHoleDiameter"]))
+        out["seat"] = seat
+    elif code == "SW":
+        m = mods["SW"]
+        seat = H + m["below"] + SEAT_MARGIN
+        hx, hy, _ = m["holes"][0]
+        J.append((("circle", x + hx, y + hy, POST_R), H, seat))
+        out["holes"].append((x + hx, y + hy, seat, p["ScrewHoleDiameter"]))
+        sx = -m["w"] / 2 + 2.5 if hx > 0 else m["w"] / 2 - 2.5      # supports at the other end
+        for sy in (m["h"] / 2 - 2.5, -m["h"] / 2 + 2.5):
+            J.append((("circle", x + sx, y + sy, SUPPORT_R), H, seat))
+        out["seat"] = seat
+    elif code in ("BAT", "AAA"):
+        top = H + p["BatteryWall"]
+        J.append((("rect", x0, y1, x1, y1 + wall), H, top))
+        J.append((("rect", x0, y0 - wall, x1, y0), H, top))
+        if battery_wall_side(code, mods) < 0:
+            J.append((("rect", x0 - wall, y0 - wall, x0, y1 + wall), H, top))
+        else:
+            J.append((("rect", x1, y0 - wall, x1 + wall, y1 + wall), H, top))
+    elif code.startswith("BOX"):
+        m = mods[code]
+        r_in = m["d"] / 2 + c
+        if int(round(p.get("SpeakerLying", 0))):
+            # two saddles under the body, the cap (bigger) free of the plate
+            axis = H + m["cap_d"] / 2 + c + 1.0
+            R = r_in
+            zt = axis - 0.35 * R
+            half = R + wall
+            a = math.sqrt(max(0.0, R * R - (axis - zt) ** 2))
+            arc = [(-a + 2 * a * i / 24, 0.0) for i in range(25)]
+            arc = [(yy, axis - math.sqrt(max(0.0, R * R - yy * yy))) for yy, _ in arc]
+            prof = [(y - half, H), (y + half, H), (y + half, zt)] + \
+                   [(y + yy, zz) for yy, zz in reversed(arc)] + [(y - half, zt)]
+            bx0 = x0 + c
+            for sx in (bx0 + 4.0, bx0 + m["body_len"] - 4.0 - SADDLE_W):
+                out["yz"].append((sx, sx + SADDLE_W, prof))
+            out["seat"] = axis - R + c
+        else:
+            top = H + p["BatteryWall"]
+            J.append((("circle", x, y, r_in + wall), H, top))
+            C.append((("circle", x, y, r_in), H, top))
+    elif code == "SRV":
+        m = mods["SRV"]
+        top = H + p["ServoBlockHeight"]
+        bx0, by0, bx1, by1 = servo_block(q, p)
+        J.append((("rect", bx0, by0, bx1, by1), H, top))
+        px, py = 11.5 + c, m["h"] / 2 + c                          # body below the tabs, from the CAD
+        C.append((("rect", x - px, y - py, x + px, y + py), H, top))
+        cz = top + m["cable"]["z"]                                  # the cable leaves the body there
+        C.append((("rect", x + px - 0.1, y - SERVO_CABLE_W / 2, bx1 + 0.1, y + SERVO_CABLE_W / 2),
+                  H, min(top - 4.0, cz + 3.5)))
+        for sx in (-1, 1):
+            out["holes"].append((x + sx * SERVO_HOLES[0], y + SERVO_HOLES[1], top, SERVO_HOLE_D))
+        out["seat"] = top
+    elif code == "MOT" and motor_standing(p):
+        t = motor_tower(q, mods, p)
+        bx0, by0, bx1, by1 = motor_block(q, p)
+        J.append((("rect", bx0, by0, bx1, by1), H, t["top"]))
+        C.append((("poly", can_shape(x, y, p, mods)), t["ledge"], t["top"]))
+        C.append((("poly", can_shape(x, y, p, mods)), H, t["ledge"] - MOT_LEDGE))
+        C.append((("rect", x - 3.0, y - 5.5, x + 3.0, y + 5.5), t["ledge"] - MOT_LEDGE, t["ledge"]))
+        # window towards the front (the receiver row), for the cable from the connector
+        C.append((("rect", x - 4.0, by0 - 0.1, x + 4.0, y), H, t["ledge"] - MOT_LEDGE))
+        out["seat"] = t["ledge"]
+    elif code == "MOT":
+        m = mods["MOT"]
+        face = x + q.get("mx", 0.0) + m["w"] / 2
+        cx0, cx1 = face - m["w"], face
+        ped = H + MOT_PEDESTAL
+        yo = m["can"]["d"] / 2 + c
+        J.append((("rect", cx0, y - yo - wall, cx1, y + yo + wall), H, ped))
+        zc = ped + m["can"]["flats"] + c
+        mid = (cx0 + cx1) / 2
+        J.append((("rect", mid - 3.0, y - yo - wall, mid + 3.0, y + yo + wall), ped, zc + 1.6))
+        C.append((("rect", mid - 3.1, y - yo, mid + 3.1, y + yo), ped, zc))
+        out["seat"] = ped
+    elif code == "LH":
+        m = mods["LH"]
+        top = H + HUB_PAD_H
+        hx, hy, _ = m["holes"][0]
+        for dx, dy, r in ((hx, hy, POST_R), (-hx, hy, 2.0)):
+            ox, oy = rot(dx, dy, q.get("turn"))
+            J.append((("circle", x + ox, y + oy, r), H, top))
+        ox, oy = rot(hx, hy, q.get("turn"))
+        out["holes"].append((x + ox, y + oy, top, p["ScrewHoleDiameter"]))
+        out["seat"] = top
+    elif code == "LED":
+        top = H + LED_FRAME_H
+        J.append((("rect", x0 - LED_WALL, y0 - LED_WALL, x1 + LED_WALL, y1 + LED_WALL), H, top))
+        C.append((("rect", x0, y0, x1, y1), H, top))
+        C.append((("rect", x - LED_CABLE_GAP / 2, y0 - LED_WALL - 0.1, x + LED_CABLE_GAP / 2, y0), H, top))
+    slots, groove = item_strap(q, p, mods)
+    if groove:
+        for s in slots:
+            C.append((("rect",) + tuple(s), 0.0, H))
+        C.append((("rect",) + tuple(groove), 0.0, p["StrapDepth"]))
+    return out
+
+
+def rim_inner(poly, p):
+    """Inner outline of the rim: the board outline (rectangle with corners rounded by EdgeMargin)
+    moved inwards by RimWidth."""
+    xs = [a for a, _ in poly]
+    ys = [b for _, b in poly]
+    r = p["EdgeMargin"]
+    ri = r - p["RimWidth"]
+    x0, y0, x1, y1 = min(xs) + r, min(ys) + r, max(xs) - r, max(ys) - r
+    pts = []
+    for cx, cy, a0 in ((x1, y1, 0), (x0, y1, 90), (x0, y0, 180), (x1, y0, 270)):
+        for i in range(7):
+            a = math.radians(a0 + 15.0 * i)
+            pts.append((round(cx + ri * math.cos(a), 4), round(cy + ri * math.sin(a), 4)))
+    return pts
+
+
+TEST_NAMES = {"RX": "Pozice_prijimace", "SRV": "Blok_serva", "MOT": "Drzak_motoru", "DISC": "Kotouc"}
+DISC_STEPS = (-0.1, 0.0, 0.1)      # test discs: hole DiscHole + step
+
+
+def test_pieces(mods, p):
+    """Codes of the test pieces printed next to the board (TestPiece)."""
+    if not _n(p, "TestPiece"):
+        return []
+    return ["RX", "SRV", "MOT", "DISC"]
+
+
+def disc_hole_steps(p):
+    return [round(p["DiscHole"] + s, 3) for s in DISC_STEPS]
+
+
+def disc_marks(k, p):
+    """k small bumps (d 1 mm) near the rim opposite the notch: the number of the test disc (1 =
+    smallest hole), readable after printing. Returns [(x, y)] around the disc centre."""
+    r = p["DiscDiameter"] / 2 - 0.9
+    return [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in
+            (180.0 + 12.0 * (i - (k - 1) / 2) for i in range(k))]
 
 
 def disc_shapes(p, n=40):
@@ -255,91 +507,6 @@ def disc_shapes(p, n=40):
         r = R - nd if notch and (a < nw / 2 or a > 2 * math.pi - nw / 2) else R
         outline.append((r * math.cos(a), r * math.sin(a)))
     return {"outline": outline, "hole": p["DiscHole"], "hub": p["DiscHubDiameter"], "slots": slots}
-
-
-def envelope_pad(code, p, mods):
-    """(x, y) the item takes beyond its bed: the wall of the servo block, the disc of a motor,
-    the strap slots."""
-    if code == "SRV":
-        return p["ServoBlockWall"], p["ServoBlockWall"]
-    if code == "MOT":
-        c = p["Clearance"]
-        can = mods["MOT"]["can"]
-        half = p["DiscDiameter"] / 2 + 1.0           # the disc needs 1 mm free around it
-        if motor_standing(p):                       # block wall around the can, the disc on top
-            return (max(p["ServoBlockWall"], half - (can["d"] / 2 + c)),
-                    max(p["ServoBlockWall"], half - (can["flats"] / 2 + c)))
-        return 0.0, max(0.0, half - (can["d"] / 2 + c))   # upright disc in front of the motor
-    if code in STRAPPED and strap_on(p):
-        return 0.0, p["StrapSlot"]
-    return 0.0, 0.0
-
-
-def item_strap(q, p):
-    """Velcro strap across a battery or speaker box (along Y), as on the remote (cb_geometry
-    strap_rects): two slots next to the long sides of the bed and the groove on the bottom.
-    Returns (slots, groove) or ([], None)."""
-    if not strap_on(p) or q["code"] not in STRAPPED:
-        return [], None
-    x0, y0, x1, y1 = q["x"] - q["w"] / 2, q["y"] - q["h"] / 2, q["x"] + q["w"] / 2, q["y"] + q["h"] / 2
-    hl = (p["StrapWidth"] + 1.0) / 2
-    t = p["StrapSlot"]
-    ov = STRAP_INTO
-    slots = [(q["x"] - hl, y1 - ov, q["x"] + hl, y1 + t), (q["x"] - hl, y0 - t, q["x"] + hl, y0 + ov)]
-    return slots, (q["x"] - hl, y0 - t, q["x"] + hl, y1 + t)
-
-
-POST_R = 2.8          # corner posts of the receiver position, around the screw holes
-CAVITY_MARGIN = 0.5   # free space under the lowest part of the receiver
-PCB_CODES = ("RX", "SND")
-
-
-def receiver_bed(q, mods, p):
-    """Receiver position (the receiver XA003 + XA004 and the shield of the sound module have the same
-    outline and holes): the board lies on four corner posts CableGap above the top face, the cable
-    runs under it between the posts; the XA003 core hangs into a cavity in the board.
-    Returns {"cavity": (x0, y0, x1, y1), "depth": mm below the top face, "short": mm missing,
-    "posts": [(x, y)], "post_r", "seat": z of the bottom of the PCB, "holes": [(x, y)]}."""
-    m = mods[q["code"]]
-    c = p["Clearance"]
-    H = p["BoardThickness"]
-    below = max(mods[k]["below"] for k in PCB_CODES if k in mods)
-    need = max(0.0, below + CAVITY_MARGIN - p["CableGap"])
-    depth = min(need, H - p["FloorThickness"])
-    holes = [(q["x"] + x, q["y"] + y) for x, y, _ in m["holes"]]
-    cav = (q["x"] - m["w"] / 2 - c, q["y"] - m["h"] / 2 - c, q["x"] + m["w"] / 2 + c, q["y"] + m["h"] / 2 + c)
-    # each post: a circle around the hole joined with the square to the nearest cavity corner, so no
-    # thin gap stays between the post and the wall (0.9 mm from the XA003 core, scripts check)
-    corners = []
-    for hx, hy in holes:
-        cx = cav[0] if hx < q["x"] else cav[2]
-        cy = cav[1] if hy < q["y"] else cav[3]
-        corners.append((min(hx, cx), min(hy, cy), max(hx, cx), max(hy, cy)))
-    return {"cavity": cav, "depth": depth, "short": need - depth, "posts": holes, "post_r": POST_R,
-            "post_corners": corners, "seat": H + p["CableGap"], "holes": holes}
-
-
-TEST_NAMES = {"RX": "Pozice_prijimace", "DISC": "Kotouc"}
-DISC_STEPS = (-0.1, 0.0, 0.1)      # test discs: hole DiscHole + step
-
-
-def test_pieces(mods, p):
-    """Codes of the test pieces printed next to the board (TestPiece)."""
-    if not _n(p, "TestPiece"):
-        return []
-    return ["RX", "DISC"]
-
-
-def disc_hole_steps(p):
-    return [round(p["DiscHole"] + s, 3) for s in DISC_STEPS]
-
-
-def disc_marks(k, p):
-    """k small bumps (d 1 mm) near the rim opposite the notch: the number of the test disc (1 =
-    smallest hole), readable after printing. Returns [(x, y)] around the disc centre."""
-    r = p["DiscDiameter"] / 2 - 0.9
-    return [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in
-            (180.0 + 12.0 * (i - (k - 1) / 2) for i in range(k))]
 
 
 def rows(mods, p):
@@ -391,10 +558,11 @@ def layout(mods, p, test=None):
             q = {"code": code, "label": label, "x": x + ew / 2, "y": y + rh / 2, "w": w, "h": h, "turn": turn}
             if code.startswith("LEDG"):          # expand into the single LED beds
                 lw, lh = bed_size(mods["LED"], p)
+                fw, fh = lw + 2 * LED_WALL, lh + 2 * LED_WALL          # with the frame
                 for i in range(int(code[4:])):
                     placed.append({"code": "LED", "label": "LED", "turn": False, "w": lw, "h": lh,
-                                   "x": q["x"] - w / 2 + lw / 2 + (i % 2) * (lw + p["LedGap"]),
-                                   "y": q["y"] + h / 2 - lh / 2 - (i // 2) * (lh + p["LedGap"])})
+                                   "x": q["x"] - w / 2 + fw / 2 + (i % 2) * (fw + p["LedGap"]),
+                                   "y": q["y"] + h / 2 - fh / 2 - (i // 2) * (fh + p["LedGap"])})
                 x += ew + gap
                 continue
             if code == "MOT" and not motor_standing(p):   # origin = middle of the can, bed also holds shaft and leads

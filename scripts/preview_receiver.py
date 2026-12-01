@@ -1,4 +1,5 @@
-"""Nahled rozlozeni desky prijimace (stejny layout.py jako Fusion skript).
+"""Nahled rozlozeni desky prijimace shora (stejny layout.py a drzaky holders() jako Fusion skript):
+zluta = drzaky na desce, bila = kapsy, fialova = otvory pro pasek (carkovane drazka zespodu), modra = diry.
 Spousti ho scripts/preview_layout.py receiver. Vystup: nahledy/rozlozeni_prijimac.png - nekolik sestav."""
 import sys
 from pathlib import Path
@@ -28,65 +29,62 @@ def draw_mesh(ax, code, x, y, turn):
     ax.add_collection(PolyCollection(v + [x, y], facecolor="0.25", edgecolor="none", alpha=0.12))
 
 
+def shape_patch(s, **kw):
+    if s[0] == "rect":
+        x0, y0, x1, y1 = s[1:]
+        return plt.Rectangle((x0, y0), x1 - x0, y1 - y0, **kw)
+    if s[0] == "circle":
+        return plt.Circle((s[1], s[2]), s[3], **kw)
+    return plt.Polygon(s[1], closed=True, **kw)
+
+
 def draw(ax, title, over):
     p = L.defaults()
     p.update(over)
     placed, poly = L.layout(mods, p)
-    ax.fill(*zip(*poly), color="#f2c94c", alpha=0.6)
+    ax.fill(*zip(*poly), color="#f2c94c", alpha=0.35)
+    if p["RimHeight"] > 0:
+        ax.fill(*zip(*L.rim_inner(poly, p)), color="white", alpha=0.6)
+    H = p["BoardThickness"]
     for q in placed:
         code, x, y, w, h = q["code"], q["x"], q["y"], q["w"], q["h"]
         col = COLORS.get(code, "k")
-        slots, groove = L.item_strap(q, p)
-        for sx0, sy0, sx1, sy1 in slots:
-            ax.add_patch(plt.Rectangle((sx0, sy0), sx1 - sx0, sy1 - sy0, color="m", lw=0, zorder=3))
-        if groove:
-            gx0, gy0, gx1, gy1 = groove
-            ax.add_patch(plt.Rectangle((gx0, gy0), gx1 - gx0, gy1 - gy0, fill=False, color="m", lw=0.8, ls="--"))
-        if code == "SRV":
-            bx0, by0, bx1, by1 = L.servo_block(q, p)
-            ax.add_patch(plt.Rectangle((bx0, by0), bx1 - bx0, by1 - by0, color="#adb5bd", alpha=0.5, lw=0))
-        if code == "MOT" and L.motor_standing(p):      # block with the can, disc on top
-            bx0, by0, bx1, by1 = L.motor_block(q, p)
-            ax.add_patch(plt.Rectangle((bx0, by0), bx1 - bx0, by1 - by0, color="#adb5bd", alpha=0.5, lw=0))
-            ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color=col, lw=1))
+        hd = L.holders(q, mods, p)
+        for s, z0, z1 in hd["join"]:
+            ax.add_patch(shape_patch(s, color="#e0a800", alpha=0.75, lw=0))
+        for x0, x1, prof in hd["yz"]:
+            ys = [a for a, _ in prof]
+            ax.add_patch(plt.Rectangle((x0, min(ys)), x1 - x0, max(ys) - min(ys), color="#e0a800", alpha=0.75, lw=0))
+        for s, z0, z1 in hd["cut"]:
+            through = z0 <= 0.0 and z1 >= H          # strap slot through the plate
+            groove = z0 <= 0.0 and z1 < H
+            if groove:
+                ax.add_patch(shape_patch(s, fill=False, color="m", lw=0.8, ls="--"))
+            else:
+                ax.add_patch(shape_patch(s, color="m" if through else "white", lw=0, zorder=3 if through else 2))
+        for hx, hy, _, d in hd["holes"]:
+            ax.add_patch(plt.Circle((hx, hy), d / 2, color="b", zorder=4))
+        if code == "MOT" and L.motor_standing(p):        # the disc on top
             dsc = L.disc_shapes(p)
-            ax.plot(*zip(*[(x + a, y + b) for a, b in dsc["outline"]]), color="k", lw=0.8)
-            for s in dsc["slots"]:
-                ax.fill(*zip(*[(x + a, y + b) for a, b in s]), color="k", lw=0)
-            ax.text(x, y - p["DiscDiameter"] / 2 - 0.8, q["label"], ha="center", va="top", fontsize=6, color="r")
-            continue
-        if code == "MOT":                                # lying: upright disc in a slot of the board
-            ds = L.motor_disc_slot(q, mods, p)
-            sx0, sy0, sx1, sy1 = ds["slot"]
-            ax.add_patch(plt.Rectangle((sx0, sy0), sx1 - sx0, sy1 - sy0, color="white", ec="k", lw=0.6, zorder=3))
-            dx0, dx1, dy0, dy1 = ds["disc"]
+            ax.plot(*zip(*[(x + a, y + b) for a, b in dsc["outline"]]), color="k", lw=0.6)
+        elif code == "MOT":
+            dx0, dx1, dy0, dy1 = L.motor_disc(q, mods, p)["disc"]
             ax.add_patch(plt.Rectangle((dx0, dy0), dx1 - dx0, dy1 - dy0, color="#e8590c", zorder=4))
         if code.startswith("BOX"):
             if p["SpeakerLying"]:
                 ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color="#1c7ed6", lw=1))
             else:
-                m = mods[code]
                 ax.add_patch(plt.Circle((x, y), w / 2, fill=False, color="#1c7ed6", lw=1))
-                ax.add_patch(plt.Circle((x, y), m["d"] / 2, fill=False, color="#1c7ed6", lw=0.6, ls="--"))
             ax.text(x, y, q["label"], ha="center", va="center", fontsize=7, color="#1c7ed6")
             continue
-        ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color=col, lw=1))
-        if code in meshes:
+        ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color=col, lw=0.8))
+        if code in meshes and not (code == "MOT" and L.motor_standing(p)):
             draw_mesh(ax, code, x + q.get("mx", 0.0), y, q["turn"])
         if code == "SND":
             m = mods["SND"]
             ax.fill(*zip(*[(x + a, y + b) for a, b in m["outline"]]), color=col, alpha=0.15, lw=0)
             for name, cn in m["connectors"].items():
                 ax.text(x + cn["x"], y + cn["y"], name, ha="center", va="center", fontsize=6, color="g")
-            u = m["usb_c"]
-            ax.add_patch(plt.Rectangle((x + u["x"] - u["w"] / 2, y + u["y"] - 1), u["w"], 2 + u["overhang"],
-                                       color="k", alpha=0.5))
-        if code in ("RX", "SND"):
-            for hx, hy, _ in mods[code]["holes"]:
-                ax.add_patch(plt.Circle((x + hx, y + hy), p["ScrewHoleDiameter"] / 2, color="b", zorder=4))
-        if code == "SRV":
-            s = mods["SRV"]["shaft"]
-            ax.add_patch(plt.Circle((x + s["x"], y + s["y"]), 2.5, fill=False, color="k", lw=0.8))
         ax.text(x, y - h / 2 - 0.8, q["label"], ha="center", va="top", fontsize=6, color="r")
     xs, ys = zip(*poly)
     ax.set_title(f"{title}\n{max(xs) - min(xs):.0f} x {max(ys) - min(ys):.0f} mm", fontsize=9)

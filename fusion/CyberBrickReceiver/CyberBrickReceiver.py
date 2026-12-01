@@ -5,14 +5,13 @@ Printable board for the receiver side of CyberBrick: the receiver XA003 + XA004,
 (its own receiver and the shield), the speaker box, servos 9g, motors 030 and LED hubs. The layout
 (rows, sizes, parameters) is in layout.py, shared with scripts/preview_layout.py receiver.
 
-This version builds:
-  - the board outline with the receiver positions: the receiver (and the shield of the sound
-    module, same outline and holes) lies on four corner posts CableGap above the top face, the
-    cable runs under it, the XA003 core hangs into a cavity in the board; screw holes in the posts;
-  - test pieces (TestPiece): one receiver position, and three discs for the motor shaft with the
-    hole DiscHole -0.1 / 0 / +0.1 mm, marked by 1 / 2 / 3 bumps near the rim.
-The beds of the battery, speaker box, servos, motors and LEDs come in the next version; the
-sample fitting shows only the receivers.
+The board (decided 2026-12-01): a thin base plate with a rim on top along the outline; all the
+holders stand up from the plate (posts of the receivers and the switch, walls of the battery,
+ring or saddles of the speaker box, servo blocks, motor towers or pedestals, pads of the LED hubs
+and frames of the LEDs), so the cables lie on the plate by the shortest way. The shapes come from
+L.holders(); this script only draws them. Test pieces (TestPiece): the receiver position, a servo
+block, a motor holder and three discs for the motor shaft with the hole DiscHole -0.1 / 0 /
++0.1 mm, marked by 1 / 2 / 3 bumps near the rim.
 
 The script opens a settings window filled with the active design's User Parameters (or the
 defaults from layout.py); Vygenerovat builds a fresh design that stores the values as User
@@ -48,7 +47,7 @@ def load_layout():
 
 L = load_layout()
 
-VERSION = "2026-12 a (pozice prijimace, zkusebni kotouce)"
+VERSION = "2026-12 b (tenka deska s okrajem, drzaky nad deskou)"
 CMD_ID = "CyberBrickReceiverSetup"
 EVENT_ID = "CyberBrickReceiverGenerate"
 app = None
@@ -61,35 +60,73 @@ def load_mods():
     return mods
 
 
-def receiver_beds(comp, body, mods, placed, p, warn):
-    """Receiver positions (RX and SND): cavity for the XA003 core, corner posts up to the seat,
-    screw holes in the posts."""
-    beds = [L.receiver_bed(q, mods, p) for q in placed if q["code"] in L.PCB_CODES]
-    if not beds:
-        return
-    H = p["BoardThickness"]
-    if beds[0]["short"] > 0.01:
-        warn.append(f"Pozice prijimace: dutine chybi {beds[0]['short']:.1f} mm (zvys BoardThickness nebo CableGap)")
-    depth = beds[0]["depth"]
-    if depth > 0:
-        sk = F.Sk(comp, H, "Dutiny_prijimacu")
-        for b in beds:
-            sk.rect(*b["cavity"])
+def draw(sk, shape):
+    kind = shape[0]
+    if kind == "rect":
+        sk.rect(*shape[1:])
+    elif kind == "circle":
+        sk.circle(*shape[1:])
+    else:
+        sk.polygon(shape[1])
+
+
+def grouped(items):
+    """[(shape, z0, z1)] grouped by (z0, z1): one sketch and one extrude per group."""
+    g = {}
+    for shape, z0, z1 in items:
+        if z1 - z0 > 1e-6:
+            g.setdefault((round(z0, 4), round(z1, 4)), []).append(shape)
+    return sorted(g.items())
+
+
+def holder_features(comp, body, mods, placed, p, warn):
+    """Holders of all placed items (L.holders): joins, saddles across Y, then the cuts and holes."""
+    hs = [L.holders(q, mods, p) for q in placed]
+    for i, ((z0, z1), shapes) in enumerate(grouped([j for h in hs for j in h["join"]])):
+        sk = F.Sk(comp, z0, f"Drzaky_{i + 1}")
+        for s in shapes:
+            draw(sk, s)
         sk.done()
-        F.extrude(comp, sk.profiles(), -depth, F.CUT, body, "Dutiny_prijimacu")
-    sk = F.Sk(comp, H - depth, "Sloupky_prijimacu")
-    for b in beds:
-        for (x, y), r in zip(b["posts"], b["post_corners"]):
-            sk.circle(x, y, b["post_r"])
-            sk.rect(*r)
-    sk.done()
-    F.extrude(comp, sk.profiles(), depth + p["CableGap"], F.JOIN, body, "Sloupky_prijimacu")
-    F.screw_holes(comp, body, beds[0]["seat"], [h for b in beds for h in b["holes"]], p, "Diry_prijimacu")
+        F.extrude(comp, sk.profiles(), z1 - z0, F.JOIN, body, f"Drzaky_{i + 1}")
+    for i, (x0, x1, prof) in enumerate([s for h in hs for s in h["yz"]]):
+        sk = F.SkYZ(comp, x0, f"Sedlo_{i + 1}")
+        for a, b in zip(prof, prof[1:] + prof[:1]):
+            sk.line(a, b)
+        sk.done()
+        F.extrude(comp, sk.profiles(), x1 - x0, F.JOIN, body, f"Sedlo_{i + 1}")
+    for i, ((z0, z1), shapes) in enumerate(grouped([c for h in hs for c in h["cut"]])):
+        sk = F.Sk(comp, z0, f"Kapsy_{i + 1}")
+        for s in shapes:
+            draw(sk, s)
+        sk.done()
+        F.extrude(comp, sk.profiles(), z1 - z0, F.CUT, body, f"Kapsy_{i + 1}")
+    holes = {}
+    for h in hs:
+        for x, y, z, d in h["holes"]:
+            holes.setdefault((round(z, 4), d), []).append((x, y))
+    for i, ((z, d), pts) in enumerate(sorted(holes.items())):
+        sk = F.Sk(comp, z, f"Diry_{i + 1}")
+        for x, y in pts:
+            sk.circle(x, y, d / 2)
+        sk.done()
+        F.extrude(comp, sk.profiles(), -min(p["ScrewHoleDepth"], z - 0.6), F.CUT, body, f"Diry_{i + 1}")
+    tw = [L.motor_tower(q, mods, p) for q in placed if q["code"] == "MOT" and L.motor_standing(p)]
+    if tw and tw[0]["short"] > 0.01:
+        warn.append(f"Vez motoru: pod plechovkou chybi {tw[0]['short']:.1f} mm pro zadni vicko a konektor "
+                    "(zvys MotorBlockHeight)")
 
 
-def build_board(comp, mods, placed, poly, p, warn, name="Deska"):
-    body = F.board_body(comp, poly, p, warn, name)
-    receiver_beds(comp, body, mods, placed, p, warn)
+def build_board(comp, mods, placed, poly, p, warn, name="Deska", rim=True):
+    """Base plate (with the rim on top for the main board) and the holders."""
+    H = p["BoardThickness"]
+    rh = p["RimHeight"] if rim else 0.0
+    body = F.board_body(comp, poly, dict(p, BoardThickness=H + rh), warn, name)
+    if rh > 0:
+        sk = F.Sk(comp, H + rh, "Okraj")
+        sk.polygon(L.rim_inner(poly, p))
+        sk.done()
+        F.extrude(comp, sk.profiles(), -rh, F.CUT, body, "Okraj")
+    holder_features(comp, body, mods, placed, p, warn)
     return body
 
 
@@ -130,12 +167,22 @@ def build_disc(comp, x, y, hole, marks, p, name):
     return body
 
 
+PREVIEW_CODES = ("RX", "SW", "BAT", "AAA", "SRV", "LED")    # mesh in the board frame, not turned
+
+
 def add_preview(design, root, mods, placed, p, warn):
+    """Sample fitting: the meshes of the parts on their holders. Not shown: the shield and the
+    speaker box (no mesh), the LED hub (turned by 90 degrees) and a standing motor (its mesh lies)."""
     holder = F.preview_holder(design, root, warn)
     cache = {}
     for q in placed:
-        if q["code"] == "RX":
-            F.place_part(design, holder, mods, "RX", cache, q["x"], q["y"], p["BoardThickness"] + p["CableGap"],
+        code = q["code"]
+        if code == "MOT" and not L.motor_standing(p):
+            z = L.holders(q, mods, p)["seat"]
+            F.place_part(design, holder, mods, code, cache, q["x"] + q.get("mx", 0.0), q["y"], z,
+                         False, False, [], warn)
+        elif code in PREVIEW_CODES:
+            F.place_part(design, holder, mods, code, cache, q["x"], q["y"], L.holders(q, mods, p)["seat"],
                          False, False, [], warn)
 
 
@@ -198,7 +245,7 @@ def generate(vals):
             tp = [dict(q, x=q["x"] + dx, y=q["y"] + dy) for q in tp]
             tpoly = [(x + dx, y + dy) for x, y in tpoly]
             y_next = max(y for _, y in tpoly) + 10.0
-            build_board(tocc.component, mods, tp, tpoly, vals, warn, name)
+            build_board(tocc.component, mods, tp, tpoly, vals, warn, name, rim=False)
             txs = [x for x, _ in tpoly]
             tys = [y for _, y in tpoly]
             test_info += f"{name}: {max(txs) - min(txs):.1f} x {max(tys) - min(tys):.1f} mm.\n"
@@ -207,14 +254,17 @@ def generate(vals):
         xs = [x for x, _ in poly]
         ys = [y for _, y in poly]
         n_rx = sum(1 for q in placed if q["code"] in L.PCB_CODES)
-        bed = next((L.receiver_bed(q, mods, vals) for q in placed if q["code"] in L.PCB_CODES), None)
+        counts = {}
+        for q in placed:
+            counts[q["code"]] = counts.get(q["code"], 0) + 1
         msg = (f"Verze skriptu: {VERSION}\n"
-               f"Deska prijimace: {max(xs) - min(xs):.1f} x {max(ys) - min(ys):.1f} x {vals['BoardThickness']:g} mm, "
-               f"pozic prijimace {n_rx}"
-               + (f" (deska prijimace na sloupcich {bed['seat']:g} mm nad spodkem, dutina {bed['depth']:.1f} mm)" if bed else "")
-               + f".\n{test_info}\n"
-               "Tato verze stavi obrys desky a pozice prijimace; luzka baterie, ozvucnice, serv, motoru a LED "
-               "prijdou v dalsi verzi.\n\n"
+               f"Deska prijimace: {max(xs) - min(xs):.1f} x {max(ys) - min(ys):.1f} mm, deska "
+               f"{vals['BoardThickness']:g} mm s okrajem {vals['RimHeight']:g} mm; drzaky stoji na desce, "
+               "kabely vedou po desce.\n"
+               f"Pozic prijimace {n_rx} (deska prijimace {L.receiver_seat(mods, vals) - vals['BoardThickness']:.1f} mm "
+               f"nad deskou), serv {counts.get('SRV', 0)}, motoru {counts.get('MOT', 0)}"
+               + (" nastojato" if L.motor_standing(vals) else " nalezato")
+               + f", LED hubu {counts.get('LH', 0)}, LED {counts.get('LED', 0)}.\n{test_info}\n"
                "Zmena: skript spustit znovu, okno nabidne hodnoty aktivniho designu.\n"
                "Tisk: pravy klik na teleso Deska nebo Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni je jen nahled). "
                "Kotouce tisknout naplocho, naboj nahoru.")
