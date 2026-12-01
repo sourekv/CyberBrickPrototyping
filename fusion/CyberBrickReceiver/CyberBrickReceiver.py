@@ -9,9 +9,9 @@ The board (decided 2026-12-01): a thin base plate with a rim on top along the ou
 holders stand up from the plate (posts of the receivers and the switch, walls of the battery,
 ring or saddles of the speaker box, servo blocks, motor towers or pedestals, pads of the LED hubs
 and frames of the LEDs), so the cables lie on the plate by the shortest way. The shapes come from
-L.holders(); this script only draws them. Test pieces (TestPiece): the receiver position, a servo
-block, a motor holder and three discs for the motor shaft with the hole DiscHole -0.1 / 0 /
-+0.1 mm, marked by 1 / 2 / 3 bumps near the rim.
+L.holders(); this script only draws them. Next to the board exactly one disc for the shaft of
+each motor (decided 2026-12-01, no test discs). Test pieces (TestPiece): the receiver position,
+a servo block and a motor holder.
 
 The script opens a settings window filled with the active design's User Parameters (or the
 defaults from layout.py); Vygenerovat builds a fresh design that stores the values as User
@@ -250,25 +250,25 @@ def generate(vals):
         if int(round(vals["ShowModules"])) == 1:
             add_preview(design, root, mods, placed, vals, warn)
 
-        # test pieces in a column to the right of the board, bottoms aligned to its bottom edge
+        # discs (one for each motor) and test pieces in a column to the right of the board,
+        # bottoms aligned to its bottom edge
         test_info = ""
         x_left = max(x for x, _ in poly) + 20.0
         y_next = min(y for _, y in poly)
+        n_mot = sum(1 for q in placed if q["code"] == "MOT")
+        if n_mot:
+            R = vals["DiscDiameter"] / 2
+            docc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+            docc.component.name = "Kotouce_motoru"
+            for i in range(n_mot):
+                build_disc(docc.component, x_left + R + i * (2 * R + 6.0), y_next + R, vals["DiscHole"],
+                           [], vals, f"Kotouc_{i + 1}")
+            y_next += 2 * R + 10.0
+            test_info += f"Kotouce_motoru: {n_mot} x {2 * R:g} mm, dira {vals['DiscHole']:g} mm.\n"
         for code in L.test_pieces(mods, vals):
             name = "Zkusebni_dil_" + L.TEST_NAMES[code]
             tocc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
             tocc.component.name = name
-            if code == "DISC":
-                R = vals["DiscDiameter"] / 2
-                holes = L.disc_hole_steps(vals)
-                for i, h in enumerate(holes):
-                    build_disc(tocc.component, x_left + R + i * (2 * R + 6.0), y_next + R, h,
-                               L.disc_marks(i + 1, vals), vals, f"Kotouc_{i + 1}_dira_{h:g}")
-                y_next += 2 * R + 10.0
-                test_info += (f"{name}: {len(holes)} kotouce {2 * R:g} mm, dira "
-                              + ", ".join(f"{h:g} mm ({i + 1} {'znacka' if i == 0 else 'znacky'})"
-                                          for i, h in enumerate(holes)) + ".\n")
-                continue
             tp, tpoly = L.layout(mods, vals, code)
             dx = x_left - min(x for x, _ in tpoly)
             dy = y_next - min(y for _, y in tpoly)
@@ -295,7 +295,7 @@ def generate(vals):
                f"nad deskou), serv {counts.get('SRV', 0)}, motoru {counts.get('MOT', 0)}"
                + f", LED hubu {counts.get('LH', 0)}, LED {counts.get('LED', 0)}.\n{test_info}\n"
                "Zmena: skript spustit znovu, okno nabidne hodnoty aktivniho designu.\n"
-               "Tisk: pravy klik na teleso Deska nebo Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni je jen nahled). "
+               "Tisk: pravy klik na teleso Deska, Kotouc_... nebo Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni je jen nahled). "
                "Kotouce tisknout naplocho, naboj nahoru.")
         if warn:
             msg += "\n\nPOZOR:\n" + "\n".join(warn)

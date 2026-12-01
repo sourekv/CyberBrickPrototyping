@@ -63,7 +63,7 @@ PARAMS = {        # name: (default, unit, comment)
     "DiscThickness": (1.2, "mm", "Kotouc: tloustka"),
     "DiscHubDiameter": (4.5, "mm", "Kotouc: prumer naboje"),
     "DiscHubLength": (6.0, "mm", "Kotouc: delka naboje pod kotoucem; s mezerou 1 mm nad celem motoru konci kotouc u konce hridele (8,4 mm)"),
-    "DiscHole": (1.4, "mm", "Kotouc: dira na hridel 1,5 mm (nalisovani; doladit zkusebnim tiskem)"),
+    "DiscHole": (1.4, "mm", "Kotouc: dira na hridel 1,5 mm (nalisovani)"),
     "DiscArms": (3, "", "Kotouc: pocet spiralovych prorezu (smer otaceni)"),
     "DiscSlot": (1.6, "mm", "Kotouc: sirka spiraloveho prorezu"),
     "DiscMark": (1, "", "Kotouc: 1 = jeden zarez na obvodu jako znacka pro mereni otacek"),
@@ -94,7 +94,7 @@ PARAMS = {        # name: (default, unit, comment)
     "EdgeMargin": (5.0, "mm", "Okraj desky kolem drzaku (vcetne okraje RimWidth)"),
     "EdgeChamfer": (1.0, "mm", "Zkoseni horni a spodni obvodove hrany desky (0 = bez zkoseni)"),
     "ShowModules": (1, "", "Ukazka osazeni: 0 = jen deska, 1 = zjednodusene meshe"),
-    "TestPiece": (1, "", "Zkusebni dily vedle desky: 0 = zadne, 1 = pozice prijimace, blok serva, drzak motoru a kotouce motoru (dira -0,1 / 0 / +0,1 mm)"),
+    "TestPiece": (1, "", "Zkusebni dily vedle desky: 0 = zadne, 1 = pozice prijimace, blok serva a drzak motoru (kotouce motoru jsou vzdy, jeden na kazdy motor)"),
 }
 
 DIALOG_LABELS = {
@@ -121,7 +121,7 @@ DIALOG_LABELS = {
 DIALOG_CHOICES = {
     "Battery": ["žádné (USB)", "14500 7,4 V s vypínačem", "box 3x AAA (vypínač vestavěný)"],
     "ShowModules": ["ne, jen deska", "zjednodušené meshe"],
-    "TestPiece": ["žádné", "přijímač, servo, motor a kotouče"],
+    "TestPiece": ["žádné", "přijímač, servo a motor"],
     "SpeakerBox": ["žádná (jen reproduktor)", "15 ml", "30 ml"],
 }
 DIALOG_CHOICE_VALUES = {"SpeakerBox": [0, 15, 30]}     # the items stand for these values, not 0, 1, 2
@@ -496,27 +496,14 @@ def rim_inner(poly, p):
     return pts
 
 
-TEST_NAMES = {"RX": "Pozice_prijimace", "SRV": "Blok_serva", "MOT": "Drzak_motoru", "DISC": "Kotouc"}
-DISC_STEPS = (-0.1, 0.0, 0.1)      # test discs: hole DiscHole + step
+TEST_NAMES = {"RX": "Pozice_prijimace", "SRV": "Blok_serva", "MOT": "Drzak_motoru"}
 
 
 def test_pieces(mods, p):
     """Codes of the test pieces printed next to the board (TestPiece)."""
     if not _n(p, "TestPiece"):
         return []
-    return ["RX", "SRV", "MOT", "DISC"]
-
-
-def disc_hole_steps(p):
-    return [round(p["DiscHole"] + s, 3) for s in DISC_STEPS]
-
-
-def disc_marks(k, p):
-    """k small bumps (d 1 mm) near the rim opposite the notch: the number of the test disc (1 =
-    smallest hole), readable after printing. Returns [(x, y)] around the disc centre."""
-    r = p["DiscDiameter"] / 2 - 0.9
-    return [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in
-            (180.0 + 12.0 * (i - (k - 1) / 2) for i in range(k))]
+    return ["RX", "SRV", "MOT"]
 
 
 def disc_shapes(p, n=40):
