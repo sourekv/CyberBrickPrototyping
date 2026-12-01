@@ -88,7 +88,7 @@ PARAMS = {        # name: (default, unit, comment)
     "Clearance": (0.3, "mm", "Vule kolem desek plosnych spoju a dilu"),
     "ScrewHoleDiameter": (2.2, "mm", "Prumer diry pro sroub M2,5 (rezani zavitu do plastu)"),
     "ScrewHoleDepth": (6.0, "mm", "Hloubka diry pro sroub"),
-    "HolderRound": (1.0, "mm", "Zaobleni vsech vypouklych hran nad deskou (drzaky, vanicky, okraj; 0 = ostre)"),
+    "HolderRound": (0.4, "mm", "Zaobleni vsech vypouklych hran nad deskou (drzaky, vanicky, okraj; 0 = ostre)"),
     "ModuleGap": (5.0, "mm", "Mezera mezi drzaky v rade (kabely co nejkratsi)"),
     "RowGap": (6.0, "mm", "Mezera mezi radami (kabely co nejkratsi)"),
     "EdgeMargin": (5.0, "mm", "Okraj desky kolem drzaku (vcetne okraje RimWidth)"),
