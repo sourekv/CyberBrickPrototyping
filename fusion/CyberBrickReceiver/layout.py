@@ -11,9 +11,9 @@ the outline (RimHeight, RimWidth); everything that holds the parts stands up fro
 (holders), nothing is cut into it, so the cables lie on the plate between the holders by the
 shortest way (their lengths are not known: the layout is kept compact, the receiver in the middle).
 Holders (holders()):
-  - receiver XA003 + XA004 and the shield of the sound module (same outline and holes): one frame
-    of four posts with screw holes joined by bars, the PCB high enough above the plate for the
-    XA003 core hanging inside the frame;
+  - receiver XA003 + XA004 and the shield of the sound module (same outline and holes): as on the
+    remote, two raised blocks left and right, each of two posts with screw holes joined by a bar,
+    open in front and at the back; the PCB high enough above the plate for the XA003 core;
   - power switch XA007: a post with the screw hole and two support posts;
   - battery 14500 / 3x AAA box: low walls along the long sides and an end stop, velcro strap
     through two slots in the plate next to the walls and a groove on the bottom;
@@ -240,7 +240,6 @@ LED_CABLE_GAP = 3.0     # gap in the LED frame for the IDC cable
 HUB_PAD_H = 2.0         # pads under the LED hub
 SADDLE_W = 6.0          # saddle of a lying speaker box, along the box
 STRAP_GAP = 1.0         # between the battery wall and the strap slot
-RX_END_BAR = 1.6        # bars of the receiver frame across the ends, outside the PCB
 
 
 def battery_wall_side(code, mods):
@@ -265,8 +264,6 @@ def envelope_pad(code, p, mods):
         return wall, wall + (STRAP_GAP + strap if strap else 0.0)
     if strapped(code, p):
         return 0.0, strap
-    if code in PCB_CODES:                  # end bars of the receiver frame
-        return 0.0, 0.1 + RX_END_BAR
     return 0.0, 0.0
 
 
@@ -358,9 +355,9 @@ def holders(q, mods, p):
     out = {"join": [], "cut": [], "holes": [], "yz": [], "seat": H}
     J, C = out["join"], out["cut"]
     if code in PCB_CODES:
-        # one frame: the four posts with the screw holes joined by bars along the sides (under the
-        # PCB edge, 0.9 mm from the XA003 core, checked on the CAD) and across the ends (just outside
-        # the PCB, the core reaches the PCB edge there); the core hangs inside the frame
+        # as on the remote: two raised blocks, left and right, each one shape of two posts with the
+        # screw holes and the bar between them under the PCB edge (0.9 mm from the XA003 core, checked
+        # on the CAD); open in front and at the back, the core hangs between the blocks
         m = mods[code]
         seat = receiver_seat(mods, p)
         f = -1.0 if q.get("flip") else 1.0          # turned by 180 degrees
@@ -368,20 +365,11 @@ def holders(q, mods, p):
         for hx, hy in holes:
             J.append((("circle", x + hx, y + hy, POST_R), H, seat))
             out["holes"].append((x + hx, y + hy, seat, p["ScrewHoleDiameter"]))
-        xi = max(abs(hx) for hx, _, _ in m["holes"]) + 0.4
-        yi = m["h"] / 2 + c + 0.1
-        yo = yi + RX_END_BAR
-        # each half (side bar, its two posts, halves of the end bars) in its own sketch: a closed ring
-        # in one sketch would give the inside as a profile too and fill the frame
-        J[:] = J[:-len(m["holes"])] if m["holes"] else J
-        for hx, hy in holes:
-            J.append((("circle", x + hx, y + hy, POST_R), H, seat, "R" if hx > 0 else "L"))
-        for s, tag in ((-1, "L"), (1, "R")):
-            J.append((("rect", x + min(s * xi, s * m["w"] / 2), y - yo, x + max(s * xi, s * m["w"] / 2), y + yo),
-                      H, seat, tag))
-            for e in (-1, 1):
-                J.append((("rect", x + min(0.0, s * m["w"] / 2), y + min(e * yi, e * yo),
-                           x + max(0.0, s * m["w"] / 2), y + max(e * yi, e * yo)), H, seat, tag))
+        xi = max(abs(hx) for hx, _ in holes) + 0.4
+        yb = max(abs(hy) for _, hy in holes)
+        for s in (-1, 1):
+            J.append((("rect", x + min(s * xi, s * m["w"] / 2), y - yb, x + max(s * xi, s * m["w"] / 2), y + yb),
+                      H, seat))
         out["seat"] = seat
     elif code == "SW":
         m = mods["SW"]
