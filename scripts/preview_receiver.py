@@ -35,6 +35,8 @@ def shape_patch(s, **kw):
         return plt.Rectangle((x0, y0), x1 - x0, y1 - y0, **kw)
     if s[0] == "circle":
         return plt.Circle((s[1], s[2]), s[3], **kw)
+    if s[0] == "path":
+        return plt.Polygon(L.path_outline(s[1]), closed=True, **kw)
     return plt.Polygon(s[1], closed=True, **kw)
 
 

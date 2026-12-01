@@ -11,12 +11,14 @@ the outline (RimHeight, RimWidth); everything that holds the parts stands up fro
 (holders), nothing is cut into it, so the cables lie on the plate between the holders by the
 shortest way (their lengths are not known: the layout is kept compact, the receiver in the middle).
 Holders (holders()):
-  - receiver XA003 + XA004 and the shield of the sound module (same outline and holes): four
-    posts with screw holes, the PCB high enough above the plate for the XA003 core;
+  - receiver XA003 + XA004 and the shield of the sound module (same outline and holes): one frame
+    of four posts with screw holes joined by bars, the PCB high enough above the plate for the
+    XA003 core hanging inside the frame;
   - power switch XA007: a post with the screw hole and two support posts;
   - battery 14500 / 3x AAA box: low walls along the long sides and an end stop, velcro strap
     through two slots in the plate next to the walls and a groove on the bottom;
-  - speaker box: standing in a ring, or lying in two saddles; strap as for the battery;
+  - speaker box: standing in a ring (no strap: it cannot hold a standing box), or lying in two
+    saddles with the strap as for the battery;
   - servo 9g: a block with a pocket for the body, the tabs on its top with screw holes, a window
     for the cable;
   - motor 030 standing: a tower, the can on a ledge, the end bell and the connector below it, a
@@ -64,10 +66,12 @@ PARAMS = {        # name: (default, unit, comment)
     "ServoBlockHeight": (17.0, "mm", "Vyska bloku serva nad deskou: telo serva pod uchyty ma 16,3 mm"),
     "HolderWall": (2.4, "mm", "Stena drzaku (blok serva, vez motoru, steny baterie, prstenec a sedla ozvucnice)"),
     "BatteryWall": (6.0, "mm", "Vyska sten u baterie a prstence ozvucnice nad deskou"),
-    "Strap": (1, "", "1 = pasek se suchym zipem pres baterii a ozvucnici: dva otvory v desce vedle sten a drazka zespodu"),
+    "Strap": (1, "", "1 = pasek se suchym zipem pres baterii a lezici ozvucnici: dva otvory v desce vedle sten a drazka zespodu (stojici ozvucnice drzi jen v prstenci)"),
     "StrapWidth": (14.0, "mm", "Sirka pasku se suchym zipem (otvor je o 1 mm delsi)"),
     "StrapSlot": (2.0, "mm", "Sirka otvoru pro pasek"),
     "StrapDepth": (1.5, "mm", "Hloubka drazky pro pasek na spodku desky"),
+    "BatteryChamfer": (1.0, "mm", "Zkoseni horni hrany otvoru pro pasek (0 = bez), jako na ovladaci"),
+    "StrapRound": (0.8, "mm", "Zaobleni hrany, pres kterou se pasek ohyba do drazky (0 = bez), jako na ovladaci"),
     "BoardThickness": (3.0, "mm", "Tloustka zakladni desky"),
     "RimHeight": (6.0, "mm", "Vyska okraje desky nad deskou (0 = bez okraje)"),
     "RimWidth": (2.4, "mm", "Sirka okraje desky"),
@@ -88,7 +92,8 @@ DIALOG_LABELS = {
     "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "HolderWall": "Stěna držáků",
     "BatteryWall": "Výška stěn u baterie a ozvučnice",
     "Strap": "Pásek přes baterii a ozvučnici", "StrapWidth": "Šířka pásku", "StrapSlot": "Šířka otvoru pro pásek",
-    "StrapDepth": "Hloubka drážky pro pásek", "MotorStanding": "Motor nastojato (kotouč nahoře)",
+    "StrapDepth": "Hloubka drážky pro pásek", "BatteryChamfer": "Zkosení otvorů pro pásek",
+    "StrapRound": "Zaoblení hrany pro pásek", "MotorStanding": "Motor nastojato (kotouč nahoře)",
     "MotorBlockHeight": "Výška věže motoru", "DiscDiameter": "Průměr kotouče", "DiscThickness": "Tloušťka kotouče",
     "DiscHubDiameter": "Průměr náboje kotouče", "DiscHubLength": "Délka náboje kotouče",
     "DiscHole": "Díra kotouče na hřídel", "DiscArms": "Spirálové průřezy kotouče", "DiscSlot": "Šířka průřezu",
@@ -113,7 +118,8 @@ DIALOG_GROUPS = [
     ("Sestava", True, ["SoundModules", "SpeakerBox", "SpeakerLying", "Battery", "Servos", "Motors",
                        "MotorStanding", "LedHubs", "LedsPerHub", "ShowModules", "TestPiece"]),
     ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
-                                                "StrapDepth", "EdgeChamfer", "DiscHole"]),
+                                                "StrapDepth", "BatteryChamfer", "StrapRound", "EdgeChamfer",
+                                                "DiscHole"]),
     ("Rozměry a tvar (měnit jen výjimečně)", False, []),
 ]
 
@@ -205,7 +211,15 @@ def item_size(code, mods, p, turn=False):
     return (h, w) if turn else (w, h)
 
 
-STRAPPED = ("BAT", "AAA", "BOX15", "BOX30")      # held by the velcro strap
+STRAPPED = ("BAT", "AAA", "BOX15", "BOX30")      # held by the velcro strap (the box only lying)
+
+
+def strapped(code, p):
+    """The item is held by the velcro strap: the battery, and the speaker box only when it lies
+    (standing, the strap cannot hold it; it stands in its ring)."""
+    if not strap_on(p) or code not in STRAPPED:
+        return False
+    return not code.startswith("BOX") or int(round(p.get("SpeakerLying", 0))) == 1
 PCB_CODES = ("RX", "SND")
 POST_R = 2.8            # posts with a screw hole
 SUPPORT_R = 1.5         # support posts without a hole
@@ -221,6 +235,8 @@ LED_FRAME_H = 2.0
 LED_CABLE_GAP = 3.0     # gap in the LED frame for the IDC cable
 HUB_PAD_H = 2.0         # pads under the LED hub
 SADDLE_W = 6.0          # saddle of a lying speaker box, along the box
+STRAP_GAP = 1.0         # between the battery wall and the strap slot
+RX_END_BAR = 1.6        # bars of the receiver frame across the ends, outside the PCB
 
 
 def battery_wall_side(code, mods):
@@ -231,7 +247,7 @@ def battery_wall_side(code, mods):
 def envelope_pad(code, p, mods):
     """(x, y) the item takes beyond its bed: walls, the disc of a motor, the strap slots."""
     wall = p["HolderWall"]
-    strap = p["StrapSlot"] if strap_on(p) else 0.0
+    strap = p["StrapSlot"] if strapped(code, p) else 0.0
     if code == "SRV":
         return wall, wall
     if code == "MOT":
@@ -242,9 +258,11 @@ def envelope_pad(code, p, mods):
             return (max(wall, half - (can["d"] / 2 + c)), max(wall, half - (can["flats"] / 2 + c)))
         return 0.0, max(wall, half - (can["d"] / 2 + c))
     if code in ("BAT", "AAA"):
-        return wall, wall + strap
-    if code in STRAPPED:
+        return wall, wall + (STRAP_GAP + strap if strap else 0.0)
+    if strapped(code, p):
         return 0.0, strap
+    if code in PCB_CODES:                  # end bars of the receiver frame
+        return 0.0, 0.1 + RX_END_BAR
     return 0.0, 0.0
 
 
@@ -252,14 +270,14 @@ def item_strap(q, p, mods=None):
     """Velcro strap across a battery or speaker box (along Y): two slots through the plate just
     outside the walls of the bed and the groove on the bottom joining them.
     Returns (slots, groove) or ([], None)."""
-    if not strap_on(p) or q["code"] not in STRAPPED:
+    if not strapped(q["code"], p):
         return [], None
     x = q["x"]
     if q["code"].startswith("BOX") and int(round(p.get("SpeakerLying", 0))) and mods:
         x = q["x"] - q["w"] / 2 + mods[q["code"]]["body_len"] / 2     # across the middle of the body
     y0, y1 = q["y"] - q["h"] / 2, q["y"] + q["h"] / 2
-    if q["code"] in ("BAT", "AAA"):
-        y0, y1 = y0 - p["HolderWall"], y1 + p["HolderWall"]
+    if q["code"] in ("BAT", "AAA"):          # a gap after the wall: the slot edge gets its own chamfer
+        y0, y1 = y0 - p["HolderWall"] - STRAP_GAP, y1 + p["HolderWall"] + STRAP_GAP
     hl = (p["StrapWidth"] + 1.0) / 2
     t = p["StrapSlot"]
     slots = [(x - hl, y1, x + hl, y1 + t), (x - hl, y0 - t, x + hl, y0)]
@@ -324,7 +342,8 @@ def holders(q, mods, p):
     """Everything printed for one placed item, standing on the plate (Z = BoardThickness):
     {"join": [(shape, z0, z1)], "cut": [(shape, z0, z1)], "holes": [(x, y, z_top, d)],
      "yz": [(x0, x1, [(y, z)])] (saddles drawn across Y, extruded along X), "seat": z of the part}.
-    shape = ("rect", x0, y0, x1, y1) | ("circle", x, y, r) | ("poly", [(x, y)]).
+    shape = ("rect", x0, y0, x1, y1) | ("circle", x, y, r) | ("poly", [(x, y)]) | ("path", segs of
+    cb_geometry.bed_path); "strap": (slots, groove) for the chamfer and fillet of the strap slots.
     The cuts only open pockets inside the holder's own joins (or go through the plate for the strap)."""
     code = q["code"]
     H = p["BoardThickness"]
@@ -335,10 +354,20 @@ def holders(q, mods, p):
     out = {"join": [], "cut": [], "holes": [], "yz": [], "seat": H}
     J, C = out["join"], out["cut"]
     if code in PCB_CODES:
+        # one frame: the four posts with the screw holes joined by bars along the sides (under the
+        # PCB edge, 0.9 mm from the XA003 core, checked on the CAD) and across the ends (just outside
+        # the PCB, the core reaches the PCB edge there); the core hangs inside the frame
+        m = mods[code]
         seat = receiver_seat(mods, p)
-        for hx, hy, _ in mods[code]["holes"]:
+        for hx, hy, _ in m["holes"]:
             J.append((("circle", x + hx, y + hy, POST_R), H, seat))
             out["holes"].append((x + hx, y + hy, seat, p["ScrewHoleDiameter"]))
+        xi = max(abs(hx) for hx, _, _ in m["holes"]) + 0.4
+        yi = m["h"] / 2 + c + 0.1
+        yo = yi + RX_END_BAR
+        for s in (-1, 1):
+            J.append((("rect", x + min(s * xi, s * m["w"] / 2), y - yo, x + max(s * xi, s * m["w"] / 2), y + yo), H, seat))
+            J.append((("rect", x - m["w"] / 2, y + min(s * yi, s * yo), x + m["w"] / 2, y + max(s * yi, s * yo)), H, seat))
         out["seat"] = seat
     elif code == "SW":
         m = mods["SW"]
@@ -416,25 +445,35 @@ def holders(q, mods, p):
         C.append((("rect", mid - 3.1, y - yo, mid + 3.1, y + yo), ped, zc))
         out["seat"] = ped
     elif code == "LH":
+        # one pad under the whole hub (from the screw hole to the other end), round at both ends
         m = mods["LH"]
         top = H + HUB_PAD_H
         hx, hy, _ = m["holes"][0]
-        for dx, dy, r in ((hx, hy, POST_R), (-hx, hy, 2.0)):
-            ox, oy = rot(dx, dy, q.get("turn"))
-            J.append((("circle", x + ox, y + oy, r), H, top))
-        ox, oy = rot(hx, hy, q.get("turn"))
+        a, b = rot(hx, hy, q.get("turn")), rot(-hx, hy, q.get("turn"))
+        r = POST_R
+        J.append((("circle", x + a[0], y + a[1], r), H, top))
+        J.append((("circle", x + b[0], y + b[1], r), H, top))
+        J.append((("rect", x + min(a[0], b[0]) - (r if a[0] == b[0] else 0.0), y + min(a[1], b[1]) - (r if a[1] == b[1] else 0.0),
+                   x + max(a[0], b[0]) + (r if a[0] == b[0] else 0.0), y + max(a[1], b[1]) + (r if a[1] == b[1] else 0.0)),
+                  H, top))
+        ox, oy = a
         out["holes"].append((x + ox, y + oy, top, p["ScrewHoleDiameter"]))
         out["seat"] = top
     elif code == "LED":
-        top = H + LED_FRAME_H
+        # pedestal: the LED lies at the level of the mounted LED hub (same PCB bottom), so the cable
+        # runs straight; a low frame above it with a gap for the cable towards the hub (-x)
+        seat = H + HUB_PAD_H
+        top = seat + LED_FRAME_H
         J.append((("rect", x0 - LED_WALL, y0 - LED_WALL, x1 + LED_WALL, y1 + LED_WALL), H, top))
-        C.append((("rect", x0, y0, x1, y1), H, top))
-        C.append((("rect", x - LED_CABLE_GAP / 2, y0 - LED_WALL - 0.1, x + LED_CABLE_GAP / 2, y0), H, top))
+        C.append((("rect", x0, y0, x1, y1), seat, top))
+        C.append((("rect", x0 - LED_WALL - 0.1, y - LED_CABLE_GAP / 2, x0, y + LED_CABLE_GAP / 2), seat, top))
+        out["seat"] = seat
     slots, groove = item_strap(q, p, mods)
-    if groove:
-        for s in slots:
-            C.append((("rect",) + tuple(s), 0.0, H))
-        C.append((("rect",) + tuple(groove), 0.0, p["StrapDepth"]))
+    if groove:                     # as on the remote: rounded outer corners, chamfer and fillet in Fusion
+        for path in strap_slot_paths(slots, p):
+            C.append((("path", path), 0.0, H))
+        C.append((("path", strap_groove_path(groove, p)), 0.0, p["StrapDepth"]))
+    out["strap"] = (slots, groove)
     return out
 
 

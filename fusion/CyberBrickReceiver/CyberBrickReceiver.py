@@ -66,6 +66,8 @@ def draw(sk, shape):
         sk.rect(*shape[1:])
     elif kind == "circle":
         sk.circle(*shape[1:])
+    elif kind == "path":
+        sk.path(shape[1])
     else:
         sk.polygon(shape[1])
 
@@ -100,6 +102,14 @@ def holder_features(comp, body, mods, placed, p, warn):
             draw(sk, s)
         sk.done()
         F.extrude(comp, sk.profiles(), z1 - z0, F.CUT, body, f"Kapsy_{i + 1}")
+    # strap slots as on the remote: the edge where the strap bends into the groove rounded, the top
+    # edge of the slot chamfered
+    for h in hs:
+        slots, groove = h.get("strap", ([], None))
+        if groove:
+            F.strap_fillet(comp, body, (0, slots[1][3], 0, slots[0][1]), groove, p, warn)
+            for s in slots:
+                F.battery_chamfer(comp, body, (s[0] - 0.1, s[1] - 0.1, s[2] + 0.1, s[3] + 0.1), p, warn)
     holes = {}
     for h in hs:
         for x, y, z, d in h["holes"]:
