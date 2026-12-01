@@ -11,9 +11,9 @@ from matplotlib.collections import PolyCollection
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-if len(sys.argv) > 1 and sys.argv[1] == "sound":     # test platform of the sound module
+if len(sys.argv) > 1 and sys.argv[1] == "receiver":  # receiver board (own preview)
     import runpy
-    runpy.run_path(str(Path(__file__).resolve().parent / "preview_sound.py"), run_name="__main__")
+    runpy.run_path(str(Path(__file__).resolve().parent / "preview_receiver.py"), run_name="__main__")
     sys.exit(0)
 from product import load  # noqa: E402
 P = load(sys.argv)          # first argument: product (remote = default)

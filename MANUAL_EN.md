@@ -162,7 +162,7 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | `fusion/CyberBrick_StepExport` | Fusion script: saves the module STEP files as STL to `podklady/step_stl` (for ShowModules 2) |
 | `scripts/align_step.py` | matches STEP to STL, writes the STEP transform into the board frame (`step_to_board`) |
 | `scripts/preview_modules.py` | image of the modules `nahledy/moduly.png` |
-| `scripts/preview_layout.py` | image of board layouts `nahledy/rozlozeni.png`; with the argument `sound` the layouts of the test platform `nahledy/rozlozeni_zvuk.png` (drawn by `scripts/preview_sound.py`) |
+| `scripts/preview_layout.py` | image of board layouts `nahledy/rozlozeni.png`; with the argument `receiver` the layouts of the receiver board `nahledy/rozlozeni_prijimac.png` (drawn by `scripts/preview_receiver.py`) |
 | `scripts/preview_test_holes.py` | hole map of the Pozice test piece and the modules for each hole `nahledy/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | mesh dimensions from a 3MF |
 | `scripts/product.py` | list of products for the scripts; the checks and previews take the product as their first argument (`remote` = the remote, default) |

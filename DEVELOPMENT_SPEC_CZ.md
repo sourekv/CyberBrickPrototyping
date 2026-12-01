@@ -40,7 +40,7 @@ Nový název: **`CyberBrickPrototyping`**, složka `CyberBrickPrototyping` vedle
 4. Dokumentaci rozdělit:
    - `README_CZ.md` / `README_EN.md`: přehled projektu, seznam výrobků, společné části a odkazy;
    - `MANUAL_CZ.md` / `MANUAL_EN.md` zůstane návodem k dálkovému ovladači, nadpis „Dálkový ovladač“;
-   - nový návod `SOUND_PLATFORM_CZ.md` / `SOUND_PLATFORM_EN.md`;
+   - nový návod `RECEIVER_CZ.md` / `RECEIVER_EN.md` k desce přijímače;
    - `CHANGE_REQUESTS` a `LAYOUT_EDITING` platí pro oba výrobky, slovník doplnit o nové pojmy.
 5. Absolutní cesty ve skriptech a dokumentech nahradit relativními. Výskyty najde `git grep "Prototyping Remote"`.
 6. Ve výchozích hodnotách Fusion se nic nemění. Komponenty `Deska_ovladace` a `Zkusebni_dil_...` zůstanou, jak jsou.
@@ -92,9 +92,11 @@ Bez změny tvaru ověřeného tiskem. Body k rozhodnutí jsou označené.
 3. **Ukázka osazení ze STEP (ShowModules 2).** Postup existuje, ale zatím ho nikdo nespustil. Po etapě 2 spustit a ověřit odchylku pod 0,2 mm.
 4. **Nový typ lůžka „Pozice přijímače“** (vznikne pro platformu, viz etapa 4) může nabídnout i ovladač, třeba pro přijímač na stole při ladění. **K rozhodnutí:** jestli ho na ovladači chceš.
 
-## Etapa 4: platforma pro testování zvukového modulu
+## Etapa 4: deska přijímače (platforma pro testování zvukového modulu)
 
-Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREVIEW, DIALOG_*), komponenta `Platforma_zvuku`, zkušební díly `Zkusebni_dil_...` stejně jako u ovladače.
+**Rozhodnuto 1. 12. 2026:** výrobek se jmenuje **přijímač**, protějšek ovladače: deska s přijímačem a výstupními díly (zvukový modul, serva, motory, světla). Fusion skript `fusion/CyberBrick_Receiver`, komponenta `Deska_prijimace`, argument skriptů `receiver`.
+
+Nový skript `fusion/CyberBrick_Receiver` s vlastním `layout.py` (PARAMS, PREVIEW, DIALOG_*), komponenta `Deska_prijimace`, zkušební díly `Zkusebni_dil_...` stejně jako u ovladače.
 
 **Inspirace:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) na MakerWorld (autor hargo). Deska 100 x 100 mm pro všechny výstupní díly sady: nahoře čtyři serva nastojato s ukazateli na páčkách a vedle nich baterie, uprostřed dva LED huby s RGB LED v drážkách, dole dva motory 030 v držácích zasunutých do drážek, mezi nimi přijímač a vpravo vypínač. Přijímač a LED huby jsou v pouzdrech bez šroubů, kabely vede vodítko. Prohlédnuto 30. 11. 2026, soubory jsme nestahovali.
 
@@ -145,7 +147,8 @@ Nový skript `fusion/CyberBrick_SoundTest` s vlastním `layout.py` (PARAMS, PREV
 
 **Postup:**
 
-1. Náhled rozložení (`scripts/preview_layout.py` pro platformu) a schválení. **Stav 1. 12. 2026:** první návrh je hotový (`fusion/CyberBrick_SoundTest/layout.py`, `python scripts/preview_layout.py sound`, obrázek `nahledy/rozlozeni_zvuk.png`). Řady odpředu: napájení, přijímač se zvukovým modulem a ozvučnicí, motory a LED huby, serva. Výchozí sestava má 177 x 166 mm. Čeká na schválení.
+1. Náhled rozložení (`scripts/preview_layout.py` pro platformu) a schválení. **Stav 1. 12. 2026:** první návrh je hotový (`fusion/CyberBrick_Receiver/layout.py`, `python scripts/preview_layout.py receiver`, obrázek `nahledy/rozlozeni_prijimac.png`). Řady odpředu: napájení, přijímač se zvukovým modulem a ozvučnicí, motory a LED huby, serva. Výchozí sestava má 177 x 175 mm. Čeká na schválení.
+   **Rozhodnuto 1. 12. 2026:** serva stojí ve vyvýšených blocích (`ServoBlockHeight` 18 mm, tělo pod úchyty má 16,3 mm), zbytek desky zůstává 10 mm. Ozvučnice v obou variantách, stojící i ležící (`SpeakerLying`), drží ji pásek se suchým zipem se stejnými otvory jako u baterie (`Strap`). Počet LED u hubu je volitelný 1 až 4 (`LedsPerHub`, LED jednoho hubu v mřížce 2 x 2).
 2. Zkušební díl pozice přijímače, tisk a zkouška se štítem i přijímačem.
 3. Celá platforma ve Fusion, kontrola `check_stl.py` a `check_thin_top.py`, tisk.
 
@@ -167,7 +170,7 @@ Hotovo, když: na vytištěné platformě je přijímač, zvukový modul, ozvuč
 ## Otevřené otázky
 
 1. Součásti platformy: baterie, vypínač, jedna nebo dvě ozvučnice; počet a typy motorů, serv a světel (že na platformě budou, je rozhodnuto).
-2. Ozvučnice ležící, nebo stojící, a jestli ji oddělit od desky.
+2. Jestli ozvučnici oddělit od desky pryží (ležící i stojící jsou obě, rozhodnuto 1. 12. 2026).
 3. Ukázkové osazení ovladače „Zvuk“: rozložení podle skutečného ovladače CyberBrick, nebo libovolné.
 4. Pozice přijímače i na ovladači.
 5. Licence: vyřešeno 1. 12. 2026 (hardware CERN-OHL-S-2.0, skripty GPL v3 nebo novější, dokumentace CC BY-SA 4.0).

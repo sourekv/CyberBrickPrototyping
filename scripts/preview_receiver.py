@@ -1,5 +1,5 @@
-"""Nahled rozlozeni testovaci platformy zvukoveho modulu (stejny layout.py jako Fusion skript).
-Spousti ho scripts/preview_layout.py sound. Vystup: nahledy/rozlozeni_zvuk.png - nekolik sestav."""
+"""Nahled rozlozeni desky prijimace (stejny layout.py jako Fusion skript).
+Spousti ho scripts/preview_layout.py receiver. Vystup: nahledy/rozlozeni_prijimac.png - nekolik sestav."""
 import sys
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from matplotlib.collections import PolyCollection
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from product import load  # noqa: E402
 
-P = load(name="sound")
+P = load(name="receiver")
 L, mods = P.L, P.mods
 meshes = {k: trimesh.load_mesh(P.mod_dir / v["preview"]) for k, v in mods.items()
           if "preview" in v and (P.mod_dir / v["preview"]).exists()}
@@ -36,6 +36,15 @@ def draw(ax, title, over):
     for q in placed:
         code, x, y, w, h = q["code"], q["x"], q["y"], q["w"], q["h"]
         col = COLORS.get(code, "k")
+        slots, groove = L.item_strap(q, p)
+        for sx0, sy0, sx1, sy1 in slots:
+            ax.add_patch(plt.Rectangle((sx0, sy0), sx1 - sx0, sy1 - sy0, color="m", lw=0, zorder=3))
+        if groove:
+            gx0, gy0, gx1, gy1 = groove
+            ax.add_patch(plt.Rectangle((gx0, gy0), gx1 - gx0, gy1 - gy0, fill=False, color="m", lw=0.8, ls="--"))
+        if code == "SRV":
+            bx0, by0, bx1, by1 = L.servo_block(q, p)
+            ax.add_patch(plt.Rectangle((bx0, by0), bx1 - bx0, by1 - by0, color="#adb5bd", alpha=0.5, lw=0))
         if code.startswith("BOX"):
             if p["SpeakerLying"]:
                 ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color="#1c7ed6", lw=1))
@@ -71,7 +80,7 @@ def draw(ax, title, over):
 
 CONFIGS = [
     ("Vychozi: 14500, ozvucnice 30 ml stoji, 3 serva, 2 motory, 2 LED huby", {}),
-    ("Ozvucnice 30 ml lezi", {"SpeakerLying": 1}),
+    ("Ozvucnice 30 ml lezi, 4 LED u hubu", {"SpeakerLying": 1, "LedsPerHub": 4}),
     ("Box AAA, ozvucnice 15 ml, bez motoru", {"Battery": 2, "SpeakerBox": 15, "Motors": 0}),
     ("Jen zvuk: napajeni z USB, nic dalsiho", {"Battery": 0, "Servos": 0, "Motors": 0, "LedHubs": 0}),
 ]
@@ -79,6 +88,6 @@ fig, axs = plt.subplots(1, len(CONFIGS), figsize=(6 * len(CONFIGS), 7))
 for ax, (title, over) in zip(np.atleast_1d(axs), CONFIGS):
     draw(ax, title, over)
 fig.tight_layout()
-out = P.root / "nahledy" / "rozlozeni_zvuk.png"
+out = P.root / "nahledy" / "rozlozeni_prijimac.png"
 fig.savefig(out, dpi=80)
 print(out)

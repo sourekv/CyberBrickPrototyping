@@ -18,7 +18,7 @@ MOD_DIR = COMMON / "moduly"
 
 PRODUCTS = {
     "remote": {"script": "CyberBrick_Remote", "board": "Deska_ovladace", "slot": "pozice.json"},
-    "sound": {"script": "CyberBrick_SoundTest", "board": "Platforma_zvuku", "slot": None},
+    "receiver": {"script": "CyberBrick_Receiver", "board": "Deska_prijimace", "slot": None},
 }
 
 

@@ -40,7 +40,7 @@ New name: **`CyberBrickPrototyping`**, folder `CyberBrickPrototyping` next to th
 4. Split the documentation:
    - `README_CZ.md` / `README_EN.md`: project overview, list of products, shared parts and links;
    - `MANUAL_CZ.md` / `MANUAL_EN.md` stays the remote control manual, titled "Remote control";
-   - a new manual `SOUND_PLATFORM_CZ.md` / `SOUND_PLATFORM_EN.md`;
+   - a new manual `RECEIVER_CZ.md` / `RECEIVER_EN.md` for the receiver board;
    - `CHANGE_REQUESTS` and `LAYOUT_EDITING` apply to both products; add the new terms to the glossary.
 5. Replace absolute paths in scripts and documents with relative ones. `git grep "Prototyping Remote"` finds them.
 6. Nothing changes in the Fusion defaults. The `Deska_ovladace` and `Zkusebni_dil_...` components stay as they are.
@@ -92,9 +92,11 @@ No change to the shape verified by printing. Points to decide are marked.
 3. **Sample fitting from STEP (ShowModules 2).** The procedure exists but nobody has run it yet. Run it after stage 2 and check the deviation is below 0.2 mm.
 4. **The new "receiver slot" bed** (made for the platform, see stage 4) could be offered on the remote too, for example for a receiver on the desk while debugging. **To decide:** whether you want it on the remote.
 
-## Stage 4: sound module test platform
+## Stage 4: receiver board (sound module test platform)
 
-A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PREVIEW, DIALOG_*), component `Platforma_zvuku`, test pieces `Zkusebni_dil_...` as on the remote.
+**Decided 2026-12-01:** the product is called the **receiver**, the counterpart of the remote: a board with the receiver and the output parts (sound module, servos, motors, lights). Fusion script `fusion/CyberBrick_Receiver`, component `Deska_prijimace`, script argument `receiver`.
+
+A new script `fusion/CyberBrick_Receiver` with its own `layout.py` (PARAMS, PREVIEW, DIALOG_*), component `Deska_prijimace`, test pieces `Zkusebni_dil_...` as on the remote.
 
 **Inspiration:** [CyberBrick TestStation](https://makerworld.com/en/models/1540216-cyberbrick-teststation) on MakerWorld (by hargo). A 100 x 100 mm plate for all output parts of the kit: at the top four servos standing with pointers on their horns and the battery beside them, in the middle two LED hubs with RGB LEDs in slots, at the bottom two 030 motors in holders pushed into slots, the receiver between them and the switch on the right. The receiver and the LED hubs sit in screwless housings, a guide holds the cables. Looked at 2026-11-30, files not downloaded.
 
@@ -145,7 +147,8 @@ A new script `fusion/CyberBrick_SoundTest` with its own `layout.py` (PARAMS, PRE
 
 **Procedure:**
 
-1. Layout preview (`scripts/preview_layout.py` for the platform) and approval. **State 2026-12-01:** the first proposal is done (`fusion/CyberBrick_SoundTest/layout.py`, `python scripts/preview_layout.py sound`, image `nahledy/rozlozeni_zvuk.png`). Rows from the front: power, the receiver with the sound module and speaker box, motors and LED hubs, servos. The default set is 177 x 166 mm. Waiting for approval.
+1. Layout preview (`scripts/preview_layout.py` for the platform) and approval. **State 2026-12-01:** the first proposal is done (`fusion/CyberBrick_Receiver/layout.py`, `python scripts/preview_layout.py receiver`, image `nahledy/rozlozeni_prijimac.png`). Rows from the front: power, the receiver with the sound module and speaker box, motors and LED hubs, servos. The default set is 177 x 175 mm. Waiting for approval.
+   **Decided 2026-12-01:** the servos stand in raised blocks (`ServoBlockHeight` 18 mm, the body below the tabs is 16.3 mm), the rest of the board stays 10 mm. The speaker box comes in both variants, standing and lying (`SpeakerLying`), held by a velcro strap with the same slots as the battery (`Strap`). The number of LEDs per hub is a choice of 1 to 4 (`LedsPerHub`, the LEDs of one hub in a 2 x 2 grid).
 2. Receiver slot test piece, print and try with both the shield and the receiver.
 3. The whole platform in Fusion, checks `check_stl.py` and `check_thin_top.py`, print.
 
@@ -167,7 +170,7 @@ Done when: the printed platform holds the receiver, the sound module, the speake
 ## Open questions
 
 1. Parts of the platform: battery, switch, one or two speaker boxes; number and types of motors, servos and lights (that the platform has them is decided).
-2. Speaker box lying or standing, and whether to isolate it from the board.
+2. Whether to isolate the speaker box from the board with rubber (lying and standing are both there, decided 2026-12-01).
 3. The remote's "Zvuk" sample fitting: laid out like the real CyberBrick remote, or any layout.
 4. Receiver slot on the remote too.
 5. Licences: settled 2026-12-01 (hardware CERN-OHL-S-2.0, scripts GPL v3 or later, documentation CC BY-SA 4.0).

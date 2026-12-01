@@ -160,7 +160,7 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | `fusion/CyberBrick_StepExport` | Fusion skript: STEP modulů uloží jako STL do `podklady/step_stl` (pro ShowModules 2) |
 | `scripts/align_step.py` | srovná STEP s STL, zapíše převod STEP do rámce desky (`step_to_board`) |
 | `scripts/preview_modules.py` | obrázek modulů `nahledy/moduly.png` |
-| `scripts/preview_layout.py` | obrázek sestav desky `nahledy/rozlozeni.png`; s argumentem `sound` sestavy testovací platformy `nahledy/rozlozeni_zvuk.png` (kreslí `scripts/preview_sound.py`) |
+| `scripts/preview_layout.py` | obrázek sestav desky `nahledy/rozlozeni.png`; s argumentem `receiver` sestavy desky přijímače `nahledy/rozlozeni_prijimac.png` (kreslí `scripts/preview_receiver.py`) |
 | `scripts/preview_test_holes.py` | mapa děr zkušebního dílu Pozice a prvků k nim `nahledy/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | rozměry meshe z 3MF |
 | `scripts/product.py` | seznam výrobků pro skripty; kontroly a náhledy berou jako první argument výrobek (`remote` = ovladač, výchozí) |

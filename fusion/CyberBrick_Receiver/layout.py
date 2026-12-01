@@ -1,5 +1,7 @@
-"""Layout of the sound module test platform - pure Python (no Fusion API), shared by the Fusion
-script CyberBrick_SoundTest.py (to come) and by the scripts in scripts/ (preview_layout.py sound).
+"""Layout of the receiver board - the counterpart of the remote: the receiver with the output parts
+(sound module, servos, motors, lights), also the test platform of the sound module. Pure Python
+(no Fusion API), shared by the Fusion script CyberBrick_Receiver.py (to come) and by the scripts in
+scripts/ (preview_layout.py receiver).
 The geometry shared with the other products is in fusion/common/cb_geometry.py.
 
 Board frame (mm): X = right, Y = away from the user, Z = up, bottom of the board Z = 0.
@@ -10,7 +12,10 @@ The platform is built in rows, front (near the user) to back:
      sound module (SND) side by side on the same kind of bed ("receiver position", the boards have
      the same outline and holes), the speaker box (BOX) to the right of the shield;
   3. motors 030 (Motors) lying in holders, LED hubs (LedHubs) each with its RGB LEDs (LedsPerHub);
-  4. servos 9g (Servos) standing, shaft up, tabs on the top face. With a sound module on S4 only
+  4. servos 9g (Servos) standing, shaft up, each in a raised block (ServoBlockHeight) with a pocket
+     for the body, the tabs on the top face of the block.
+The battery and the speaker box (standing or lying, SpeakerLying) are held by a velcro strap
+through two slots, as the battery on the remote (Strap). With a sound module on S4 only
      S1..S3 of each receiver are free, so at most 3 x SoundModules servos are placed.
 Each row is centred; the board is the bounding rectangle grown by EdgeMargin.
 
@@ -30,7 +35,16 @@ PARAMS = {        # name: (default, unit, comment)
     "Servos": (4, "", "Pocet serv 9g (S4 kazdeho prijimace bere zvukovy modul, vejde se jich nejvys 3 x SoundModules)"),
     "Motors": (2, "", "Pocet motoru 030 v drzacich (M1, M2)"),
     "LedHubs": (2, "", "Pocet LED hubu XA006"),
-    "LedsPerHub": (1, "", "Pocet RGBW LED KB003 u kazdeho hubu"),
+    "LedsPerHub": (1, "", "Pocet RGBW LED KB003 u kazdeho hubu (1 az 4)"),
+    "LedGap": (3.0, "mm", "Mezera mezi luzky LED jednoho hubu (mrizka az 2 x 2)"),
+    "ServoBlockHeight": (18.0, "mm", "Vyska vyvyseneho bloku pro servo nastojato (od spodku desky): telo serva pod uchyty ma 16,3 mm, deska je tenci"),
+    "ServoBlockWall": (2.4, "mm", "Stena bloku serva kolem kapsy pro telo"),
+    "Strap": (1, "", "1 = pasek se suchym zipem pres baterii a ozvucnici: dva otvory vedle luzka a drazka zespodu (jako u ovladace)"),
+    "StrapWidth": (14.0, "mm", "Sirka pasku se suchym zipem (otvor je o 1 mm delsi)"),
+    "StrapSlot": (2.0, "mm", "Sirka otvoru pro pasek"),
+    "StrapDepth": (1.5, "mm", "Hloubka drazky pro pasek na spodku desky"),
+    "BatteryChamfer": (1.0, "mm", "Zkoseni horni hrany luzka baterie a otvoru pro pasek (0 = bez)"),
+    "StrapRound": (0.8, "mm", "Zaobleni hrany, pres kterou se pasek ohyba do drazky (0 = bez)"),
     "BoardThickness": (10.0, "mm", "Tloustka desky"),
     "FloorThickness": (1.2, "mm", "Nejmensi tloustka dna pod dutinami"),
     "CableGap": (4.5, "mm", "Mezera pod deskami prijimace a stitu pro kabel"),
@@ -49,7 +63,10 @@ PARAMS = {        # name: (default, unit, comment)
 DIALOG_LABELS = {
     "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice", "SpeakerLying": "Ozvučnice leží",
     "Battery": "Napájení", "Servos": "Serva", "Motors": "Motory 030", "LedHubs": "LED huby",
-    "LedsPerHub": "LED u hubu", "ShowModules": "Ukázka osazení", "TestPiece": "Zkušební díly",
+    "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "ServoBlockWall": "Stěna bloku serva",
+    "Strap": "Pásek přes baterii a ozvučnici", "StrapWidth": "Šířka pásku", "StrapSlot": "Šířka otvoru pro pásek",
+    "StrapDepth": "Hloubka drážky pro pásek", "BatteryChamfer": "Zkosení lůžka baterie",
+    "StrapRound": "Zaoblení hrany pro pásek", "ShowModules": "Ukázka osazení", "TestPiece": "Zkušební díly",
     "BoardThickness": "Tloušťka desky", "FloorThickness": "Nejmenší tloušťka dna",
     "CableGap": "Mezera pro kabel pod moduly", "Clearance": "Vůle kolem desek",
     "BedRound": "Zaoblení rohů lůžek", "ScrewHoleDiameter": "Díra pro šroub M2,5",
@@ -61,13 +78,15 @@ DIALOG_CHOICES = {
     "ShowModules": ["ne, jen deska", "zjednodušené meshe"],
     "TestPiece": ["žádné", "pozice přijímače a ozvučnice"],
 }
-DIALOG_CHECKS = ["SpeakerLying"]
-DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (0, 4), "Motors": (0, 2), "LedHubs": (0, 4),
-                 "LedsPerHub": (0, 4)}
+DIALOG_CHECKS = ["SpeakerLying", "Strap"]
+DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (0, 9), "Motors": (0, 2), "LedHubs": (0, 4),
+                 "LedsPerHub": (1, 4)}
 DIALOG_GROUPS = [
     ("Sestava", True, ["SoundModules", "SpeakerBox", "SpeakerLying", "Battery", "Servos", "Motors",
                        "LedHubs", "LedsPerHub", "ShowModules", "TestPiece"]),
-    ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "EdgeChamfer", "BedRound"]),
+    ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
+                                                "StrapDepth", "BatteryChamfer", "EdgeChamfer", "BedRound",
+                                                "StrapRound"]),
     ("Rozměry a tvar (měnit jen výjimečně)", False, []),
 ]
 
@@ -117,6 +136,11 @@ def servo_count(p):
 def item_size(code, mods, p, turn=False):
     """(w, h) of the bed of an item, in the board frame."""
     c = p["Clearance"]
+    if code.startswith("LEDG"):              # the LEDs of one hub: a grid of up to 2 x 2
+        n = int(code[4:])
+        w, h = bed_size(mods["LED"], p)
+        cols, rws = min(n, 2), (n + 1) // 2
+        return cols * w + (cols - 1) * p["LedGap"], rws * h + (rws - 1) * p["LedGap"]
     m = mods[code]
     if code.startswith("BOX"):
         if int(round(p.get("SpeakerLying", 0))):
@@ -131,6 +155,39 @@ def item_size(code, mods, p, turn=False):
     else:
         w, h = bed_size(m, p)
     return (h, w) if turn else (w, h)
+
+
+STRAPPED = ("BAT", "AAA", "BOX15", "BOX30")      # held by the velcro strap
+
+
+def servo_block(q, p):
+    """Raised block of a standing servo (x0, y0, x1, y1): the pocket for the body under the tabs
+    plus a wall; the tabs lie on its top face (ServoBlockHeight)."""
+    t = p["ServoBlockWall"]
+    return (q["x"] - q["w"] / 2 - t, q["y"] - q["h"] / 2 - t, q["x"] + q["w"] / 2 + t, q["y"] + q["h"] / 2 + t)
+
+
+def envelope_pad(code, p):
+    """(x, y) the item takes beyond its bed: the wall of the servo block, the strap slots."""
+    if code == "SRV":
+        return p["ServoBlockWall"], p["ServoBlockWall"]
+    if code in STRAPPED and strap_on(p):
+        return 0.0, p["StrapSlot"]
+    return 0.0, 0.0
+
+
+def item_strap(q, p):
+    """Velcro strap across a battery or speaker box (along Y), as on the remote (cb_geometry
+    strap_rects): two slots next to the long sides of the bed and the groove on the bottom.
+    Returns (slots, groove) or ([], None)."""
+    if not strap_on(p) or q["code"] not in STRAPPED:
+        return [], None
+    x0, y0, x1, y1 = q["x"] - q["w"] / 2, q["y"] - q["h"] / 2, q["x"] + q["w"] / 2, q["y"] + q["h"] / 2
+    hl = (p["StrapWidth"] + 1.0) / 2
+    t = p["StrapSlot"]
+    ov = STRAP_INTO
+    slots = [(q["x"] - hl, y1 - ov, q["x"] + hl, y1 + t), (q["x"] - hl, y0 - t, q["x"] + hl, y0 + ov)]
+    return slots, (q["x"] - hl, y0 - t, q["x"] + hl, y1 + t)
 
 
 def rows(mods, p):
@@ -150,7 +207,7 @@ def rows(mods, p):
     r = [("MOT", f"M{i + 1}", False) for i in range(_n(p, "Motors"))]
     for i in range(_n(p, "LedHubs")):
         r.append(("LH", f"LED hub {i + 1}", True))
-        r += [("LED", "LED", False)] * _n(p, "LedsPerHub")
+        r.append((f"LEDG{min(4, max(1, _n(p, 'LedsPerHub')))}", "LED", False))
     if r:
         out.append(r)
     r = [("SRV", f"S{i + 1}", False) for i in range(servo_count(p))]
@@ -171,23 +228,36 @@ def layout(mods, p, test=None):
     y = 0.0
     for r in rws:
         sizes = [item_size(c, mods, p, t) for c, _, t in r]
-        width = sum(w for w, _ in sizes) + gap * (len(r) - 1)
-        rh = max(h for _, h in sizes)
+        pads = [envelope_pad(c, p) for c, _, _ in r]
+        env = [(w + 2 * px, h + 2 * py) for (w, h), (px, py) in zip(sizes, pads)]
+        width = sum(w for w, _ in env) + gap * (len(r) - 1)
+        rh = max(h for _, h in env)
         x = -width / 2
-        for (code, label, turn), (w, h) in zip(r, sizes):
-            q = {"code": code, "label": label, "x": x + w / 2, "y": y + rh / 2, "w": w, "h": h, "turn": turn}
+        for (code, label, turn), (w, h), (ew, _) in zip(r, sizes, env):
+            q = {"code": code, "label": label, "x": x + ew / 2, "y": y + rh / 2, "w": w, "h": h, "turn": turn}
+            if code.startswith("LEDG"):          # expand into the single LED beds
+                lw, lh = bed_size(mods["LED"], p)
+                for i in range(int(code[4:])):
+                    placed.append({"code": "LED", "label": "LED", "turn": False, "w": lw, "h": lh,
+                                   "x": q["x"] - w / 2 + lw / 2 + (i % 2) * (lw + p["LedGap"]),
+                                   "y": q["y"] + h / 2 - lh / 2 - (i // 2) * (lh + p["LedGap"])})
+                x += ew + gap
+                continue
             if code == "MOT":        # module origin = middle of the can, the bed also holds shaft and leads
                 ex = mods[code]["xy_extent"]
                 q["mx"] = -(ex[0] + ex[2]) / 2
             placed.append(q)
-            x += w + gap
+            x += ew + gap
         y += rh + rgap
     if not placed:
         raise ValueError("Neni co rozmistit - vsechny pocty jsou 0.")
-    x0 = min(q["x"] - q["w"] / 2 for q in placed)
-    x1 = max(q["x"] + q["w"] / 2 for q in placed)
-    y0 = min(q["y"] - q["h"] / 2 for q in placed)
-    y1 = max(q["y"] + q["h"] / 2 for q in placed)
+    def env(q):
+        px, py = envelope_pad(q["code"], p)
+        return (q["x"] - q["w"] / 2 - px, q["y"] - q["h"] / 2 - py, q["x"] + q["w"] / 2 + px, q["y"] + q["h"] / 2 + py)
+    x0 = min(env(q)[0] for q in placed)
+    y0 = min(env(q)[1] for q in placed)
+    x1 = max(env(q)[2] for q in placed)
+    y1 = max(env(q)[3] for q in placed)
     dx, dy = -(x0 + x1) / 2, -(y0 + y1) / 2
     for q in placed:
         q["x"] += dx
