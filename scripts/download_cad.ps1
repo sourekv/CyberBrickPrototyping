@@ -19,10 +19,7 @@ $files = @(
     'cad_9g_servo_motor_with_clutch_protection-pg002-pg001.zip',
     'cad_030_micro_dc_motor_with_sh1.0-la024.zip',
     'cad_ws2812_led_hub_with_3pin_sh1.0_connector-xa006.zip',
-    'cad_ws2812_rgbw_led_with_0.8mm_idc-kb003.zip',
-    # kolo na motoru: tistena prevodovka motoru 030 (3MF + navod), guma kola LA027
-    'application_030_micro_dc_motor_with_sh1.0_la024.zip',
-    'cad_%CF%8633.7%C3%9713.85mm_rubber_tire-la027.zip'
+    'cad_ws2812_rgbw_led_with_0.8mm_idc-kb003.zip'
 )
 New-Item -ItemType Directory -Force (Join-Path $root 'zip') | Out-Null
 foreach ($f in $files) {

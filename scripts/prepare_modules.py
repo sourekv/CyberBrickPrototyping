@@ -289,23 +289,6 @@ def motor_030():
         "stl": stl.relative_to(ROOT).as_posix(), "step": find_step(stl), "stl_to_board": to_board(R, c)}
 
 
-def motor_030_gear():
-    """030 motor with the gearbox (Reducer): CAD orientation kept (not checked yet), only moved so
-    that the bounding box is centred in X/Y with Z = 0 at its bottom."""
-    stl = find_stl("Reducer-LA024")
-    m = trimesh.load_mesh(stl)
-    b = m.bounds
-    size = b[1] - b[0]
-    R = np.eye(3)
-    c = np.array([(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2, b[0][2]])
-    mesh = trimesh.Trimesh(m.vertices - c, m.faces, process=False)
-    return mesh, {
-        "label": "Motor 030 s prevodovkou LA024", "kind": "part",
-        "w": round(float(size[0]), 2), "h": round(float(size[1]), 2),
-        "below": 0.0, "above": round(float(size[2]), 2), "holes": [],
-        "stl": stl.relative_to(ROOT).as_posix(), "step": find_step(stl), "stl_to_board": to_board(R, c)}
-
-
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     old = {}
@@ -314,7 +297,7 @@ def main():
     data = {}
     items = [(k, (lambda k=k, a=a: pcb_module(k, *a))) for k, a in PCB_MODULES.items()]
     items += [("BAT", battery_14500), ("AAA", battery_aaa),
-              ("SRV", servo_9g), ("MOT", motor_030), ("MOTG", motor_030_gear)]
+              ("SRV", servo_9g), ("MOT", motor_030)]
     for code, fn in items:
         mesh, info = fn()
         small = decimate(mesh)

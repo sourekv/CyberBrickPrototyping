@@ -138,8 +138,7 @@ Nový skript `fusion/CyberBrick_Receiver` s vlastním `layout.py` (PARAMS, PREVI
 - **Stav 30. 11. 2026:** serva, motory a světla jsou v datech modulů (CAD stahuje `download_cad.ps1`):
   - `SRV` servo 9g PG001/PG002: tělo 22,9 x 12,0 mm, úchyty 32,5 mm tloušťky 2,3 mm. Rámec má Z = 0 na spodku úchytů a hřídel nahoře (o 5,3 mm mimo střed těla). Pod úchyty je 16,3 mm těla, nad nimi 14,5 mm. Kabel vychází na +X, 11 mm pod úchyty.
   - `MOT` motor 030 LA024: plechovka 15,5 mm s ploškami na 12 mm, délka 18,6 mm. Hřídel má 1,5 x 8,4 mm, vzadu je 25 mm vývodů a konektoru SH1.0. Motor leží na plošce.
-  - `MOTG` motor 030 s převodovkou: 22 x 26 x 79 mm, orientace zatím převzatá z CAD.
-  - **Kolo na motoru (rozhodnuto 1. 12. 2026):** kolo z modelu [CyberBrick Official Truck](https://makerworld.com/en/models/1396031-cyberbrick-official-truck) (licence CC BY-NC-SA, soubory jen lokálně, do gitu ne). Pohon: motor 030 LA024 v převodovce LA016 (1:48) s tištěnou skříní „single shaft gearbox“ z Bambu wiki (`download_cad.ps1`, balíček application LA024). Guma kola LA027: průměr 33,6 mm, vnitřní 26,8 mm, šířka 13,7 mm (CAD z wiki). Ráfek je jen v souborech trucku na MakerWorld (stažení vyžaduje přihlášení).
+  - **Kotouč na motoru (návrh 1. 12. 2026, místo kola s převodovkou):** tištěný kotouč nasazený přímo na hřídel motoru 030, aby byl vidět směr a rychlost otáčení. Průměr 24 mm, tloušťka 1,2 mm, náboj 4,5 x 6 mm s dírou 1,4 mm na hřídel 1,5 mm (nalisování, doladit zkušebním tiskem). Tři spirálové průřezy ukazují směr (při otáčení se zdají běžet dovnitř nebo ven), jeden zářez na obvodu je značka pro počítání otáček (zpomalené video, stroboskop, optický otáčkoměr). Motor stojí hřídelí nahoru ve vyvýšeném bloku (`MotorStanding`, `MotorBlockHeight` 20,5 mm), kotouč je vodorovně nahoře a vývody vedou dnem bloku do kanálu. Parametry `Disc*` v `layout.py`, náhled `python scripts/preview_motor_disc.py` (`nahledy/kotouc_motoru.png`).
   - `LH` LED hub XA006: proužek 28 x 6 mm s jednou dírou 2,7 mm, součástky do 4,8 mm.
   - `LED` RGBW LED KB003: destička 6 x 6 x 1 mm, celkem 2,9 mm.
 
@@ -148,7 +147,7 @@ Nový skript `fusion/CyberBrick_Receiver` s vlastním `layout.py` (PARAMS, PREVI
 
 **Postup:**
 
-1. Náhled rozložení (`scripts/preview_layout.py` pro platformu) a schválení. **Stav 1. 12. 2026:** první návrh je hotový (`fusion/CyberBrick_Receiver/layout.py`, `python scripts/preview_layout.py receiver`, obrázek `nahledy/rozlozeni_prijimac.png`). Řady odpředu: napájení, přijímač se zvukovým modulem a ozvučnicí, motory a LED huby, serva. Výchozí sestava má 177 x 175 mm. Čeká na schválení.
+1. Náhled rozložení (`scripts/preview_layout.py` pro platformu) a schválení. **Stav 1. 12. 2026:** první návrh je hotový (`fusion/CyberBrick_Receiver/layout.py`, `python scripts/preview_layout.py receiver`, obrázek `nahledy/rozlozeni_prijimac.png`). Řady odpředu: napájení, přijímač se zvukovým modulem a ozvučnicí, motory a LED huby, serva. Výchozí sestava má 138 x 175 mm (motory nastojato s kotoučem). Čeká na schválení.
    **Rozhodnuto 1. 12. 2026:** serva stojí ve vyvýšených blocích (`ServoBlockHeight` 18 mm, tělo pod úchyty má 16,3 mm), zbytek desky zůstává 10 mm. Ozvučnice v obou variantách, stojící i ležící (`SpeakerLying`), drží ji pásek se suchým zipem se stejnými otvory jako u baterie (`Strap`). Počet LED u hubu je volitelný 1 až 4 (`LedsPerHub`, LED jednoho hubu v mřížce 2 x 2).
 2. Zkušební díl pozice přijímače, tisk a zkouška se štítem i přijímačem.
 3. Celá platforma ve Fusion, kontrola `check_stl.py` a `check_thin_top.py`, tisk.

@@ -696,43 +696,5 @@
    ]
   ],
   "preview": "MOT.stl"
- },
- "MOTG": {
-  "label": "Motor 030 s prevodovkou LA024",
-  "kind": "part",
-  "w": 22.0,
-  "h": 26.1,
-  "below": 0.0,
-  "above": 78.94,
-  "holes": [],
-  "stl": "podklady/cad/cad_030_micro_dc_motor_with_sh1.0-la024/CAD_030 Micro DC Motor with SH1.0-LA024/030 Micro DC Motor with SH1.0 - Reducer-LA024.stl",
-  "step": "podklady/cad/cad_030_micro_dc_motor_with_sh1.0-la024/CAD_030 Micro DC Motor with SH1.0-LA024/030 Micro DC Motor with SH1.0 - Reducer-LA024.stp",
-  "stl_to_board": [
-   [
-    1.0,
-    0.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0,
-    -10.25
-   ],
-   [
-    0.0,
-    0.0,
-    1.0,
-    56.785465
-   ],
-   [
-    0.0,
-    0.0,
-    0.0,
-    1.0
-   ]
-  ],
-  "preview": "MOTG.stl"
  }
 }

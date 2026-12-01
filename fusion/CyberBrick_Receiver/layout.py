@@ -22,6 +22,7 @@ Each row is centred; the board is the bounding rectangle grown by EdgeMargin.
 What to edit here: PARAMS (defaults of a new design).
 """
 import json
+import math
 from pathlib import Path
 
 from cb_geometry import *                     # noqa: F401,F403
@@ -36,6 +37,16 @@ PARAMS = {        # name: (default, unit, comment)
     "Motors": (2, "", "Pocet motoru 030 v drzacich (M1, M2)"),
     "LedHubs": (2, "", "Pocet LED hubu XA006"),
     "LedsPerHub": (1, "", "Pocet RGBW LED KB003 u kazdeho hubu (1 az 4)"),
+    "MotorStanding": (1, "", "Motor 030: 1 = stoji ve vyvysenem bloku hrideli nahoru, kotouc je vodorovne nahore; 0 = lezi na plosce"),
+    "MotorBlockHeight": (20.5, "mm", "Vyska bloku motoru nastojato (od spodku desky): plechovka 18,6 mm + vule + dno, vyvody vedou dnem do kanalu"),
+    "DiscDiameter": (24.0, "mm", "Kotouc na hrideli motoru: prumer"),
+    "DiscThickness": (1.2, "mm", "Kotouc: tloustka"),
+    "DiscHubDiameter": (4.5, "mm", "Kotouc: prumer naboje"),
+    "DiscHubLength": (6.0, "mm", "Kotouc: delka naboje pod kotoucem; s mezerou 1 mm nad celem motoru konci kotouc u konce hridele (8,4 mm)"),
+    "DiscHole": (1.4, "mm", "Kotouc: dira na hridel 1,5 mm (nalisovani; doladit zkusebnim tiskem)"),
+    "DiscArms": (3, "", "Kotouc: pocet spiralovych prorezu (smer otaceni)"),
+    "DiscSlot": (1.6, "mm", "Kotouc: sirka spiraloveho prorezu"),
+    "DiscMark": (1, "", "Kotouc: 1 = jeden zarez na obvodu jako znacka pro mereni otacek"),
     "LedGap": (3.0, "mm", "Mezera mezi luzky LED jednoho hubu (mrizka az 2 x 2)"),
     "ServoBlockHeight": (18.0, "mm", "Vyska vyvyseneho bloku pro servo nastojato (od spodku desky): telo serva pod uchyty ma 16,3 mm, deska je tenci"),
     "ServoBlockWall": (2.4, "mm", "Stena bloku serva kolem kapsy pro telo"),
@@ -149,6 +160,8 @@ def item_size(code, mods, p, turn=False):
             w = h = m["cap_d"] + 2 * c
     elif code == "SRV":
         w, h = m["tab"]["span"] + 2 * c, m["h"] + 2 * c
+    elif code == "MOT" and motor_standing(p):    # pocket for the can, shaft up
+        w, h = m["can"]["d"] + 2 * c, m["can"]["flats"] + 2 * c
     elif code == "MOT":
         x0, _, x1, _ = m["xy_extent"]
         w, h = x1 - x0 + 2 * c, m["h"] + 2 * c
@@ -167,10 +180,63 @@ def servo_block(q, p):
     return (q["x"] - q["w"] / 2 - t, q["y"] - q["h"] / 2 - t, q["x"] + q["w"] / 2 + t, q["y"] + q["h"] / 2 + t)
 
 
+def motor_standing(p):
+    return int(round(p.get("MotorStanding", 0))) == 1
+
+
+def motor_block(q, p):
+    """Raised block of a standing motor (x0, y0, x1, y1): pocket for the can plus the wall."""
+    t = p["ServoBlockWall"]
+    return (q["x"] - q["w"] / 2 - t, q["y"] - q["h"] / 2 - t, q["x"] + q["w"] / 2 + t, q["y"] + q["h"] / 2 + t)
+
+
+def disc_shapes(p, n=40):
+    """Disc on the shaft of a 030 motor, seen along the shaft (mm, centre = shaft axis):
+    {"outline": [(x, y)] with the rim notch, "hole": d, "hub": d, "slots": [[(x, y)], ...]}.
+    The spiral slots go through the disc: turning, they seem to run in or out, which shows the
+    direction; the single rim notch is the mark for counting turns (slow motion video, strobe,
+    optical tachometer)."""
+    R = p["DiscDiameter"] / 2
+    r_hub = p["DiscHubDiameter"] / 2
+    w = p["DiscSlot"]
+    r0, r1 = r_hub + 1.2 + w / 2, R - 1.5 - w / 2
+    sweep = math.radians(150.0)
+    k = math.log(r1 / r0) / sweep               # log spiral r = r0 e^(k t)
+    slots = []
+    for a in range(max(0, int(round(p.get("DiscArms", 3))))):
+        a0 = 2 * math.pi * a / max(1, int(round(p["DiscArms"])))
+        left, right = [], []
+        for i in range(n + 1):
+            t = sweep * i / n
+            r = r0 * math.exp(k * t)
+            ang = a0 + t
+            # unit normal of the spiral: tangent direction is (k, 1) in (r, r*theta) coordinates
+            tr, tt = k, 1.0
+            ln = math.hypot(tr, tt)
+            nr, nt = -tt / ln, tr / ln
+            for side, s in ((left, 1), (right, -1)):
+                rr, aa = r + s * nr * w / 2, ang + s * nt * w / 2 / r
+                side.append((rr * math.cos(aa), rr * math.sin(aa)))
+        slots.append(left + right[::-1])
+    outline = []
+    notch = int(round(p.get("DiscMark", 1))) == 1
+    nw, nd = math.radians(14.0), 2.5
+    for i in range(361):
+        a = math.radians(i)
+        r = R - nd if notch and (a < nw / 2 or a > 2 * math.pi - nw / 2) else R
+        outline.append((r * math.cos(a), r * math.sin(a)))
+    return {"outline": outline, "hole": p["DiscHole"], "hub": p["DiscHubDiameter"], "slots": slots}
+
+
 def envelope_pad(code, p):
     """(x, y) the item takes beyond its bed: the wall of the servo block, the strap slots."""
     if code == "SRV":
         return p["ServoBlockWall"], p["ServoBlockWall"]
+    if code == "MOT" and motor_standing(p):
+        # block wall around the can; the disc on top is wider and needs 1 mm free around it
+        c = p["Clearance"]
+        half = p["DiscDiameter"] / 2 + 1.0
+        return (max(p["ServoBlockWall"], half - (15.5 / 2 + c)), max(p["ServoBlockWall"], half - (12.0 / 2 + c)))
     if code in STRAPPED and strap_on(p):
         return 0.0, p["StrapSlot"]
     return 0.0, 0.0
@@ -243,7 +309,7 @@ def layout(mods, p, test=None):
                                    "y": q["y"] + h / 2 - lh / 2 - (i // 2) * (lh + p["LedGap"])})
                 x += ew + gap
                 continue
-            if code == "MOT":        # module origin = middle of the can, the bed also holds shaft and leads
+            if code == "MOT" and not motor_standing(p):   # origin = middle of the can, bed also holds shaft and leads
                 ex = mods[code]["xy_extent"]
                 q["mx"] = -(ex[0] + ex[2]) / 2
             placed.append(q)

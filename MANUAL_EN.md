@@ -163,6 +163,7 @@ The default values of the Výroba (manufacturing) group (screw holes, clearance,
 | `scripts/align_step.py` | matches STEP to STL, writes the STEP transform into the board frame (`step_to_board`) |
 | `scripts/preview_modules.py` | image of the modules `nahledy/moduly.png` |
 | `scripts/preview_layout.py` | image of board layouts `nahledy/rozlozeni.png`; with the argument `receiver` the layouts of the receiver board `nahledy/rozlozeni_prijimac.png` (drawn by `scripts/preview_receiver.py`) |
+| `scripts/preview_motor_disc.py` | the disc for the shaft of the 030 motor and a section of the motor in its block on the receiver board `nahledy/kotouc_motoru.png` |
 | `scripts/preview_test_holes.py` | hole map of the Pozice test piece and the modules for each hole `nahledy/diry_zkusebnich_dilu.png` |
 | `scripts/mesh_info.py` | mesh dimensions from a 3MF |
 | `scripts/product.py` | list of products for the scripts; the checks and previews take the product as their first argument (`remote` = the remote, default) |

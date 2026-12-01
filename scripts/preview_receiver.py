@@ -45,6 +45,16 @@ def draw(ax, title, over):
         if code == "SRV":
             bx0, by0, bx1, by1 = L.servo_block(q, p)
             ax.add_patch(plt.Rectangle((bx0, by0), bx1 - bx0, by1 - by0, color="#adb5bd", alpha=0.5, lw=0))
+        if code == "MOT" and L.motor_standing(p):      # block with the can, disc on top
+            bx0, by0, bx1, by1 = L.motor_block(q, p)
+            ax.add_patch(plt.Rectangle((bx0, by0), bx1 - bx0, by1 - by0, color="#adb5bd", alpha=0.5, lw=0))
+            ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color=col, lw=1))
+            dsc = L.disc_shapes(p)
+            ax.plot(*zip(*[(x + a, y + b) for a, b in dsc["outline"]]), color="k", lw=0.8)
+            for s in dsc["slots"]:
+                ax.fill(*zip(*[(x + a, y + b) for a, b in s]), color="k", lw=0)
+            ax.text(x, y - p["DiscDiameter"] / 2 - 0.8, q["label"], ha="center", va="top", fontsize=6, color="r")
+            continue
         if code.startswith("BOX"):
             if p["SpeakerLying"]:
                 ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color="#1c7ed6", lw=1))
