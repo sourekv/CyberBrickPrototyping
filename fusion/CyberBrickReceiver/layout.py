@@ -62,7 +62,9 @@ PARAMS = {        # name: (default, unit, comment)
     "DiscThickness": (1.2, "mm", "Kotouc: tloustka"),
     "DiscHubDiameter": (4.5, "mm", "Kotouc: prumer naboje"),
     "DiscHubLength": (6.0, "mm", "Kotouc: delka naboje pod kotoucem; s mezerou 1 mm nad celem motoru konci kotouc u konce hridele (8,4 mm)"),
-    "DiscHole": (1.4, "mm", "Kotouc: dira na hridel 1,5 mm (nalisovani)"),
+    "DiscHole": (1.4, "mm", "Kotouc: dira na hridel 1,5 mm (nalisovani; doladit zkusebnimi kotouci DiscHoleTest)"),
+    "DiscHoleTest": (0, "", "Zkusebni kotouce pro vyrobni toleranci: 1 = navic tri kotouce s dirou DiscHole - krok / DiscHole / + krok, oznacene 1 / 2 / 3 vystupky u okraje"),
+    "DiscHoleStep": (0.1, "mm", "Krok diry zkusebnich kotoucu (DiscHoleTest)"),
     "DiscArms": (3, "", "Kotouc: pocet spiralovych prorezu (smer otaceni)"),
     "DiscSlot": (1.6, "mm", "Kotouc: sirka spiraloveho prorezu"),
     "DiscMark": (1, "", "Kotouc: 1 = jeden zarez na obvodu jako znacka pro mereni otacek"),
@@ -108,7 +110,8 @@ DIALOG_LABELS = {
     "StrapRound": "Zaoblení hrany pro pásek",
     "MotorBlockHeight": "Výška věže motoru", "DiscDiameter": "Průměr kotouče", "DiscThickness": "Tloušťka kotouče",
     "DiscHubDiameter": "Průměr náboje kotouče", "DiscHubLength": "Délka náboje kotouče",
-    "DiscHole": "Díra kotouče na hřídel", "DiscArms": "Spirálové průřezy kotouče", "DiscSlot": "Šířka průřezu",
+    "DiscHole": "Díra kotouče na hřídel", "DiscHoleTest": "Zkušební kotouče (tolerance díry)",
+    "DiscHoleStep": "Krok díry zkušebních kotoučů", "DiscArms": "Spirálové průřezy kotouče", "DiscSlot": "Šířka průřezu",
     "DiscMark": "Zářez na obvodu kotouče", "LedGap": "Mezera mezi LED", "ShowModules": "Ukázka osazení",
     "TestPiece": "Zkušební díly", "BoardThickness": "Tloušťka desky", "RimHeight": "Výška okraje desky",
     "RimWidth": "Šířka okraje desky", "Clearance": "Vůle kolem desek",
@@ -124,7 +127,7 @@ DIALOG_CHOICES = {
     "SpeakerBox": ["žádná (jen reproduktor)", "15 ml", "30 ml"],
 }
 DIALOG_CHOICE_VALUES = {"SpeakerBox": [0, 15, 30]}     # the items stand for these values, not 0, 1, 2
-DIALOG_CHECKS = ["Strap", "DiscMark"]
+DIALOG_CHECKS = ["Strap", "DiscMark", "DiscHoleTest"]
 DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (1, 4), "Motors": (0, 2), "LedHubs": (0, 4),
                  "LedsPerHub": (1, 4), "DiscArms": (0, 6)}
 DIALOG_GROUPS = [
@@ -133,7 +136,7 @@ DIALOG_GROUPS = [
     ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
                                                 "StrapDepth", "BatteryChamfer", "StrapRound", "EdgeChamfer",
                                                 "HolderRound",
-                                                "DiscHole"]),
+                                                "DiscHole", "DiscHoleTest", "DiscHoleStep"]),
     ("Rozměry a tvar (měnit jen výjimečně)", False, []),
 ]
 
@@ -435,6 +438,20 @@ def test_pieces(mods, p):
     if not _n(p, "TestPiece"):
         return []
     return ["RX", "SRV", "MOT"]
+
+
+def disc_hole_steps(p):
+    """Holes of the test discs (DiscHoleTest): DiscHole - step, DiscHole, DiscHole + step."""
+    s = p["DiscHoleStep"]
+    return [round(p["DiscHole"] + k * s, 3) for k in (-1, 0, 1)]
+
+
+def disc_marks(k, p):
+    """k small bumps (d 1 mm) near the rim opposite the notch: the number of the test disc (1 =
+    smallest hole), readable after printing. Returns [(x, y)] around the disc centre."""
+    r = p["DiscDiameter"] / 2 - 0.9
+    return [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in
+            (180.0 + 12.0 * (i - (k - 1) / 2) for i in range(k))]
 
 
 def disc_shapes(p, n=40):

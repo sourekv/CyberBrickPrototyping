@@ -98,6 +98,16 @@ Ověří se, že box jde do lůžka a pásek ho drží.
 
 **Tisk drážky pro pásek:** drážka je stejně široká jako otvory (15 mm) a na koncích má stejný tvar, takže stěny otvorů jdou svisle od horní plochy až k podložce bez převisu. Strop drážky (1,5 mm nad podložkou, asi 15 x 33 mm) se tiskne jako most přes vzduch. Opírá se o oba boky drážky, vzdálené 15 mm, a konce ústí do otvorů pro pásek. Slicer ho natáhne bez podpěr, podpěry pod ním nejsou potřeba. Zaoblená hrana u otvorů (StrapRound) je malý převis do 0,2 mm.
 
+## Přijímač: kotouče motoru a tolerance díry
+
+Skript `CyberBrickReceiver` vytvoří vedle desky přijímače ke každému motoru 030 právě jeden kotouč (komponenta `Kotouce_motoru`, tělesa `Kotouc_1`, `Kotouc_2`, ...). Kotouč se nalisuje na hřídel 1,5 mm, díra má výchozí průměr `DiscHole` 1,4 mm. Tisk naplocho, nábojem nahoru: pravý klik na těleso > Save As Mesh.
+
+Jak pevně kotouč na hřídeli drží, záleží na tiskárně (díry malého průměru vycházejí menší). Proto je ve skupině Výroba volba **Zkušební kotouče (tolerance díry)** (`DiscHoleTest`):
+
+1. Zaškrtnout Zkušební kotouče a Vygenerovat. Vedle kotoučů motorů přibude komponenta `Zkusebni_kotouce` se třemi kotouči s dírou `DiscHole` − krok, `DiscHole` a `DiscHole` + krok (krok `DiscHoleStep`, výchozí 0,1 mm, tedy 1,3 / 1,4 / 1,5 mm). Kotouče jsou označené 1 / 2 / 3 výstupky u okraje naproti zářezu (1 = nejmenší díra), závěrečné okno vypíše průměry.
+2. Vytisknout je a nasadit na hřídel motoru. Správný je kotouč, který jde nasadit rukou a při běhu motoru neprokluzuje.
+3. Průměr jeho díry zapsat do `DiscHole` (skupina Výroba), zkušební kotouče vypnout a vygenerovat znovu. Když nesedí ani jeden, posunout `DiscHole` o krok směrem k lepšímu a zkoušku opakovat, případně zmenšit krok.
+
 ## Parametry
 
 Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověřené tiskem celé desky 30. 11. 2026: moduly, vypínač i baterie s páskem sedí bez úprav. Zkušební díl Box AAA (TestPiece 2) je ověřený tiskem téhož dne: krabička na baterie AAA sedí správně. Zkušební díl Pozice se zvýšenými bloky (CableGap 4,5 mm, verze z6) je také ověřený: napájecí kabel projde dutinou pod modulem a šrouby v blocích drží.

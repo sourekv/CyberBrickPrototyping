@@ -10,8 +10,9 @@ holders stand up from the plate (posts of the receivers and the switch, walls of
 ring of the standing speaker box, servo blocks, motor towers or pedestals, pads of the LED hubs
 and frames of the LEDs), so the cables lie on the plate by the shortest way. The shapes come from
 L.holders(); this script only draws them. Next to the board exactly one disc for the shaft of
-each motor (decided 2026-12-01, no test discs). Test pieces (TestPiece): the receiver position,
-a servo block and a motor holder.
+each motor; for the manufacturing tolerance of the shaft hole optionally three test discs
+(DiscHoleTest) with the hole DiscHole - / 0 / + DiscHoleStep, marked by 1 / 2 / 3 bumps near the
+rim. Test pieces (TestPiece): the receiver position, a servo block and a motor holder.
 
 The script opens a settings window filled with the active design's User Parameters (or the
 defaults from layout.py); Vygenerovat builds a fresh design that stores the values as User
@@ -251,6 +252,19 @@ def generate(vals):
                            [], vals, f"Kotouc_{i + 1}")
             y_next += 2 * R + 10.0
             test_info += f"Kotouce_motoru: {n_mot} x {2 * R:g} mm, dira {vals['DiscHole']:g} mm.\n"
+        if int(round(vals.get("DiscHoleTest", 0))) == 1:
+            # test discs for the tolerance of the shaft hole: the press fit depends on the printer
+            R = vals["DiscDiameter"] / 2
+            tocc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+            tocc.component.name = "Zkusebni_kotouce"
+            holes = L.disc_hole_steps(vals)
+            for i, h in enumerate(holes):
+                build_disc(tocc.component, x_left + R + i * (2 * R + 6.0), y_next + R, h,
+                           L.disc_marks(i + 1, vals), vals, f"Zkusebni_kotouc_{i + 1}_dira_{h:g}")
+            y_next += 2 * R + 10.0
+            test_info += ("Zkusebni_kotouce: dira "
+                          + ", ".join(f"{h:g} mm ({i + 1} {'vystupek' if i == 0 else 'vystupky'})"
+                                      for i, h in enumerate(holes)) + ".\n")
         for code in L.test_pieces(mods, vals):
             name = "Zkusebni_dil_" + L.TEST_NAMES[code]
             tocc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())

@@ -100,6 +100,16 @@ It checks that the box fits the bed and the strap holds it.
 
 **Printing the strap groove:** the groove is as wide as the slots (15 mm) and has the same shape at its ends, so the slot walls run straight down from the top to the bed plate without an overhang. The groove ceiling (1.5 mm above the bed plate, about 15 x 33 mm) prints as a bridge over air. It rests on both sides of the groove, 15 mm apart, and its ends open into the strap slots. The slicer bridges it without supports; no supports are needed under it. The rounded edge at the slots (StrapRound) is a small overhang of up to 0.2 mm.
 
+## Receiver: motor discs and hole tolerance
+
+The `CyberBrickReceiver` script makes exactly one disc for each 030 motor next to the receiver board (component `Kotouce_motoru`, bodies `Kotouc_1`, `Kotouc_2`, ...). The disc is pressed onto the 1.5 mm shaft, the hole has the default diameter `DiscHole` 1.4 mm. Print flat, hub up: right click on the body > Save As Mesh.
+
+How firmly the disc holds on the shaft depends on the printer (small holes come out smaller). So the Manufacturing group has the option **Zkušební kotouče (tolerance díry)** (test discs, `DiscHoleTest`):
+
+1. Tick the test discs and Generate. Next to the motor discs a component `Zkusebni_kotouce` appears with three discs with the hole `DiscHole` − step, `DiscHole` and `DiscHole` + step (step `DiscHoleStep`, default 0.1 mm, so 1.3 / 1.4 / 1.5 mm). The discs are marked by 1 / 2 / 3 bumps near the rim opposite the notch (1 = smallest hole), the final message lists the diameters.
+2. Print them and push them onto the motor shaft. The right one goes on by hand and does not slip while the motor runs.
+3. Enter its hole diameter into `DiscHole` (Manufacturing group), untick the test discs and generate again. If none fits, move `DiscHole` by one step towards the better one and repeat, or make the step smaller.
+
 ## Parameters
 
 The default values of the Výroba (manufacturing) group (screw holes, clearance, strap) were verified by printing a full board on 30 Nov 2026: the modules, the switch and the battery with the strap fit without changes. The Box AAA test piece (TestPiece 2) was verified by print the same day: the AAA battery box fits correctly. The Pozice test piece with raised blocks (CableGap 4.5 mm, version z6) is verified as well: the power cable passes through the cavity below the module and the screws hold in the blocks.

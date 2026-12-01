@@ -92,7 +92,8 @@ CONFIGS = {
     ],
     "receiver": [
         ("vychozi", {}),
-        ("bez zvukoveho modulu, 4 serva, bez zkusebnich dilu", {"SoundModules": 0, "Servos": 4, "TestPiece": 0}),
+        ("bez zvukoveho modulu, 4 serva, bez zkusebnich dilu, zkusebni kotouce",
+         {"SoundModules": 0, "Servos": 4, "TestPiece": 0, "DiscHoleTest": 1}),
         ("2 zvukove moduly, bez znacky",
          {"SoundModules": 2, "DiscMark": 0, "ShowModules": 0}),
         ("AAA, 15 ml, 4 LED, bez okraje a pasku",
