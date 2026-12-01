@@ -55,6 +55,12 @@ def draw(ax, title, over):
                 ax.fill(*zip(*[(x + a, y + b) for a, b in s]), color="k", lw=0)
             ax.text(x, y - p["DiscDiameter"] / 2 - 0.8, q["label"], ha="center", va="top", fontsize=6, color="r")
             continue
+        if code == "MOT":                                # lying: upright disc in a slot of the board
+            ds = L.motor_disc_slot(q, mods, p)
+            sx0, sy0, sx1, sy1 = ds["slot"]
+            ax.add_patch(plt.Rectangle((sx0, sy0), sx1 - sx0, sy1 - sy0, color="white", ec="k", lw=0.6, zorder=3))
+            dx0, dx1, dy0, dy1 = ds["disc"]
+            ax.add_patch(plt.Rectangle((dx0, dy0), dx1 - dx0, dy1 - dy0, color="#e8590c", zorder=4))
         if code.startswith("BOX"):
             if p["SpeakerLying"]:
                 ax.add_patch(plt.Rectangle((x - w / 2, y - h / 2), w, h, fill=False, color="#1c7ed6", lw=1))
@@ -89,8 +95,8 @@ def draw(ax, title, over):
 
 
 CONFIGS = [
-    ("Vychozi: 14500, ozvucnice 30 ml stoji, 3 serva, 2 motory, 2 LED huby", {}),
-    ("Ozvucnice 30 ml lezi, 4 LED u hubu", {"SpeakerLying": 1, "LedsPerHub": 4}),
+    ("Vychozi: 14500, ozvucnice 30 ml stoji, 3 serva, 2 motory nastojato, 2 LED huby", {}),
+    ("Motory nalezato, ozvucnice 30 ml lezi, 4 LED u hubu", {"MotorStanding": 0, "SpeakerLying": 1, "LedsPerHub": 4}),
     ("Box AAA, ozvucnice 15 ml, bez motoru", {"Battery": 2, "SpeakerBox": 15, "Motors": 0}),
     ("Jen zvuk: napajeni z USB, nic dalsiho", {"Battery": 0, "Servos": 0, "Motors": 0, "LedHubs": 0}),
 ]

@@ -77,7 +77,11 @@ DIALOG_LABELS = {
     "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "ServoBlockWall": "Stěna bloku serva",
     "Strap": "Pásek přes baterii a ozvučnici", "StrapWidth": "Šířka pásku", "StrapSlot": "Šířka otvoru pro pásek",
     "StrapDepth": "Hloubka drážky pro pásek", "BatteryChamfer": "Zkosení lůžka baterie",
-    "StrapRound": "Zaoblení hrany pro pásek", "ShowModules": "Ukázka osazení", "TestPiece": "Zkušební díly",
+    "StrapRound": "Zaoblení hrany pro pásek", "MotorStanding": "Motor nastojato (kotouč nahoře)",
+    "MotorBlockHeight": "Výška bloku motoru", "DiscDiameter": "Průměr kotouče", "DiscThickness": "Tloušťka kotouče",
+    "DiscHubDiameter": "Průměr náboje kotouče", "DiscHubLength": "Délka náboje kotouče",
+    "DiscHole": "Díra kotouče na hřídel", "DiscArms": "Spirálové průřezy kotouče", "DiscSlot": "Šířka průřezu",
+    "DiscMark": "Zářez na obvodu kotouče", "LedGap": "Mezera mezi LED", "ShowModules": "Ukázka osazení", "TestPiece": "Zkušební díly",
     "BoardThickness": "Tloušťka desky", "FloorThickness": "Nejmenší tloušťka dna",
     "CableGap": "Mezera pro kabel pod moduly", "Clearance": "Vůle kolem desek",
     "BedRound": "Zaoblení rohů lůžek", "ScrewHoleDiameter": "Díra pro šroub M2,5",
@@ -89,15 +93,15 @@ DIALOG_CHOICES = {
     "ShowModules": ["ne, jen deska", "zjednodušené meshe"],
     "TestPiece": ["žádné", "pozice přijímače a ozvučnice"],
 }
-DIALOG_CHECKS = ["SpeakerLying", "Strap"]
+DIALOG_CHECKS = ["SpeakerLying", "Strap", "MotorStanding", "DiscMark"]
 DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (0, 9), "Motors": (0, 2), "LedHubs": (0, 4),
-                 "LedsPerHub": (1, 4)}
+                 "LedsPerHub": (1, 4), "DiscArms": (0, 6)}
 DIALOG_GROUPS = [
     ("Sestava", True, ["SoundModules", "SpeakerBox", "SpeakerLying", "Battery", "Servos", "Motors",
-                       "LedHubs", "LedsPerHub", "ShowModules", "TestPiece"]),
+                       "MotorStanding", "LedHubs", "LedsPerHub", "ShowModules", "TestPiece"]),
     ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
                                                 "StrapDepth", "BatteryChamfer", "EdgeChamfer", "BedRound",
-                                                "StrapRound"]),
+                                                "StrapRound", "DiscHole"]),
     ("Rozměry a tvar (měnit jen výjimečně)", False, []),
 ]
 
@@ -184,6 +188,20 @@ def motor_standing(p):
     return int(round(p.get("MotorStanding", 0))) == 1
 
 
+def motor_disc_slot(q, mods, p):
+    """Lying motor: the upright disc in front of the motor and the slot in the board it dips into.
+    Returns {"disc": (x0, x1, y0, y1), "slot": (x0, y0, x1, y1), "depth": mm below the top face};
+    the motor lies on a flat on the top face, the shaft axis is flats / 2 above it."""
+    m = mods["MOT"]
+    face = q["x"] + q.get("mx", 0.0) + m["w"] / 2           # front face of the can (shaft at +x)
+    x0 = face + 1.0 + p["DiscHubLength"]                     # hub 1 mm in front of the face
+    x1 = x0 + p["DiscThickness"]
+    R = p["DiscDiameter"] / 2
+    depth = max(0.0, R + 1.0 - m["can"]["flats"] / 2)
+    return {"disc": (x0, x1, q["y"] - R, q["y"] + R), "depth": depth,
+            "slot": (x0 - 1.0, q["y"] - R - 1.0, x1 + 1.0, q["y"] + R + 1.0)}
+
+
 def motor_block(q, p):
     """Raised block of a standing motor (x0, y0, x1, y1): pocket for the can plus the wall."""
     t = p["ServoBlockWall"]
@@ -228,15 +246,19 @@ def disc_shapes(p, n=40):
     return {"outline": outline, "hole": p["DiscHole"], "hub": p["DiscHubDiameter"], "slots": slots}
 
 
-def envelope_pad(code, p):
-    """(x, y) the item takes beyond its bed: the wall of the servo block, the strap slots."""
+def envelope_pad(code, p, mods):
+    """(x, y) the item takes beyond its bed: the wall of the servo block, the disc of a motor,
+    the strap slots."""
     if code == "SRV":
         return p["ServoBlockWall"], p["ServoBlockWall"]
-    if code == "MOT" and motor_standing(p):
-        # block wall around the can; the disc on top is wider and needs 1 mm free around it
+    if code == "MOT":
         c = p["Clearance"]
-        half = p["DiscDiameter"] / 2 + 1.0
-        return (max(p["ServoBlockWall"], half - (15.5 / 2 + c)), max(p["ServoBlockWall"], half - (12.0 / 2 + c)))
+        can = mods["MOT"]["can"]
+        half = p["DiscDiameter"] / 2 + 1.0           # the disc needs 1 mm free around it
+        if motor_standing(p):                       # block wall around the can, the disc on top
+            return (max(p["ServoBlockWall"], half - (can["d"] / 2 + c)),
+                    max(p["ServoBlockWall"], half - (can["flats"] / 2 + c)))
+        return 0.0, max(0.0, half - (can["d"] / 2 + c))   # upright disc in front of the motor
     if code in STRAPPED and strap_on(p):
         return 0.0, p["StrapSlot"]
     return 0.0, 0.0
@@ -294,7 +316,7 @@ def layout(mods, p, test=None):
     y = 0.0
     for r in rws:
         sizes = [item_size(c, mods, p, t) for c, _, t in r]
-        pads = [envelope_pad(c, p) for c, _, _ in r]
+        pads = [envelope_pad(c, p, mods) for c, _, _ in r]
         env = [(w + 2 * px, h + 2 * py) for (w, h), (px, py) in zip(sizes, pads)]
         width = sum(w for w, _ in env) + gap * (len(r) - 1)
         rh = max(h for _, h in env)
@@ -318,7 +340,7 @@ def layout(mods, p, test=None):
     if not placed:
         raise ValueError("Neni co rozmistit - vsechny pocty jsou 0.")
     def env(q):
-        px, py = envelope_pad(q["code"], p)
+        px, py = envelope_pad(q["code"], p, mods)
         return (q["x"] - q["w"] / 2 - px, q["y"] - q["h"] / 2 - py, q["x"] + q["w"] / 2 + px, q["y"] + q["h"] / 2 + py)
     x0 = min(env(q)[0] for q in placed)
     y0 = min(env(q)[1] for q in placed)
