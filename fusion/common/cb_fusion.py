@@ -708,16 +708,27 @@ def add_dialog_inputs(inputs, vals, L, version):
             v = vals[k]
             if k in L.DIALOG_CHOICES:
                 inp = ch.addDropDownCommandInput(k, label, adsk.core.DropDownStyles.TextListDropDownStyle)
+                sel = choice_index(L, k, v)
                 for i, text in enumerate(L.DIALOG_CHOICES[k]):
-                    inp.listItems.add(text, i == int(round(v)), "")
+                    inp.listItems.add(text, i == sel, "")
             elif k in L.DIALOG_CHECKS:
                 inp = ch.addBoolValueInput(k, label, True, "", bool(int(round(v))))
             elif unit_ == "mm":
                 inp = ch.addValueInput(k, label, "mm", adsk.core.ValueInput.createByReal(v * K))
             else:
                 lo, hi = L.DIALOG_LIMITS.get(k, (0, 20))
-                inp = ch.addIntegerSpinnerCommandInput(k, label, lo, hi, 1, int(round(v)))
+                v = min(hi, max(lo, int(round(v))))      # Fusion refuses a value outside the limits
+                inp = ch.addIntegerSpinnerCommandInput(k, label, lo, hi, 1, v)
             inp.tooltip = comment
+
+
+def choice_index(L, k, v):
+    """Item of the drop-down for value v: the index itself, or the position of v in
+    L.DIALOG_CHOICE_VALUES[k] when the items stand for other values (speaker box 0 / 15 / 30 ml)."""
+    values = getattr(L, "DIALOG_CHOICE_VALUES", {}).get(k)
+    if values is None:
+        return int(round(v))
+    return min(range(len(values)), key=lambda i: abs(values[i] - v))
 
 
 def dialog_values(inputs, L):
@@ -725,7 +736,8 @@ def dialog_values(inputs, L):
     for k, (_, unit_, _) in L.PARAMS.items():
         inp = inputs.itemById(k)
         if k in L.DIALOG_CHOICES:
-            vals[k] = adsk.core.DropDownCommandInput.cast(inp).selectedItem.index
+            i = adsk.core.DropDownCommandInput.cast(inp).selectedItem.index
+            vals[k] = getattr(L, "DIALOG_CHOICE_VALUES", {}).get(k, range(len(L.DIALOG_CHOICES[k])))[i]
         elif k in L.DIALOG_CHECKS:
             vals[k] = 1 if adsk.core.BoolValueCommandInput.cast(inp).value else 0
         elif unit_ == "mm":

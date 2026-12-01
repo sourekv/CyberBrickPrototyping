@@ -94,7 +94,9 @@ DIALOG_CHOICES = {
     "Battery": ["žádné (USB)", "14500 7,4 V s vypínačem", "box 3x AAA (vypínač vestavěný)"],
     "ShowModules": ["ne, jen deska", "zjednodušené meshe"],
     "TestPiece": ["žádné", "pozice přijímače a kotouče motoru"],
+    "SpeakerBox": ["žádná (jen reproduktor)", "15 ml", "30 ml"],
 }
+DIALOG_CHOICE_VALUES = {"SpeakerBox": [0, 15, 30]}     # the items stand for these values, not 0, 1, 2
 DIALOG_CHECKS = ["SpeakerLying", "Strap", "MotorStanding", "DiscMark"]
 DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (1, 4), "Motors": (0, 2), "LedHubs": (0, 4),
                  "LedsPerHub": (1, 4), "DiscArms": (0, 6)}
