@@ -347,9 +347,10 @@ def holders(q, mods, p):
             J.append((("circle", x + hx, y + hy, POST_R), H, seat))
             out["holes"].append((x + hx, y + hy, seat, p["ScrewHoleDiameter"]))
         xi = max(abs(hx) for hx, _ in holes) + 0.4
+        xo = max(abs(hx) for hx, _ in holes) + POST_R     # outer edge in line with the posts (no step)
         yb = max(abs(hy) for _, hy in holes)
         for s in (-1, 1):
-            J.append((("rect", x + min(s * xi, s * m["w"] / 2), y - yb, x + max(s * xi, s * m["w"] / 2), y + yb),
+            J.append((("rect", x + min(s * xi, s * xo), y - yb, x + max(s * xi, s * xo), y + yb),
                       H, seat))
         out["seat"] = seat
     elif code == "SW":
