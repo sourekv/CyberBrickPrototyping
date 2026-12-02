@@ -133,8 +133,6 @@ def build_board(comp, mods, placed, poly, p, warn, name="Deska", rim=True):
         sk.done()
         F.extrude(comp, sk.profiles(), -rh, F.CUT, body, "Okraj")
     holder_features(comp, body, mods, placed, p, warn)
-    # at the end: all convex edges above the plate rounded (holders, trays, the rim)
-    F.round_edges(comp, body, F.convex_edges_above(body, H), p.get("HolderRound", 0.0), "Zaobleni_hran", warn)
     return body
 
 

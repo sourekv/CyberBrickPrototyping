@@ -90,7 +90,6 @@ PARAMS = {        # name: (default, unit, comment)
     "Clearance": (0.3, "mm", "Vule kolem desek plosnych spoju a dilu"),
     "ScrewHoleDiameter": (2.2, "mm", "Prumer diry pro sroub M2,5 (rezani zavitu do plastu)"),
     "ScrewHoleDepth": (6.0, "mm", "Hloubka diry pro sroub"),
-    "HolderRound": (0.4, "mm", "Zaobleni vsech vypouklych hran nad deskou (drzaky, vanicky, okraj; 0 = ostre)"),
     "ModuleGap": (5.0, "mm", "Mezera mezi drzaky v rade (kabely co nejkratsi)"),
     "RowGap": (6.0, "mm", "Mezera mezi radami (kabely co nejkratsi)"),
     "EdgeMargin": (5.0, "mm", "Okraj desky kolem drzaku (vcetne okraje RimWidth)"),
@@ -117,7 +116,6 @@ DIALOG_LABELS = {
     "TestPiece": "Zkušební díly", "BoardThickness": "Tloušťka desky", "RimHeight": "Výška okraje desky",
     "RimWidth": "Šířka okraje desky", "Clearance": "Vůle kolem desek",
     "ScrewHoleDiameter": "Díra pro šroub M2,5", "ScrewHoleDepth": "Hloubka díry pro šroub",
-    "HolderRound": "Zaoblení hran držáků",
     "ModuleGap": "Mezera mezi držáky", "RowGap": "Mezera mezi řadami", "EdgeMargin": "Okraj desky",
     "EdgeChamfer": "Zkosení obvodu desky",
 }
@@ -137,7 +135,6 @@ DIALOG_GROUPS = [
                        "LedHubs", "LedsPerHub", "ShowModules", "ServoHorn", "TestPiece"]),
     ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
                                                 "StrapDepth", "BatteryChamfer", "StrapRound", "EdgeChamfer",
-                                                "HolderRound",
                                                 "DiscHole", "DiscHoleTest", "DiscHoleStep"]),
     ("Rozměry a tvar (měnit jen výjimečně)", False, []),
 ]
