@@ -87,7 +87,7 @@ DIALOG_LABELS = {
     "EdgeChamfer": "Zkosení obvodu desky", "BedRound": "Zaoblení rohů lůžek",
     "BoardThickness": "Tloušťka desky", "FloorThickness": "Nejmenší tloušťka dna",
     "PcbRecess": "Hloubka lůžka desky modulu", "Ledge": "Okraj pod deskou modulu",
-    "BossDiameter": "Průměr sloupku pod dírou", "CableGap": "Mezera pro kabel pod modules",
+    "BossDiameter": "Průměr sloupku pod dírou", "CableGap": "Mezera pro kabel pod moduly",
     "PowerRowGap": "Mezera nad bateriemi a vypínači", "CavityMargin": "Rezerva pod vývody",
     "ModuleGap": "Mezera mezi pozicemi", "Passages": "Kanály pro kabely",
     "ChannelWidth": "Šířka kanálu pod mřížkou", "EdgeMargin": "Okraj desky",

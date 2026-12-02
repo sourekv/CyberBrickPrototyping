@@ -99,7 +99,7 @@ PARAMS = {        # name: (default, unit, comment)
 }
 
 DIALOG_LABELS = {
-    "SoundModules": "Zvukové modules", "SpeakerBox": "Ozvučnice",
+    "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice",
     "Battery": "Napájení", "Servos": "Serva", "Motors": "Motory 030", "LedHubs": "LED huby",
     "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "ServoHorn": "Páka serva (ukázka)", "HolderWall": "Stěna držáků",
     "SpeakerRingHeight": "Výška prstence ozvučnice", "TrayHeight": "Výška vaniček baterie a vypínače",
