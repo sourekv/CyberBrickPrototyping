@@ -369,7 +369,7 @@ def holders(q, mods, p):
         # shaped like the battery tray (2026-12-02): corners rounded by the wall, the top outer edge
         # chamfered by EdgeChamfer, the bed edges inside sharp
         top = max(H, p["TrayHeight"])
-        out["tray"] = (tray_path((x0 - wall, y0 - wall, x1 + wall, y1 + wall), wall), H, top)
+        out["tray"] = (("path", tray_path((x0 - wall, y0 - wall, x1 + wall, y1 + wall), wall)), H, top)
         out["switch"] = top
         out["seat"] = top - p["PcbRecess"]
     elif code in ("BAT", "AAA"):
@@ -380,14 +380,16 @@ def holders(q, mods, p):
         # built on its own (out["tray"]) and joined to the board after the chamfer
         top = max(H, p["TrayHeight"])
         s = p["StrapSlot"] if strapped(code, p) else 0.0
-        out["tray"] = (tray_path((x0 - wall, y0 - s - wall, x1 + wall, y1 + s + wall), wall), H, top)
+        out["tray"] = (("path", tray_path((x0 - wall, y0 - s - wall, x1 + wall, y1 + s + wall), wall)), H, top)
         out["battery"] = top
         out["seat"] = battery_floor(p)
     elif code.startswith("BOX"):
         m = mods[code]
         r_in = m["d"] / 2 + c
         top = H + p["SpeakerRingHeight"]          # 11 mm (5 mm higher than before, 2026-12-01)
-        J.append((("circle", x, y, r_in + wall), H, top))
+        # a block of its own with the top outer edge chamfered like the trays (2026-12-02), the
+        # opening cut after that keeps a sharp inner edge
+        out["tray"] = (("circle", x, y, r_in + wall), H, top)
         C.append((("circle", x, y, r_in), H, top))
     elif code == "SRV":
         m = mods["SRV"]

@@ -93,15 +93,16 @@ def holder_features(comp, body, mods, placed, p, warn):
             draw(sk, s)
         sk.done()
         F.extrude(comp, sk.profiles(), z1 - z0, F.JOIN, body, f"Drzaky_{i + 1}")
-    # battery and switch tray blocks like the test pieces of the remote: rounded corners, the top
-    # outer edge chamfered, the edges of the beds inside not (a body of its own, chamfered, then
-    # joined to the board, the beds cut after that)
+    # battery and switch tray blocks like the test pieces of the remote (rounded corners) and the
+    # speaker ring: the top outer edge chamfered, the edges inside not (a body of its own,
+    # chamfered, then joined to the board, the beds and the ring opening cut after that)
     for i, h in enumerate(hs):
         if "tray" in h:
-            path, z0, z1 = h["tray"]
-            tag = "Vanicka_vypinace" if "switch" in h else "Vanicka_baterie"
+            shape, z0, z1 = h["tray"]
+            tag = ("Vanicka_vypinace" if "switch" in h else "Vanicka_baterie" if "battery" in h
+                   else "Prstenec_ozvucnice")
             sk = F.Sk(comp, z0, f"{tag}_{i + 1}")
-            sk.path(path)
+            draw(sk, shape)
             sk.done()
             ext = F.extrude(comp, sk.profiles(), z1 - z0, F.NEW, name=f"{tag}_{i + 1}")
             F.chamfer_top_outline(comp, ext, p.get("EdgeChamfer", 0.0), z1 - z0, f"Zkoseni_vanicky_{i + 1}", warn)
