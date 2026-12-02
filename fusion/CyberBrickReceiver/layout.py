@@ -212,7 +212,7 @@ def item_size(code, mods, p, turn=False):
     if code.startswith("LEDG"):              # the LEDs of one hub: a grid of up to 2 x 2
         n = int(code[4:])
         w, h = bed_size(mods["LED"], p)
-        w, h = w + 2 * LED_WALL, h + 2 * LED_WALL
+        w, h = w + 2 * led_wall(p), h + 2 * led_wall(p)
         cols, rws = min(n, 2), (n + 1) // 2
         return cols * w + (cols - 1) * p["LedGap"], rws * h + (rws - 1) * p["LedGap"]
     m = mods[code]
@@ -239,7 +239,10 @@ SEAT_MARGIN = 0.5       # free space under the lowest part of a PCB
 SERVO_CABLE_W = 5.0     # window for the servo cable in the block wall
 MOT_REAR = 10.7         # end bell and connector below the can of a standing motor
 MOT_LEDGE = 2.0         # ledge carrying the can
-LED_WALL = 1.2          # frame around an LED
+def led_wall(p):
+    """Wall of the frame around an LED: as thick as the other holders (HolderWall, was 1.2 mm),
+    so the outer corners take the same radius as the battery tray (2026-12-02)."""
+    return p["HolderWall"]
 LED_FRAME_H = 2.0
 LED_CABLE_GAP = 3.0     # gap in the LED frame for the IDC cable
 HUB_PAD_H = 2.0         # pads under the LED hub
@@ -434,10 +437,10 @@ def holders(q, mods, p):
         # 2026-12-01); a low frame above it, turned by 90 degrees: the gap for the cable faces the front
         seat = H + HUB_PAD_H + HUB_CONN_H
         top = seat + LED_FRAME_H
-        J.append((("path", tray_path((x0 - LED_WALL, y0 - LED_WALL, x1 + LED_WALL, y1 + LED_WALL), LED_WALL)),
+        J.append((("path", tray_path((x0 - led_wall(p), y0 - led_wall(p), x1 + led_wall(p), y1 + led_wall(p)), led_wall(p))),
                   H, top))                                  # rounded like the battery tray
         C.append((("rect", x0, y0, x1, y1), seat, top))
-        C.append((("rect", x - LED_CABLE_GAP / 2, y0 - LED_WALL - 0.1, x + LED_CABLE_GAP / 2, y0), seat, top))
+        C.append((("rect", x - LED_CABLE_GAP / 2, y0 - led_wall(p) - 0.1, x + LED_CABLE_GAP / 2, y0), seat, top))
         out["seat"] = seat
     if "battery" in out:
         out["battery_strap"] = item_strap(q, p, mods)
@@ -571,7 +574,7 @@ def layout(mods, p, test=None):
             q = {"code": code, "label": label, "x": x + ew / 2, "y": y + rh / 2, "w": w, "h": h, "turn": turn}
             if code.startswith("LEDG"):          # expand into the single LED beds
                 lw, lh = bed_size(mods["LED"], p)
-                fw, fh = lw + 2 * LED_WALL, lh + 2 * LED_WALL          # with the frame
+                fw, fh = lw + 2 * led_wall(p), lh + 2 * led_wall(p)          # with the frame
                 for i in range(int(code[4:])):
                     placed.append({"code": "LED", "label": "LED", "turn": False, "w": lw, "h": lh,
                                    "x": q["x"] - w / 2 + fw / 2 + (i % 2) * (fw + p["LedGap"]),
