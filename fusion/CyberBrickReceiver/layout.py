@@ -317,7 +317,8 @@ def rot(dx, dy, turn):
 
 
 def tray_path(rect, r):
-    """Rectangle with all corners rounded by r as a path for Sk.path (battery and switch trays)."""
+    """Rectangle with all corners rounded by r as a path for Sk.path (trays, servo blocks, motor
+    towers, LED frames)."""
     x0, y0, x1, y1 = rect
     r = max(0.0, min(r, (x1 - x0) / 2 - 0.01, (y1 - y0) / 2 - 0.01))
     if r < 0.1:
@@ -395,7 +396,8 @@ def holders(q, mods, p):
         m = mods["SRV"]
         top = H + p["ServoBlockHeight"]
         bx0, by0, bx1, by1 = servo_block(q, p)
-        J.append((("rect", bx0, by0, bx1, by1), H, top))
+        # outer vertical edges rounded by the wall like the battery tray (2026-12-02)
+        J.append((("path", tray_path((bx0, by0, bx1, by1), wall)), H, top))
         px, py = 11.5 + c, m["h"] / 2 + c                          # body below the tabs, from the CAD
         C.append((("rect", x - px, y - py, x + px, y + py), H, top))
         # slot for the cable through the end wall, open from the top down to the plate: the servo
@@ -405,7 +407,7 @@ def holders(q, mods, p):
     elif code == "MOT":
         t = motor_tower(q, mods, p)
         bx0, by0, bx1, by1 = motor_block(q, p)
-        J.append((("rect", bx0, by0, bx1, by1), H, t["top"]))
+        J.append((("path", tray_path((bx0, by0, bx1, by1), wall)), H, t["top"]))   # rounded like the battery tray
         C.append((("poly", can_shape(x, y, p, mods)), t["ledge"], t["top"]))
         C.append((("poly", can_shape(x, y, p, mods)), H, t["ledge"] - MOT_LEDGE))
         C.append((("rect", x - 3.0, y - 5.5, x + 3.0, y + 5.5), t["ledge"] - MOT_LEDGE, t["ledge"]))
@@ -432,7 +434,8 @@ def holders(q, mods, p):
         # 2026-12-01); a low frame above it, turned by 90 degrees: the gap for the cable faces the front
         seat = H + HUB_PAD_H + HUB_CONN_H
         top = seat + LED_FRAME_H
-        J.append((("rect", x0 - LED_WALL, y0 - LED_WALL, x1 + LED_WALL, y1 + LED_WALL), H, top))
+        J.append((("path", tray_path((x0 - LED_WALL, y0 - LED_WALL, x1 + LED_WALL, y1 + LED_WALL), LED_WALL)),
+                  H, top))                                  # rounded like the battery tray
         C.append((("rect", x0, y0, x1, y1), seat, top))
         C.append((("rect", x - LED_CABLE_GAP / 2, y0 - LED_WALL - 0.1, x + LED_CABLE_GAP / 2, y0), seat, top))
         out["seat"] = seat
