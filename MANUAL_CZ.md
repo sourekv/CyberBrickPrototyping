@@ -32,7 +32,7 @@ Kam který prvek položit (posun středu desky plošného spoje od středu pozic
 ## Spuštění ve Fusion
 
 1. Utilities > Add-Ins > Scripts and Add-Ins > ikona + (Create/Link) > vybrat složku `fusion/CyberBrickRemote`. Složka `fusion/common` (společný kód a data modulů) se nepřipojuje, skript si ji načte sám; musí zůstat vedle.
-2. Spustit skript `CyberBrickRemote`. Otevře se okno s nastavením: nahoře Sestava (pozice, baterie vlevo a vpravo, vypínače, ukázka osazení, zkušební díly), pod ním sbalené skupiny Výroba a Rozměry a tvar. Po najetí myší na položku se ukáže její popis. Tlačítko Vygenerovat vytvoří nový design.
+2. Spustit skript `CyberBrickRemote`. Otevře se okno s nastavením: nahoře Sestava (pozice, baterie vlevo a vpravo, vypínače, ukázka osazení, zkušební díly), pod ním sbalené skupiny Výroba a Rozměry a tvar. Po najetí myší na položku se ukáže její popis. Tlačítko Vygenerovat vytvoří nový design. Okno je česky, když Fusion běží v češtině, jinak anglicky (názvy položek, volby, skupiny a tlačítko; popisy po najetí myší zůstávají české).
 3. Úprava: skript spustit znovu, zatímco je vygenerovaný design aktivní. Okno nabídne jeho hodnoty, stačí změnit, co je potřeba, a Vygenerovat. V prázdném designu nabídne výchozí hodnoty z `layout.py`. Hodnoty jsou v designu uložené i jako parametry (Modify > Change Parameters).
 4. Komponenty: `Deska_ovladace` (těleso `Deska`), zkušební díly `Zkusebni_dil_...` a `Ukazka_osazeni` (jen náhled součástek, oranžově, netisknout). Ukázka používá zjednodušené meshe ze STL (rychlé a malé); s ShowModules 2 tělesa ze STEP.
 5. Tisk: pravý klik na těleso `Deska` > Save As Mesh.

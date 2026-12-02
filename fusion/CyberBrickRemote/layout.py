@@ -100,6 +100,34 @@ DIALOG_CHOICES = {
     "ShowModules": ["ne, jen deska", "zjednodušené meshe (rychlé)", "tělesa ze STEP (přesné)"],
     "TestPiece": ["žádné", "díly použité na desce", "všechny díly (i box AAA, 14500, vypínač)"],
 }
+# English texts of the settings window (used when Fusion runs in another language than Czech)
+DIALOG_LABELS_EN = {
+    "SlotColumns": "Slot columns", "SlotRows": "Slot rows",
+    "BatteryLeft": "Battery left", "BatteryRight": "Battery right",
+    "SwitchCount": "Switches with a 14500 battery", "ShowModules": "Sample fitting",
+    "TestPiece": "Test pieces", "ScrewHoleDiameter": "Hole for M2.5 screw",
+    "ScrewHoleDepth": "Screw hole depth", "Clearance": "Clearance around PCBs",
+    "StrapWidth": "Strap width", "StrapSlot": "Strap slot width",
+    "StrapDepth": "Strap groove depth", "Strap": "Strap over the battery",
+    "BatteryChamfer": "Battery bed chamfer", "StrapRound": "Strap edge rounding",
+    "EdgeChamfer": "Board edge chamfer", "BedRound": "Bed corner rounding",
+    "BoardThickness": "Board thickness", "FloorThickness": "Minimum floor thickness",
+    "PcbRecess": "Module PCB recess depth", "Ledge": "Ledge under the module PCB",
+    "BossDiameter": "Boss diameter under a hole", "CableGap": "Cable gap under the modules",
+    "PowerRowGap": "Gap above batteries and switches", "CavityMargin": "Margin below the pins",
+    "ModuleGap": "Gap between slots", "Passages": "Cable channels",
+    "ChannelWidth": "Channel width under the grid", "EdgeMargin": "Board margin",
+    "RectOutline": "Rectangular board outline",
+}
+BATTERY_CHOICES_EN = ["none", "14500 7.4 V (with switch)", "3x AAA box (built-in switch)"]
+DIALOG_CHOICES_EN = {
+    "BatteryLeft": BATTERY_CHOICES_EN,
+    "BatteryRight": BATTERY_CHOICES_EN,
+    "ShowModules": ["no, board only", "simplified meshes (fast)", "STEP bodies (exact)"],
+    "TestPiece": ["none", "parts used on the board", "all parts (also AAA box, 14500, switch)"],
+}
+DIALOG_GROUPS_EN = {"Sestava": "Assembly", "Výroba (podle zkušebního tisku)": "Manufacturing (from the test print)",
+                    "Rozměry a tvar (měnit jen výjimečně)": "Dimensions and shape (change only rarely)"}
 DIALOG_CHECKS = ["Strap", "Passages", "RectOutline"]       # 0 / 1
 DIALOG_LIMITS = {"SlotColumns": (0, 10), "SlotRows": (0, 10), "SwitchCount": (0, 3)}
 DIALOG_GROUPS = [

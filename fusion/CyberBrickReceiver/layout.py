@@ -126,6 +126,38 @@ DIALOG_CHOICES = {
     "ServoHorn": ["žádná", "rovná", "křížová", "jednostranná"],
     "SpeakerBox": ["žádná (jen reproduktor)", "15 ml", "30 ml"],
 }
+# English texts of the settings window (used when Fusion runs in another language than Czech)
+DIALOG_LABELS_EN = {
+    "SoundModules": "Sound modules", "SpeakerBox": "Speaker box",
+    "Battery": "Power", "Servos": "Servos", "Motors": "030 motors", "LedHubs": "LED hubs",
+    "LedsPerHub": "LEDs per hub", "ServoBlockHeight": "Servo block height", "ServoHorn": "Servo horn (sample)",
+    "HolderWall": "Holder wall",
+    "SpeakerRingHeight": "Speaker ring height", "TrayHeight": "Battery and switch tray height",
+    "FloorThickness": "Tray floor", "PcbRecess": "Switch bed depth",
+    "CavityMargin": "Margin in the switch cavity", "BedRound": "Switch bed corner rounding",
+    "Strap": "Strap over the battery", "StrapWidth": "Strap width", "StrapSlot": "Strap slot width",
+    "StrapDepth": "Strap groove depth", "BatteryChamfer": "Strap slot chamfer",
+    "StrapRound": "Strap edge rounding",
+    "MotorBlockHeight": "Motor tower height", "DiscDiameter": "Disc diameter", "DiscThickness": "Disc thickness",
+    "DiscHubDiameter": "Disc hub diameter", "DiscHubLength": "Disc hub length",
+    "DiscHole": "Disc shaft hole", "DiscHoleTest": "Test discs (hole tolerance)",
+    "DiscHoleStep": "Test disc hole step", "DiscArms": "Disc spiral slots", "DiscSlot": "Slot width",
+    "DiscMark": "Notch on the disc rim", "LedGap": "Gap between LEDs", "ShowModules": "Sample fitting",
+    "TestPiece": "Test pieces", "BoardThickness": "Board thickness", "RimHeight": "Board rim height",
+    "RimWidth": "Board rim width", "Clearance": "Clearance around PCBs",
+    "ScrewHoleDiameter": "Hole for M2.5 screw", "ScrewHoleDepth": "Screw hole depth",
+    "ModuleGap": "Gap between holders", "RowGap": "Gap between rows", "EdgeMargin": "Board margin",
+    "EdgeChamfer": "Board edge chamfer",
+}
+DIALOG_CHOICES_EN = {
+    "Battery": ["none (USB)", "14500 7.4 V with switch", "3x AAA box (built-in switch)"],
+    "ShowModules": ["no, board only", "simplified meshes"],
+    "TestPiece": ["none", "receiver, servo and motor"],
+    "ServoHorn": ["none", "straight", "cross", "single-sided"],
+    "SpeakerBox": ["none (speaker only)", "15 ml", "30 ml"],
+}
+DIALOG_GROUPS_EN = {"Sestava": "Assembly", "Výroba (podle zkušebního tisku)": "Manufacturing (from the test print)",
+                    "Rozměry a tvar (měnit jen výjimečně)": "Dimensions and shape (change only rarely)"}
 DIALOG_CHOICE_VALUES = {"SpeakerBox": [0, 15, 30]}     # the items stand for these values, not 0, 1, 2
 DIALOG_CHECKS = ["Strap", "DiscMark", "DiscHoleTest"]
 DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (1, 4), "Motors": (0, 2), "LedHubs": (0, 4),

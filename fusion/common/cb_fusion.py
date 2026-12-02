@@ -725,21 +725,42 @@ def new_design():
     return design
 
 
+def ui_czech():
+    """True when Fusion runs in Czech: the settings window is then in Czech, otherwise in English
+    (L.DIALOG_*_EN). Czech when the language cannot be read."""
+    try:
+        cz = getattr(adsk.core.UserLanguages, "CzechLanguage", None)
+        return cz is None or app.preferences.generalPreferences.userLanguage == cz
+    except Exception:
+        return True
+
+
+def dialog_texts(L):
+    """(labels, choices, group titles, version caption) of the settings window in the language of
+    Fusion."""
+    if ui_czech() or not hasattr(L, "DIALOG_LABELS_EN"):
+        return L.DIALOG_LABELS, L.DIALOG_CHOICES, {}, "Verze"
+    return (dict(L.DIALOG_LABELS, **L.DIALOG_LABELS_EN), dict(L.DIALOG_CHOICES, **L.DIALOG_CHOICES_EN),
+            getattr(L, "DIALOG_GROUPS_EN", {}), "Version")
+
+
 def add_dialog_inputs(inputs, vals, L, version):
-    """Settings window: one input per parameter, filled with vals (L.DIALOG_*)."""
-    inputs.addTextBoxCommandInput("verze", "Verze", version, 1, True)
+    """Settings window: one input per parameter, filled with vals (L.DIALOG_*, in English
+    L.DIALOG_*_EN when Fusion does not run in Czech)."""
+    labels, choices, groups, ver = dialog_texts(L)
+    inputs.addTextBoxCommandInput("verze", ver, version, 1, True)
     for gi, (title, expanded, keys) in enumerate(L.dialog_groups()):
-        grp = inputs.addGroupCommandInput(f"skupina{gi}", title)
+        grp = inputs.addGroupCommandInput(f"skupina{gi}", groups.get(title, title))
         grp.isExpanded = expanded
         ch = grp.children
         for k in keys:
-            label = L.DIALOG_LABELS.get(k, k)
+            label = labels.get(k, k)
             unit_, comment = L.PARAMS[k][1], L.PARAMS[k][2]
             v = vals[k]
             if k in L.DIALOG_CHOICES:
                 inp = ch.addDropDownCommandInput(k, label, adsk.core.DropDownStyles.TextListDropDownStyle)
                 sel = choice_index(L, k, v)
-                for i, text in enumerate(L.DIALOG_CHOICES[k]):
+                for i, text in enumerate(choices[k]):
                     inp.listItems.add(text, i == sel, "")
             elif k in L.DIALOG_CHECKS:
                 inp = ch.addBoolValueInput(k, label, True, "", bool(int(round(v))))
@@ -812,7 +833,7 @@ class _Created(adsk.core.CommandCreatedEventHandler):
     def notify(self, args):
         try:
             cmd = args.command
-            cmd.okButtonText = "Vygenerovat"
+            cmd.okButtonText = "Vygenerovat" if ui_czech() else "Generate"
             cmd.setDialogInitialSize(420, 560)
             for h, ev in ((_Execute(), cmd.execute), (_Destroy(), cmd.destroy), (_Changed(), cmd.inputChanged)):
                 ev.add(h)
