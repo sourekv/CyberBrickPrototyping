@@ -31,13 +31,15 @@ Holders (holders()):
   - LED hub XA006: two pads with the screw hole; LED KB003: a low frame with a gap for the cable.
 
 Rows front (near the user) to back:
-  1. power: battery 14500 with the switch XA007, or the 3x AAA box (Battery);
-  2. receiver: always at least one receiver (RX, turned by 180 degrees: its power connector faces the
-     power row); per sound module (SoundModules, 0 = none) its own
-     receiver, the shield of the sound module (SND) and the speaker box (BOX) to the right;
+  1. power: up to two batteries (Battery, Battery2), each a 14500 with its own switch XA007 or a
+     3x AAA box (2026-12-02);
+  2. receivers: 1 or 2 (Receivers, one for each transmitter; 2026-12-02), each in its own row (RX,
+     turned by 180 degrees: its power connector faces the power row); up to two sound modules
+     (SoundModules, 0 = none), each next to its own receiver: the shield of the sound module (SND)
+     and the speaker box (BOX) to the right;
   3. motors 030 (Motors), LED hubs (LedHubs) each with its LEDs (LedsPerHub);
-  4. servos 9g (Servos): a receiver has S1..S4, a sound module takes S4 of its receiver, so 1 to 4
-     servos without the sound module and 1 to 3 with it.
+  4. servos 9g (Servos): up to 3 per receiver (2026-12-02), so up to 6; one row of servos per
+     receiver.
 Each row is centred; the board is the bounding rectangle grown by EdgeMargin.
 
 What to edit here: PARAMS (defaults of a new design).
@@ -50,10 +52,12 @@ from cb_geometry import *                     # noqa: F401,F403
 from cb_geometry import BATTERY_CODES, bed_size, defaults_of, dialog_groups_of
 
 PARAMS = {        # name: (default, unit, comment)
-    "SoundModules": (1, "", "Pocet zvukovych modulu, kazdy s vlastnim prijimacem (0 = bez zvukoveho modulu a ozvucnice, jen jeden prijimac)"),
+    "Receivers": (1, "", "Pocet prijimacu, jeden na kazdy vysilac (1 nebo 2)"),
+    "SoundModules": (1, "", "Pocet zvukovych modulu (0 az 2, nejvys jeden na prijimac), kazdy vedle sveho prijimace (0 = bez zvukoveho modulu a ozvucnice)"),
     "SpeakerBox": (30, "ml", "Ozvucnice: 30 nebo 15 ml, 0 = jen reproduktor bez ozvucnice"),
-    "Battery": (1, "", "Napajeni: 0 = zadne (z USB), 1 = 14500 7,4 V PC003 s vypinacem XA007, 2 = box 3x AAA XA012"),
-    "Servos": (3, "", "Pocet serv 9g: bez zvukoveho modulu 1 az 4, s jednim zvukovym modulem 1 az 3 (S4 bere zvukovy modul)"),
+    "Battery": (1, "", "Napajeni, prvni baterie: 0 = zadna (z USB), 1 = 14500 7,4 V PC003 s vlastnim vypinacem XA007, 2 = box 3x AAA XA012"),
+    "Battery2": (0, "", "Druha baterie: 0 = zadna, 1 = 14500 s vlastnim vypinacem XA007, 2 = box 3x AAA"),
+    "Servos": (3, "", "Pocet serv 9g: az 3 na kazdy prijimac (1 az 6), rada serv pro kazdy prijimac"),
     "Motors": (2, "", "Pocet motoru 030 v drzacich (M1, M2)"),
     "LedHubs": (2, "", "Pocet LED hubu XA006"),
     "LedsPerHub": (1, "", "Pocet RGBW LED KB003 u kazdeho hubu (1 az 4)"),
@@ -99,8 +103,8 @@ PARAMS = {        # name: (default, unit, comment)
 }
 
 DIALOG_LABELS = {
-    "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice",
-    "Battery": "Napájení", "Servos": "Serva", "Motors": "Motory 030", "LedHubs": "LED huby",
+    "Receivers": "Přijímače (vysílače)", "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice",
+    "Battery": "Baterie 1", "Battery2": "Baterie 2", "Servos": "Serva", "Motors": "Motory 030", "LedHubs": "LED huby",
     "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "ServoHorn": "Páka serva (ukázka)", "HolderWall": "Stěna držáků",
     "SpeakerRingHeight": "Výška prstence ozvučnice", "TrayHeight": "Výška vaniček baterie a vypínače",
     "FloorThickness": "Dno vaniček", "PcbRecess": "Hloubka lůžka vypínače",
@@ -120,7 +124,8 @@ DIALOG_LABELS = {
     "EdgeChamfer": "Zkosení obvodu desky",
 }
 DIALOG_CHOICES = {
-    "Battery": ["žádné (USB)", "14500 7,4 V s vypínačem", "box 3x AAA (vypínač vestavěný)"],
+    "Battery": ["žádná (USB)", "14500 7,4 V s vypínačem", "box 3x AAA (vypínač vestavěný)"],
+    "Battery2": ["žádná", "14500 7,4 V s vypínačem", "box 3x AAA (vypínač vestavěný)"],
     "ShowModules": ["ne, jen deska", "zjednodušené meshe"],
     "TestPiece": ["žádné", "přijímač, servo a motor"],
     "ServoHorn": ["žádná", "rovná", "křížová", "jednostranná"],
@@ -128,8 +133,8 @@ DIALOG_CHOICES = {
 }
 # English texts of the settings window (used when Fusion runs in another language than Czech)
 DIALOG_LABELS_EN = {
-    "SoundModules": "Sound modules", "SpeakerBox": "Speaker box",
-    "Battery": "Power", "Servos": "Servos", "Motors": "030 motors", "LedHubs": "LED hubs",
+    "Receivers": "Receivers (transmitters)", "SoundModules": "Sound modules", "SpeakerBox": "Speaker box",
+    "Battery": "Battery 1", "Battery2": "Battery 2", "Servos": "Servos", "Motors": "030 motors", "LedHubs": "LED hubs",
     "LedsPerHub": "LEDs per hub", "ServoBlockHeight": "Servo block height", "ServoHorn": "Servo horn (sample)",
     "HolderWall": "Holder wall",
     "SpeakerRingHeight": "Speaker ring height", "TrayHeight": "Battery and switch tray height",
@@ -151,6 +156,7 @@ DIALOG_LABELS_EN = {
 }
 DIALOG_CHOICES_EN = {
     "Battery": ["none (USB)", "14500 7.4 V with switch", "3x AAA box (built-in switch)"],
+    "Battery2": ["none", "14500 7.4 V with switch", "3x AAA box (built-in switch)"],
     "ShowModules": ["no, board only", "simplified meshes"],
     "TestPiece": ["none", "receiver, servo and motor"],
     "ServoHorn": ["none", "straight", "cross", "single-sided"],
@@ -160,10 +166,10 @@ DIALOG_GROUPS_EN = {"Sestava": "Assembly", "Výroba (podle zkušebního tisku)":
                     "Rozměry a tvar (měnit jen výjimečně)": "Dimensions and shape (change only rarely)"}
 DIALOG_CHOICE_VALUES = {"SpeakerBox": [0, 15, 30]}     # the items stand for these values, not 0, 1, 2
 DIALOG_CHECKS = ["Strap", "DiscMark", "DiscHoleTest"]
-DIALOG_LIMITS = {"SoundModules": (0, 3), "Servos": (1, 4), "Motors": (0, 2), "LedHubs": (0, 4),
+DIALOG_LIMITS = {"Receivers": (1, 2), "SoundModules": (0, 2), "Servos": (1, 6), "Motors": (0, 2), "LedHubs": (0, 4),
                  "LedsPerHub": (1, 4), "DiscArms": (0, 6)}
 DIALOG_GROUPS = [
-    ("Sestava", True, ["SoundModules", "SpeakerBox", "Battery", "Servos", "Motors",
+    ("Sestava", True, ["Receivers", "SoundModules", "SpeakerBox", "Battery", "Battery2", "Servos", "Motors",
                        "LedHubs", "LedsPerHub", "ShowModules", "ServoHorn", "TestPiece"]),
     ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
                                                 "StrapDepth", "BatteryChamfer", "StrapRound", "EdgeChamfer",
@@ -173,9 +179,11 @@ DIALOG_GROUPS = [
 
 
 def dialog_limits(vals):
-    """Limits that depend on other values: the servos that can be connected (servo_count). The window
-    moves a value outside back (the spinner itself keeps DIALOG_LIMITS)."""
-    return {"Servos": (1, max(1, min(4, 4 * receivers(vals) - _n(vals, "SoundModules"))))}
+    """Limits that depend on other values: a sound module only next to a receiver, up to 3 servos
+    per receiver (servo_count). The window moves a value outside back (the spinner itself keeps
+    DIALOG_LIMITS)."""
+    r = receivers(dict(vals, SoundModules=0))
+    return {"SoundModules": (0, r), "Servos": (1, SERVOS_PER_RECEIVER * r)}
 
 
 def dialog_groups():
@@ -226,16 +234,28 @@ def _n(p, k):
     return max(0, int(round(p.get(k, 0))))
 
 
+SERVOS_PER_RECEIVER = 3     # S1..S3 of each receiver (S4 stays free for a sound module; 2026-12-02)
+
+
 def servo_count(p):
-    """Servos that can be connected, 1 to 4: each receiver has S1..S4 and a sound module takes S4 of
-    its receiver, so with a sound module at most 3."""
-    n = max(1, min(4, _n(p, "Servos")))
-    return min(n, 4 * receivers(p) - _n(p, "SoundModules"))
+    """Servos on the board: up to 3 per receiver (1 to 6)."""
+    return max(1, min(SERVOS_PER_RECEIVER * receivers(p), _n(p, "Servos")))
 
 
 def receivers(p):
-    """Number of receivers: one for each sound module, at least one."""
-    return max(1, _n(p, "SoundModules"))
+    """Number of receivers, 1 or 2 (one for each transmitter), at least one for each sound module."""
+    return max(1, min(2, max(_n(p, "Receivers") if "Receivers" in p else 1, sound_modules(p))))
+
+
+def sound_modules(p):
+    """Number of sound modules, 0 to 2."""
+    return min(2, _n(p, "SoundModules"))
+
+
+def batteries(p):
+    """Battery codes of the power row, up to two (Battery, Battery2): "BAT" (14500, each with its own
+    switch) or "AAA"."""
+    return [c for c in (BATTERY_CODES.get(_n(p, "Battery")), BATTERY_CODES.get(_n(p, "Battery2"))) if c]
 
 
 def item_size(code, mods, p, turn=False):
@@ -560,15 +580,18 @@ def disc_shapes(p, n=40):
 def rows(mods, p):
     """Rows front to back, each a list of [(code, label, turn)]."""
     out = []
-    bat = BATTERY_CODES.get(_n(p, "Battery"))
-    if bat == "BAT":
-        out.append([("BAT", "baterie 14500", False), ("SW", "vypinac", False)])
-    elif bat == "AAA":
-        out.append([("AAA", "box 3x AAA", False)])
+    r = []
+    for i, bat in enumerate(batteries(p)):     # each 14500 with its own switch next to it
+        if bat == "BAT":
+            r += [("BAT", f"baterie 14500 {i + 1}", False), ("SW", f"vypinac {i + 1}", False)]
+        else:
+            r.append(("AAA", f"box 3x AAA {i + 1}", False))
+    if r:
+        out.append(r)
     box = f"BOX{_n(p, 'SpeakerBox')}" if _n(p, "SpeakerBox") else None
     for i in range(receivers(p)):
         r = [("RX", f"prijimac {i + 1}", False)]
-        if i < _n(p, "SoundModules"):          # the speaker box only with a sound module
+        if i < sound_modules(p):               # the speaker box only with a sound module
             r.append(("SND", f"zvukovy modul {i + 1}", False))
             if box and box in mods:
                 r.append((box, f"ozvucnice {_n(p, 'SpeakerBox')} ml", False))
@@ -579,9 +602,11 @@ def rows(mods, p):
         r.append((f"LEDG{min(4, max(1, _n(p, 'LedsPerHub')))}", "LED", False))
     if r:
         out.append(r)
-    r = [("SRV", f"S{i + 1}", False) for i in range(servo_count(p))]
-    if r:
-        out.append(r)
+    n = servo_count(p)                         # one row of up to 3 servos per receiver
+    for k in range(0, n, SERVOS_PER_RECEIVER):
+        rx = k // SERVOS_PER_RECEIVER + 1
+        out.append([("SRV", f"S{i - k + 1}" + (f" (prijimac {rx})" if receivers(p) > 1 else ""), False)
+                    for i in range(k, min(n, k + SERVOS_PER_RECEIVER))])
     return out
 
 

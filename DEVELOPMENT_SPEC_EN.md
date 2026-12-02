@@ -123,10 +123,11 @@ A new script `fusion/CyberBrickReceiver` with its own `layout.py` (PARAMS, PREVI
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| SoundModules | 1 | number of sound modules, each with its own receiver; 0 = no sound module and no speaker box, one receiver only (decided 2026-12-01) |
+| Receivers | 1 | number of receivers, one for each transmitter: 1 or 2 (since 2026-12-02), each in its own row |
+| SoundModules | 1 | number of sound modules 0 to 2, at most one per receiver, each next to its receiver; 0 = no sound module and no speaker box (decided 2026-12-01, at most 2 since 2026-12-02) |
 | SpeakerBox | 30 | speaker box: 30 ml, 15 ml, 0 = bare speaker without a box; only with a sound module |
-| Battery | 1 | 0 none (powered from USB), 1 = 14500 with a switch, 2 = AAA box |
-| Servos | 3 | number of servos, 1 to 4; with one sound module at most 3, as S4 is taken by the sound module (decided 2026-12-01); the settings window moves 4 servos back to 3 when there is one sound module |
+| Battery, Battery2 | 1, 0 | up to two batteries in the power row (since 2026-12-02), each 0 none (powered from USB), 1 = 14500 with its own switch, 2 = AAA box; two 14500 have two switches |
+| Servos | 3 | number of servos: up to 3 per receiver (S1 to S3, S4 stays for the sound module), so 1 to 6; one row of servos per receiver (since 2026-12-02, before up to 4 without a sound module); the settings window moves more servos back to 3 per receiver |
 | Motors | 2 | number of 030 motors in holders (M1, M2) |
 | LedHubs | 2 | number of LED hubs with RGB LEDs |
 | BoardThickness, RimHeight, RimWidth | 3, 6, 2.4 mm | thin base plate with a rim on top; the holders stand up from it |
