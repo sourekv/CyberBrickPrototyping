@@ -392,13 +392,12 @@ def holders(q, mods, p):
         for hx, hy in holes:
             J.append((("circle", x + hx, y + hy, POST_R), H, seat))
             out["holes"].append((x + hx, y + hy, seat, p["ScrewHoleDiameter"]))
-        # like the blocks of a remote slot (2026-12-02): each block runs the whole length of the PCB
-        # bed out to its edge (the CAD is free there: the XA003 core within 11.5 mm of the centre,
-        # the shield parts below within 7.7 mm), the outer vertical edges rounded like the trays
         xi = max(abs(hx) for hx, _ in holes) + 0.4
-        r = p["HolderWall"]
-        J.append((("path", tray_path((x0, y0, x - xi, y1), r)), H, seat))
-        J.append((("path", tray_path((x + xi, y0, x1, y1), r)), H, seat))
+        xo = max(abs(hx) for hx, _ in holes) + POST_R     # outer edge in line with the posts (no step)
+        yb = max(abs(hy) for _, hy in holes)
+        for s in (-1, 1):
+            J.append((("rect", x + min(s * xi, s * xo), y - yb, x + max(s * xi, s * xo), y + yb),
+                      H, seat))
         out["seat"] = seat
     elif code == "SW":
         # the tray of the remote: a block as high as the remote board, the recess, cavity and screw
