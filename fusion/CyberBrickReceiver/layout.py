@@ -366,7 +366,8 @@ def holders(q, mods, p):
     elif code == "SW":
         # the tray of the remote: a block as high as the remote board, the recess, cavity and screw
         # hole are cut by cb_fusion.switch_beds (out["switch"] = top of the tray)
-        # shaped like the battery tray (2026-12-02): corners rounded by the wall, no chamfer
+        # shaped like the battery tray (2026-12-02): corners rounded by the wall, the top outer edge
+        # chamfered by EdgeChamfer, the bed edges inside sharp
         top = max(H, p["TrayHeight"])
         out["tray"] = (tray_path((x0 - wall, y0 - wall, x1 + wall, y1 + wall), wall), H, top)
         out["switch"] = top
