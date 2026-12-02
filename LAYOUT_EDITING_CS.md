@@ -6,11 +6,11 @@ Soubor `fusion/CyberBrickRemote/layout.py` určuje výchozí sestavu desky. Ruč
 
 ## Kdy se změna v layout.py projeví
 
-Běžné změny sestavy se dělají v **okně**, které skript otevře při spuštění (Sestava, Výroba, Rozměry a tvar). Okno se předvyplní hodnotami z **aktivního designu**; hodnoty z `layout.py` použije jen pro parametr, který v designu ještě není (např. v prázdném designu).
+Běžné změny sestavy se dělají v **okně**, které skript otevře při spuštění (Assembly, Manufacturing, Dimensions and shape; okno je jen anglicky). Okno se předvyplní hodnotami z **aktivního designu**; hodnoty z `layout.py` použije jen pro parametr, který v designu ještě není (např. v prázdném designu).
 
-- **Úprava sestavy:** `layout.py` neměnit, ve Fusion spustit skript (při aktivním vygenerovaném designu), v okně změnit hodnoty, Vygenerovat.
+- **Úprava sestavy:** `layout.py` neměnit, ve Fusion spustit skript (při aktivním vygenerovaném designu), v okně změnit hodnoty, Generate.
 - **Jiné výchozí hodnoty natrvalo:** změnit `layout.py`, ve Fusion otevřít nový prázdný design (File > New Design) a spustit skript, okno nabídne nové výchozí hodnoty.
-- **Popisky okna** (názvy, texty seznamů, skupiny) jsou v `layout.py` v `DIALOG_LABELS`, `DIALOG_CHOICES` a `DIALOG_GROUPS`.
+- **Popisky okna** (názvy, texty seznamů, skupiny) jsou v `layout.py` v `DIALOG_LABELS`, `DIALOG_CHOICES` a `DIALOG_GROUPS`, popisy po najetí myší v `PARAMS`; vše anglicky.
 
 ## PARAMS
 
@@ -24,7 +24,7 @@ Měnit jen **výchozí hodnotu** (první číslo). Název ani jednotku neměnit,
 
 Hodnoty bez jednotky jsou celá čísla (počty a volby), hodnoty s `"mm"` jsou milimetry s desetinnou tečkou (`2.2`, ne `2,2`).
 
-### Sestava
+### Assembly (sestava)
 
 | Parametr | Co znamená | Hodnoty |
 |---|---|---|
@@ -48,7 +48,7 @@ Příklady:
 | dva boxy AAA, žádný vypínač | BatteryLeft 2, BatteryRight 2 |
 | menší deska 3 x 2 pozice | SlotColumns 3, SlotRows 2 |
 
-### Výroba (podle zkušebního tisku)
+### Manufacturing (výroba, podle zkušebního tisku)
 
 | Parametr | Kdy měnit |
 |---|---|
@@ -99,7 +99,7 @@ python scripts/check_thin_top.py
 
 1. `preview_layout.py` nakreslí sestavy do `previews/rozlozeni.png`. Pro vlastní sestavu přidat řádek do `CONFIGS` v tom skriptu, např. `("Moje sestava", {"SlotColumns": 3, "BatteryRight": 0}),`.
 2. `check_thin_top.py` musí hlásit 0 tenkých míst.
-3. Pak Fusion (spustit skript, v okně Vygenerovat), export STL a kontrola:
+3. Pak Fusion (spustit skript, v okně Generate), export STL a kontrola:
 
 ```powershell
 python scripts/check_stl.py

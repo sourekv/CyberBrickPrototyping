@@ -34,7 +34,7 @@ Where to place each module (offset of the PCB centre from the slot centre, X to 
 ## Running in Fusion
 
 1. Utilities > Add-Ins > Scripts and Add-Ins > + icon (Create/Link) > choose the folder `fusion/CyberBrickRemote`. The folder `fusion/common` (shared code and module data) is not linked; the script loads it by itself, it must stay next to it.
-2. Run the script `CyberBrickRemote`. A settings window opens: at the top Sestava (assembly: slots, left and right battery, switches, sample fitting, test pieces), below it the collapsed groups Výroba (manufacturing) and Rozměry a tvar (dimensions and shape). Hovering over an item shows its description. The Generate button creates a new design. The window is in English unless Fusion runs in Czech (item names, choices, groups and the button; the descriptions shown on hover stay in Czech).
+2. Run the script `CyberBrickRemote`. A settings window opens: at the top Assembly (slots, left and right battery, switches, sample fitting, test pieces), below it the collapsed groups Manufacturing and Dimensions and shape. Hovering over an item shows its description. The Generate button creates a new design. The window, the descriptions and the final messages of the scripts are in English only (since 2026-12-02); the names of the Fusion components and bodies stay Czech (`Deska`, `Zkusebni_dil_...`).
 3. Changes: run the script again while the generated design is active. The window offers its values; change what is needed and Generate. In an empty design it offers the defaults from `layout.py`. The values are also stored in the design as parameters (Modify > Change Parameters).
 4. Components: `Deska_ovladace` (remote board, body `Deska`), test pieces `Zkusebni_dil_...` and `Ukazka_osazeni` (sample fitting, a preview of the parts only, orange, do not print). The sample uses simplified meshes from STL (fast and small); with ShowModules 2 bodies from STEP.
 5. Printing: right click on the body `Deska` > Save As Mesh.
@@ -42,7 +42,7 @@ Where to place each module (offset of the PCB centre from the slot centre, X to 
 7. Sample fitting from STEP (ShowModules 2), once beforehand: the Bambu STEP files have a different origin and orientation than the STL files the board was computed from. Therefore:
    1. In Fusion add and run the script `fusion/CyberBrickStepExport` (as in step 1). It imports the STEP of each module and saves it as STL to `resources/step_stl` (a few minutes, it opens and closes temporary designs).
    2. Run `python scripts/align_step.py`. It matches each STEP to the original STL and writes the transform to `fusion/common/modules/moduly.json`; it prints the deviation (should be below 0.2 mm).
-   3. Run `CyberBrickRemote` and choose Ukázka osazení (sample fitting): tělesa ze STEP (bodies from STEP) in the window. Modules without a transform are inserted as meshes and the final message lists them.
+   3. Run `CyberBrickRemote` and choose Sample fitting: STEP bodies (exact) in the window. Modules without a transform are inserted as meshes and the final message lists them.
 
 ## Test piece holes and modules
 
@@ -104,7 +104,7 @@ It checks that the box fits the bed and the strap holds it.
 
 The `CyberBrickReceiver` script makes exactly one disc for each 030 motor next to the receiver board (component `Kotouce_motoru`, bodies `Kotouc_1`, `Kotouc_2`, ...). The disc is pressed onto the 1.5 mm shaft, the hole has the default diameter `DiscHole` 1.4 mm. Print flat, hub up: right click on the body > Save As Mesh.
 
-How firmly the disc holds on the shaft depends on the printer (small holes come out smaller). So the Manufacturing group has the option **Zkušební kotouče (tolerance díry)** (test discs, `DiscHoleTest`):
+How firmly the disc holds on the shaft depends on the printer (small holes come out smaller). So the Manufacturing group has the option **Test discs (hole tolerance)** (`DiscHoleTest`):
 
 1. Tick the test discs and Generate. Next to the motor discs a component `Zkusebni_kotouce` appears with three discs with the hole `DiscHole` − step, `DiscHole` and `DiscHole` + step (step `DiscHoleStep`, default 0.1 mm, so 1.3 / 1.4 / 1.5 mm). The discs are marked by 1 / 2 / 3 bumps near the rim opposite the notch (1 = smallest hole), the final message lists the diameters.
 2. Print them and push them onto the motor shaft. The right one goes on by hand and does not slip while the motor runs.
@@ -124,7 +124,7 @@ The script can be run again, it skips the finished steps. In turn it:
 3. downloads the Waveshare ESP32-S3-Zero model (STEP) to `resources/sound`;
 4. makes the mesh of the sound module shield with the Zero board and copies the speaker box meshes (`scripts/import_sound.py`). The shield mesh needs KiCad 8 or newer (`kicad-cli`); without it the script leaves it out and says so.
 
-The servo horn in the receiver sample fitting is chosen by **Páka serva (ukázka)** (`ServoHorn`) in the Sestava group: 0 = none, 1 = straight (default), 2 = cross, 3 = single-sided. The horn is only in the sample fitting, it does not change the board.
+The servo horn in the receiver sample fitting is chosen by **Servo horn (sample)** (`ServoHorn`) in the Assembly group: none, straight (default), cross, single-sided. The horn is only in the sample fitting, it does not change the board.
 
 Without the meshes the whole board is still generated, only the sample fitting stays empty and the final message lists what is missing.
 
@@ -137,7 +137,7 @@ So the repository holds only scripts and data (JSON), and the meshes are made lo
 
 ## Parameters
 
-The default values of the Výroba (manufacturing) group (screw holes, clearance, strap) were verified by printing a full board on 30 Nov 2026: the modules, the switch and the battery with the strap fit without changes. The Box AAA test piece (TestPiece 2) was verified by print the same day: the AAA battery box fits correctly. The Pozice test piece with raised blocks (CableGap 4.5 mm, version z6) is verified as well: the power cable passes through the cavity below the module and the screws hold in the blocks.
+The default values of the Manufacturing group (screw holes, clearance, strap) were verified by printing a full board on 30 Nov 2026: the modules, the switch and the battery with the strap fit without changes. The Box AAA test piece (TestPiece 2) was verified by print the same day: the AAA battery box fits correctly. The Pozice test piece with raised blocks (CableGap 4.5 mm, version z6) is verified as well: the power cable passes through the cavity below the module and the screws hold in the blocks.
 
 | Parameter | Default | Meaning |
 |---|---|---|

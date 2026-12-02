@@ -48,7 +48,7 @@ def load_layout():
 
 L = load_layout()
 
-VERSION = "2026-12 a (spolecny kod fusion/common; tvar jako z6)"
+VERSION = "2026-12 a (shared code fusion/common; shape as z6)"
 CMD_ID = "CyberBrickRemoteSetup"
 EVENT_ID = "CyberBrickRemoteGenerate"
 app = None
@@ -114,10 +114,10 @@ def run(context):
         importlib.reload(F)
         L = load_layout()
         F.app, F.ui = app, ui
-        F.start_command(CMD_ID, EVENT_ID, "Deska ovladače CyberBrick", "Nastavení desky a zkušebních dílů",
+        F.start_command(CMD_ID, EVENT_ID, "CyberBrick remote board", "Settings of the board and the test pieces",
                         L, VERSION, generate, legacy_params)
     except Exception:
-        ui.messageBox("Chyba:\n{}".format(traceback.format_exc()))
+        ui.messageBox("Error:\n{}".format(traceback.format_exc()))
 
 
 def generate(vals):
@@ -160,18 +160,18 @@ def generate(vals):
         xs = [x for x, _ in poly]
         ys = [y for _, y in poly]
         n_slots = sum(1 for q in placed if q["code"] == "SLOT")
-        offs = "\n".join(f"  {mods[c]['label']}: posun stredu {slot['place'][c][0]:+g} / {slot['place'][c][1]:+g} mm, "
-                         f"diry {', '.join(f'({x:g}; {y:g})' for x, y in slot['uses'][c])}"
+        offs = "\n".join(f"  {mods[c]['label']}: centre offset {slot['place'][c][0]:+g} / {slot['place'][c][1]:+g} mm, "
+                         f"holes {', '.join(f'({x:g}; {y:g})' for x, y in slot['uses'][c])}"
                          for c in L.SLOT_MODULES)
-        msg = (f"Verze skriptu: {VERSION}\n"
-               f"Deska ovladace: {max(xs) - min(xs):.1f} x {max(ys) - min(ys):.1f} x {vals['BoardThickness']:g} mm"
-               + (f" (se zvysenymi bloky {G.pcb_seat(vals):g} mm)" if G.post_height(vals) > 0 else "") + ", "
-               f"pozic {n_slots}.\n{test_info}\nKazda pozice bere joystick, tlacitko, kolebku i vysilac:\n{offs}\n\n"
-               "Zmena: skript spustit znovu, okno nabidne hodnoty aktivniho designu.\n"
-               "Tisk: pravy klik na teleso Deska nebo Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni je jen nahled).")
+        msg = (f"Script version: {VERSION}\n"
+               f"Remote board: {max(xs) - min(xs):.1f} x {max(ys) - min(ys):.1f} x {vals['BoardThickness']:g} mm"
+               + (f" (with raised blocks {G.pcb_seat(vals):g} mm)" if G.post_height(vals) > 0 else "") + ", "
+               f"slots {n_slots}.\n{test_info}\nEach slot takes a joystick, button, rocker or transmitter:\n{offs}\n\n"
+               "To change: run the script again, the window offers the values of the active design.\n"
+               "To print: right click the body Deska or Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni is only a preview).")
         if warn:
-            msg += "\n\nPOZOR:\n" + "\n".join(warn)
+            msg += "\n\nWARNING:\n" + "\n".join(warn)
         ui.messageBox(msg)
     except Exception:
         if ui:
-            ui.messageBox("Chyba:\n{}".format(traceback.format_exc()))
+            ui.messageBox("Error:\n{}".format(traceback.format_exc()))

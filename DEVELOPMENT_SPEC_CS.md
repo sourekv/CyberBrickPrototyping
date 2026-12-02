@@ -14,7 +14,7 @@ Stav 30. 11. 2026. Zadání pro další práci: přejmenování projektu, spole�
 
 **Dálkový ovladač** (`fusion/CyberBrickRemote`, verze z6):
 
-- Celá výchozí deska je vytištěná a osazená. Moduly, vypínač i baterie 14500 s páskem sedí, výchozí hodnoty skupiny Výroba platí.
+- Celá výchozí deska je vytištěná a osazená. Moduly, vypínač i baterie 14500 s páskem sedí, výchozí hodnoty skupiny Manufacturing (výroba) platí.
 - Ověřené jsou i zkušební díly Box AAA a Pozice se zvýšenými bloky (CableGap 4,5 mm).
 - Data modulů: `modules/moduly.json`, `modules/pozice.json` a zjednodušené sítě `modules/*.stl`. Vyrábí je `scripts/prepare_modules.py` a `scripts/prepare_slot.py` z oficiálních CAD od Bambu (`scripts/download_cad.ps1`).
 

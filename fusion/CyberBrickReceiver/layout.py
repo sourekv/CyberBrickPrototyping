@@ -53,87 +53,58 @@ from cb_geometry import *                     # noqa: F401,F403
 from cb_geometry import BATTERY_CODES, bed_size, defaults_of, dialog_groups_of
 
 PARAMS = {        # name: (default, unit, comment)
-    "Receivers": (1, "", "Pocet prijimacu, jeden na kazdy vysilac (1 nebo 2)"),
-    "SoundModules": (1, "", "Pocet zvukovych modulu (0 az 2, nejvys jeden na prijimac), kazdy vedle sveho prijimace (0 = bez zvukoveho modulu a ozvucnice)"),
-    "SpeakerBox": (30, "ml", "Ozvucnice: 30 nebo 15 ml, 0 = jen reproduktor bez ozvucnice"),
-    "Battery": (1, "", "Napajeni, prvni baterie: 0 = zadna (z USB), 1 = 14500 7,4 V PC003 s vlastnim vypinacem XA007, 2 = box 3x AAA XA012"),
-    "Battery2": (0, "", "Druha baterie: 0 = zadna, 1 = 14500 s vlastnim vypinacem XA007, 2 = box 3x AAA"),
-    "Servos": (3, "", "Pocet serv 9g, 1 az 6: prijimac bere 4 serva, se zvukovym modulem 3 (S4 bere zvukovy modul); rada serv pro kazdy prijimac"),
-    "Motors": (2, "", "Pocet motoru 030 v drzacich (M1, M2)"),
-    "LedHubs": (2, "", "Pocet LED hubu XA006"),
-    "LedsPerHub": (1, "", "Pocet RGBW LED KB003 u kazdeho hubu (1 az 4)"),
-    "MotorBlockHeight": (31.0, "mm", "Vyska veze motoru nastojato nad deskou: pod plechovkou je zadni vicko a konektor (10,7 mm) a rimsa 2 mm, plechovka 18,6 mm"),
-    "DiscDiameter": (24.0, "mm", "Kotouc na hrideli motoru: prumer"),
-    "DiscThickness": (1.2, "mm", "Kotouc: tloustka"),
-    "DiscHubDiameter": (4.5, "mm", "Kotouc: prumer naboje"),
-    "DiscHubLength": (6.0, "mm", "Kotouc: delka naboje pod kotoucem; s mezerou 1 mm nad celem motoru konci kotouc u konce hridele (8,4 mm)"),
-    "DiscHole": (1.4, "mm", "Kotouc: dira na hridel 1,5 mm (nalisovani; doladit zkusebnimi kotouci DiscHoleTest)"),
-    "DiscHoleTest": (0, "", "Zkusebni kotouce pro vyrobni toleranci: 1 = navic tri kotouce s dirou DiscHole - krok / DiscHole / + krok, oznacene 1 / 2 / 3 vystupky u okraje"),
-    "DiscHoleStep": (0.1, "mm", "Krok diry zkusebnich kotoucu (DiscHoleTest)"),
-    "DiscArms": (3, "", "Kotouc: pocet spiralovych prorezu (smer otaceni)"),
-    "DiscSlot": (1.6, "mm", "Kotouc: sirka spiraloveho prorezu"),
-    "DiscMark": (1, "", "Kotouc: 1 = jeden zarez na obvodu jako znacka pro mereni otacek"),
-    "LedGap": (3.0, "mm", "Mezera mezi rameckami LED jednoho hubu (mrizka az 2 x 2)"),
-    "ServoHorn": (1, "", "Paka serva v ukazce osazeni: 0 = zadna, 1 = rovna, 2 = krizova, 3 = jednostranna (site z CAD od Bambu)"),
-    "ServoBlockHeight": (17.0, "mm", "Vyska bloku serva nad deskou: telo serva pod uchyty ma 16,3 mm"),
-    "HolderWall": (2.4, "mm", "Stena drzaku (blok serva, vez motoru, vanicka baterie, prstenec ozvucnice)"),
-    "SpeakerRingHeight": (11.0, "mm", "Vyska prstence ozvucnice nad deskou (ozvucnice v nem stoji, reproduktor nahoru)"),
-    "TrayHeight": (10.0, "mm", "Vanicky baterie a vypinace: vyska od spodku desky, stejna jako deska ovladace (luzka jsou stejna jako na ovladaci)"),
-    "FloorThickness": (1.2, "mm", "Vanicky: nejmensi tloustka dna pod dutinou vypinace a nad drazkou pro pasek (jako na ovladaci)"),
-    "PcbRecess": (1.6, "mm", "Vanicka vypinace: hloubka luzka pro desku vypinace (jako na ovladaci)"),
-    "CavityMargin": (0.6, "mm", "Vanicka vypinace: rezerva pod vyvody v dutine (jako na ovladaci)"),
-    "BedRound": (3.0, "mm", "Vanicka vypinace: zaobleni rohu luzka, u rohu desky vypinace mensi (jako na ovladaci)"),
-    "Strap": (1, "", "1 = pasek se suchym zipem pres baterii: dva otvory ve vanicce vedle luzka a drazka zespodu (jako na ovladaci)"),
-    "StrapWidth": (14.0, "mm", "Sirka pasku se suchym zipem (otvor je o 1 mm delsi)"),
-    "StrapSlot": (2.0, "mm", "Sirka otvoru pro pasek"),
-    "StrapDepth": (1.5, "mm", "Hloubka drazky pro pasek na spodku desky"),
-    "BatteryChamfer": (1.0, "mm", "Zkoseni horni hrany otvoru pro pasek (0 = bez), jako na ovladaci"),
-    "StrapRound": (0.8, "mm", "Zaobleni hrany, pres kterou se pasek ohyba do drazky (0 = bez), jako na ovladaci"),
-    "BoardThickness": (3.0, "mm", "Tloustka zakladni desky"),
-    "RimHeight": (6.0, "mm", "Vyska okraje desky nad deskou (0 = bez okraje)"),
-    "RimWidth": (2.4, "mm", "Sirka okraje desky"),
-    "Clearance": (0.3, "mm", "Vule kolem desek plosnych spoju a dilu"),
-    "ScrewHoleDiameter": (2.2, "mm", "Prumer diry pro sroub M2,5 (rezani zavitu do plastu)"),
-    "ScrewHoleDepth": (6.0, "mm", "Hloubka diry pro sroub"),
-    "ModuleGap": (5.0, "mm", "Mezera mezi drzaky v rade (kabely co nejkratsi)"),
-    "RowGap": (6.0, "mm", "Mezera mezi radami (kabely co nejkratsi)"),
-    "EdgeMargin": (5.0, "mm", "Okraj desky kolem drzaku (vcetne okraje RimWidth)"),
-    "EdgeChamfer": (1.0, "mm", "Zkoseni horni a spodni obvodove hrany desky (0 = bez zkoseni)"),
-    "ShowModules": (1, "", "Ukazka osazeni: 0 = jen deska, 1 = zjednodusene meshe"),
-    "TestPiece": (1, "", "Zkusebni dily vedle desky: 0 = zadne, 1 = pozice prijimace, blok serva a drzak motoru (kotouce motoru jsou vzdy, jeden na kazdy motor)"),
+    "Receivers": (1, "", "Number of receivers, one for each transmitter (1 or 2)"),
+    "SoundModules": (1, "", "Number of sound modules (0 to 2, at most one per receiver), each next to its receiver (0 = no sound module and no speaker box)"),
+    "SpeakerBox": (30, "ml", "Speaker box: 30 or 15 ml, 0 = bare speaker without a box"),
+    "Battery": (1, "", "Power, first battery: 0 = none (from USB), 1 = 14500 7.4 V PC003 with its own XA007 switch, 2 = 3x AAA box XA012"),
+    "Battery2": (0, "", "Second battery: 0 = none, 1 = 14500 with its own XA007 switch, 2 = 3x AAA box"),
+    "Servos": (3, "", "Number of 9g servos, 1 to 6: a receiver takes 4 servos, 3 with a sound module (the sound module takes S4); one row of servos per receiver"),
+    "Motors": (2, "", "Number of 030 motors in holders (M1, M2)"),
+    "LedHubs": (2, "", "Number of XA006 LED hubs"),
+    "LedsPerHub": (1, "", "Number of KB003 RGBW LEDs at each hub (1 to 4)"),
+    "MotorBlockHeight": (31.0, "mm", "Height of the standing motor tower above the plate: below the can are the end bell and connector (10.7 mm) and a 2 mm ledge, the can is 18.6 mm"),
+    "DiscDiameter": (24.0, "mm", "Disc on the motor shaft: diameter"),
+    "DiscThickness": (1.2, "mm", "Disc: thickness"),
+    "DiscHubDiameter": (4.5, "mm", "Disc: hub diameter"),
+    "DiscHubLength": (6.0, "mm", "Disc: hub length below the disc; with a 1 mm gap above the motor face the disc ends at the shaft end (8.4 mm)"),
+    "DiscHole": (1.4, "mm", "Disc: hole for the 1.5 mm shaft (press fit; tune with the test discs DiscHoleTest)"),
+    "DiscHoleTest": (0, "", "Test discs for the manufacturing tolerance: 1 = three extra discs with the hole DiscHole - step / DiscHole / + step, marked by 1 / 2 / 3 bumps near the rim"),
+    "DiscHoleStep": (0.1, "mm", "Hole step of the test discs (DiscHoleTest)"),
+    "DiscArms": (3, "", "Disc: number of spiral slots (direction of rotation)"),
+    "DiscSlot": (1.6, "mm", "Disc: width of a spiral slot"),
+    "DiscMark": (1, "", "Disc: 1 = one notch on the rim as a mark for measuring the speed"),
+    "LedGap": (3.0, "mm", "Gap between the LED frames of one hub (grid up to 2 x 2)"),
+    "ServoHorn": (1, "", "Servo horn in the sample fitting: 0 = none, 1 = straight, 2 = cross, 3 = single-sided (meshes from the Bambu CAD)"),
+    "ServoBlockHeight": (17.0, "mm", "Height of the servo block above the plate: the servo body below the tabs is 16.3 mm"),
+    "HolderWall": (2.4, "mm", "Holder wall (servo block, motor tower, battery tray, speaker ring)"),
+    "SpeakerRingHeight": (11.0, "mm", "Height of the speaker ring above the plate (the speaker box stands in it, speaker up)"),
+    "TrayHeight": (10.0, "mm", "Battery and switch trays: height from the bottom of the board, the same as the remote board (the beds are the same as on the remote)"),
+    "FloorThickness": (1.2, "mm", "Trays: minimum floor thickness below the switch cavity and above the strap groove (as on the remote)"),
+    "PcbRecess": (1.6, "mm", "Switch tray: depth of the recess for the switch PCB (as on the remote)"),
+    "CavityMargin": (0.6, "mm", "Switch tray: margin below the pins in the cavity (as on the remote)"),
+    "BedRound": (3.0, "mm", "Switch tray: rounding of the bed corners, smaller at the switch PCB corners (as on the remote)"),
+    "Strap": (1, "", "1 = velcro strap over the battery: two slots in the tray next to the bed and a groove on the bottom (as on the remote)"),
+    "StrapWidth": (14.0, "mm", "Width of the velcro strap (the slot is 1 mm longer)"),
+    "StrapSlot": (2.0, "mm", "Strap slot width"),
+    "StrapDepth": (1.5, "mm", "Depth of the strap groove on the bottom of the board"),
+    "BatteryChamfer": (1.0, "mm", "Chamfer of the top edge of the strap slots (0 = none), as on the remote"),
+    "StrapRound": (0.8, "mm", "Rounding of the edge where the strap bends into the groove (0 = none), as on the remote"),
+    "BoardThickness": (3.0, "mm", "Thickness of the base plate"),
+    "RimHeight": (6.0, "mm", "Height of the board rim above the plate (0 = no rim)"),
+    "RimWidth": (2.4, "mm", "Width of the board rim"),
+    "Clearance": (0.3, "mm", "Clearance around the PCBs and parts"),
+    "ScrewHoleDiameter": (2.2, "mm", "Hole diameter for an M2.5 screw (thread cut into the plastic)"),
+    "ScrewHoleDepth": (6.0, "mm", "Screw hole depth"),
+    "ModuleGap": (5.0, "mm", "Gap between the holders in a row (cables as short as possible)"),
+    "RowGap": (6.0, "mm", "Gap between the rows (cables as short as possible)"),
+    "EdgeMargin": (5.0, "mm", "Board margin around the holders (including the rim RimWidth)"),
+    "EdgeChamfer": (1.0, "mm", "Chamfer of the top and bottom outer edge of the board (0 = none)"),
+    "ShowModules": (1, "", "Sample fitting: 0 = board only, 1 = simplified meshes"),
+    "TestPiece": (1, "", "Test pieces next to the board: 0 = none, 1 = receiver slot, servo block and motor holder (the motor discs are always made, one for each motor)"),
 }
 
+# texts of the settings window (English only, 2026-12-02)
 DIALOG_LABELS = {
-    "Receivers": "Přijímače (vysílače)", "SoundModules": "Zvukové moduly", "SpeakerBox": "Ozvučnice",
-    "Battery": "Baterie 1", "Battery2": "Baterie 2", "Servos": "Serva", "Motors": "Motory 030", "LedHubs": "LED huby",
-    "LedsPerHub": "LED u hubu", "ServoBlockHeight": "Výška bloku serva", "ServoHorn": "Páka serva (ukázka)", "HolderWall": "Stěna držáků",
-    "SpeakerRingHeight": "Výška prstence ozvučnice", "TrayHeight": "Výška vaniček baterie a vypínače",
-    "FloorThickness": "Dno vaniček", "PcbRecess": "Hloubka lůžka vypínače",
-    "CavityMargin": "Rezerva v dutině vypínače", "BedRound": "Zaoblení rohů lůžka vypínače",
-    "Strap": "Pásek přes baterii a ozvučnici", "StrapWidth": "Šířka pásku", "StrapSlot": "Šířka otvoru pro pásek",
-    "StrapDepth": "Hloubka drážky pro pásek", "BatteryChamfer": "Zkosení otvorů pro pásek",
-    "StrapRound": "Zaoblení hrany pro pásek",
-    "MotorBlockHeight": "Výška věže motoru", "DiscDiameter": "Průměr kotouče", "DiscThickness": "Tloušťka kotouče",
-    "DiscHubDiameter": "Průměr náboje kotouče", "DiscHubLength": "Délka náboje kotouče",
-    "DiscHole": "Díra kotouče na hřídel", "DiscHoleTest": "Zkušební kotouče (tolerance díry)",
-    "DiscHoleStep": "Krok díry zkušebních kotoučů", "DiscArms": "Spirálové průřezy kotouče", "DiscSlot": "Šířka průřezu",
-    "DiscMark": "Zářez na obvodu kotouče", "LedGap": "Mezera mezi LED", "ShowModules": "Ukázka osazení",
-    "TestPiece": "Zkušební díly", "BoardThickness": "Tloušťka desky", "RimHeight": "Výška okraje desky",
-    "RimWidth": "Šířka okraje desky", "Clearance": "Vůle kolem desek",
-    "ScrewHoleDiameter": "Díra pro šroub M2,5", "ScrewHoleDepth": "Hloubka díry pro šroub",
-    "ModuleGap": "Mezera mezi držáky", "RowGap": "Mezera mezi řadami", "EdgeMargin": "Okraj desky",
-    "EdgeChamfer": "Zkosení obvodu desky",
-}
-DIALOG_CHOICES = {
-    "Battery": ["žádná (USB)", "14500 7,4 V s vypínačem", "box 3x AAA (vypínač vestavěný)"],
-    "Battery2": ["žádná", "14500 7,4 V s vypínačem", "box 3x AAA (vypínač vestavěný)"],
-    "ShowModules": ["ne, jen deska", "zjednodušené meshe"],
-    "TestPiece": ["žádné", "přijímač, servo a motor"],
-    "ServoHorn": ["žádná", "rovná", "křížová", "jednostranná"],
-    "SpeakerBox": ["žádná (jen reproduktor)", "15 ml", "30 ml"],
-}
-# English texts of the settings window (used when Fusion runs in another language than Czech)
-DIALOG_LABELS_EN = {
     "Receivers": "Receivers (transmitters)", "SoundModules": "Sound modules", "SpeakerBox": "Speaker box",
     "Battery": "Battery 1", "Battery2": "Battery 2", "Servos": "Servos", "Motors": "030 motors", "LedHubs": "LED hubs",
     "LedsPerHub": "LEDs per hub", "ServoBlockHeight": "Servo block height", "ServoHorn": "Servo horn (sample)",
@@ -155,7 +126,7 @@ DIALOG_LABELS_EN = {
     "ModuleGap": "Gap between holders", "RowGap": "Gap between rows", "EdgeMargin": "Board margin",
     "EdgeChamfer": "Board edge chamfer",
 }
-DIALOG_CHOICES_EN = {
+DIALOG_CHOICES = {
     "Battery": ["none (USB)", "14500 7.4 V with switch", "3x AAA box (built-in switch)"],
     "Battery2": ["none", "14500 7.4 V with switch", "3x AAA box (built-in switch)"],
     "ShowModules": ["no, board only", "simplified meshes"],
@@ -163,19 +134,17 @@ DIALOG_CHOICES_EN = {
     "ServoHorn": ["none", "straight", "cross", "single-sided"],
     "SpeakerBox": ["none (speaker only)", "15 ml", "30 ml"],
 }
-DIALOG_GROUPS_EN = {"Sestava": "Assembly", "Výroba (podle zkušebního tisku)": "Manufacturing (from the test print)",
-                    "Rozměry a tvar (měnit jen výjimečně)": "Dimensions and shape (change only rarely)"}
 DIALOG_CHOICE_VALUES = {"SpeakerBox": [0, 15, 30]}     # the items stand for these values, not 0, 1, 2
 DIALOG_CHECKS = ["Strap", "DiscMark", "DiscHoleTest"]
 DIALOG_LIMITS = {"Receivers": (1, 2), "SoundModules": (0, 2), "Servos": (1, 6), "Motors": (0, 2), "LedHubs": (0, 4),
                  "LedsPerHub": (1, 4), "DiscArms": (0, 6)}
 DIALOG_GROUPS = [
-    ("Sestava", True, ["Receivers", "SoundModules", "SpeakerBox", "Battery", "Battery2", "Servos", "Motors",
+    ("Assembly", True, ["Receivers", "SoundModules", "SpeakerBox", "Battery", "Battery2", "Servos", "Motors",
                        "LedHubs", "LedsPerHub", "ShowModules", "ServoHorn", "TestPiece"]),
-    ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
+    ("Manufacturing (from the test print)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
                                                 "StrapDepth", "BatteryChamfer", "StrapRound", "EdgeChamfer",
                                                 "DiscHole", "DiscHoleTest", "DiscHoleStep"]),
-    ("Rozměry a tvar (měnit jen výjimečně)", False, []),
+    ("Dimensions and shape (change only rarely)", False, []),
 ]
 
 
@@ -206,7 +175,7 @@ def extra_mods(sound_dir=SOUND_DIR):
     ys = [y for _, y in sh["board"]["outline"]]
     usb = sh["zero"]["usb_c"]
     mods = {"SND": {
-        "label": "Stit zvukoveho modulu rev A", "kind": "pcb", "w": round(max(xs) - min(xs), 2),
+        "label": "Sound module shield rev A", "kind": "pcb", "w": round(max(xs) - min(xs), 2),
         "h": round(max(ys) - min(ys), 2), "pcb_t": 1.6,
         "below": round(-sh["heights"]["parts_bottom_z"], 2), "above": round(sh["zero"]["z_top"] + 2.0, 2),
         "holes": [[h["x"], h["y"], h["d"]] for h in sh["holes"]],
@@ -216,7 +185,7 @@ def extra_mods(sound_dir=SOUND_DIR):
         "preview": "../../../resources/sound/shield.stl"}}
     box = json.loads((Path(sound_dir) / "speaker_box.json").read_text(encoding="utf-8"))
     for ml, b in box["boxes_ml"].items():
-        mods[f"BOX{ml}"] = {"label": f"Ozvucnice {ml} ml", "kind": "speaker", "d": b["outer_d"],
+        mods[f"BOX{ml}"] = {"label": f"Speaker box {ml} ml", "kind": "speaker", "d": b["outer_d"],
                             "thread_d": b["thread_d"], "cap_d": box["cap"]["d"], "len": b["with_cap_h"],
                             "body_len": b["total_h"],
                             "w": box["cap"]["d"], "h": box["cap"]["d"], "below": 0.0, "above": b["with_cap_h"],
@@ -663,7 +632,7 @@ def layout(mods, p, test=None):
             x += ew + gap
         y += rh + rgap
     if not placed:
-        raise ValueError("Neni co rozmistit - vsechny pocty jsou 0.")
+        raise ValueError("Nothing to place - all counts are 0.")
     def env(q):
         px, py = envelope_pad(q["code"], p, mods)
         return (q["x"] - q["w"] / 2 - px, q["y"] - q["h"] / 2 - py, q["x"] + q["w"] / 2 + px, q["y"] + q["h"] / 2 + py)

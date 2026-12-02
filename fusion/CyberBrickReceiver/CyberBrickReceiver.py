@@ -49,7 +49,7 @@ def load_layout():
 
 L = load_layout()
 
-VERSION = "2026-12 b (tenka deska s okrajem, drzaky nad deskou)"
+VERSION = "2026-12 b (thin plate with a rim, holders on the plate)"
 CMD_ID = "CyberBrickReceiverSetup"
 EVENT_ID = "CyberBrickReceiverGenerate"
 app = None
@@ -136,8 +136,8 @@ def holder_features(comp, body, mods, placed, p, warn):
         F.extrude(comp, sk.profiles(), -min(p["ScrewHoleDepth"], z - 0.6), F.CUT, body, f"Diry_{i + 1}")
     tw = [L.motor_tower(q, mods, p) for q in placed if q["code"] == "MOT"]
     if tw and tw[0]["short"] > 0.01:
-        warn.append(f"Vez motoru: pod plechovkou chybi {tw[0]['short']:.1f} mm pro zadni vicko a konektor "
-                    "(zvys MotorBlockHeight)")
+        warn.append(f"Motor tower: {tw[0]['short']:.1f} mm missing below the can for the end bell and connector "
+                    "(increase MotorBlockHeight)")
 
 
 def build_board(comp, mods, placed, poly, p, warn, name="Deska", rim=True):
@@ -202,7 +202,7 @@ def add_preview(design, root, mods, placed, p, warn):
     missing = [c for c in ("SND",) if any(q["code"] == c for q in placed)
                and not os.path.exists(os.path.join(F.MOD_DIR, mods[c]["preview"]))]
     if missing:
-        warn.append("Ukazka zvukoveho modulu: chybi resources/sound/shield.stl (spustit scripts/import_sound.py)")
+        warn.append("Sample fitting of the sound module: resources/sound/shield.stl missing (run scripts/import_sound.py)")
     for q in placed:
         code = q["code"]
         if code in missing:
@@ -212,23 +212,23 @@ def add_preview(design, root, mods, placed, p, warn):
                 F.place_module(design, holder, mods, code, cache, q["x"], q["y"], L.holders(q, mods, p)["seat"],
                                angle=-math.pi / 2 if q.get("turn") else None)
             except Exception:
-                warn.append("Nahled LH se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
+                warn.append("Preview LH could not be inserted: " + traceback.format_exc().splitlines()[-1])
             continue
         if code.startswith("BOX"):
             # the box stands on the plate in its ring, the cable hole towards the sound module (-x);
             # the cap turned over (180 degrees about X) onto the thread
             m = mods[code]
             if not os.path.exists(os.path.join(F.MOD_DIR, m["preview"])):
-                warn.append("Ukazka ozvucnice: chybi resources/sound/speaker_box_*.stl (spustit scripts/import_sound.py)")
+                warn.append("Sample fitting of the speaker box: resources/sound/speaker_box_*.stl missing (run scripts/import_sound.py)")
                 continue
             H = p["BoardThickness"]
             try:
                 F.place_module(design, holder, mods, code, cache, q["x"], q["y"], H, turn=True)
-                ms = dict(mods, BOXCAP=dict(m, label="Vicko ozvucnice", preview=m["cap_preview"]))
+                ms = dict(mods, BOXCAP=dict(m, label="Speaker box cap", preview=m["cap_preview"]))
                 F.place_module(design, holder, ms, "BOXCAP", cache, q["x"], q["y"], H + m["cap_top_z"],
                                rot=[(1.0, 0.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, -1.0)])
             except Exception:
-                warn.append("Nahled ozvucnice se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
+                warn.append("Preview of the speaker box could not be inserted: " + traceback.format_exc().splitlines()[-1])
             continue
         if code == "MOT":
             # the mesh lies (shaft +x, can centred on x = 0, axis at z = flats / 2, flats down and up);
@@ -244,7 +244,7 @@ def add_preview(design, root, mods, placed, p, warn):
                                L.motor_tower(q, mods, p)["ledge"] + m["w"] / 2,
                                rot=[(0.0, -1.0, 0.0), (0.0, 0.0, -1.0), (1.0, 0.0, 0.0)])
             except Exception:
-                warn.append("Nahled MOT se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
+                warn.append("Preview MOT could not be inserted: " + traceback.format_exc().splitlines()[-1])
             continue
         if code in PREVIEW_CODES:
             F.place_part(design, holder, mods, code, cache, q["x"], q["y"], L.holders(q, mods, p)["seat"],
@@ -253,14 +253,14 @@ def add_preview(design, root, mods, placed, p, warn):
         if code == "SRV" and horn:
             # the servo horn on the shaft (mesh in the frame of the servo, scripts/prepare_modules.py)
             if os.path.exists(os.path.join(F.MOD_DIR, horn)):
-                ms = dict(mods, SRVH=dict(mods["SRV"], label="Paka serva", preview=horn))
+                ms = dict(mods, SRVH=dict(mods["SRV"], label="Servo horn", preview=horn))
                 try:
                     F.place_module(design, holder, ms, "SRVH", cache, q["x"], q["y"], L.holders(q, mods, p)["seat"])
                 except Exception:
-                    warn.append("Nahled paky serva se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
+                    warn.append("Preview of the servo horn could not be inserted: " + traceback.format_exc().splitlines()[-1])
             elif "SRVH" not in cache:
                 cache["SRVH"] = None
-                warn.append(f"Ukazka paky serva: chybi {horn} (spustit scripts/prepare_previews.ps1)")
+                warn.append(f"Sample fitting of the servo horn: {horn} missing (run scripts/prepare_previews.ps1)")
 
 
 def run(context):
@@ -274,10 +274,10 @@ def run(context):
         importlib.reload(F)
         L = load_layout()
         F.app, F.ui = app, ui
-        F.start_command(CMD_ID, EVENT_ID, "Deska přijímače CyberBrick", "Nastavení desky a zkušebních dílů",
+        F.start_command(CMD_ID, EVENT_ID, "CyberBrick receiver board", "Settings of the board and the test pieces",
                         L, VERSION, generate)
     except Exception:
-        ui.messageBox("Chyba:\n{}".format(traceback.format_exc()))
+        ui.messageBox("Error:\n{}".format(traceback.format_exc()))
 
 
 def generate(vals):
@@ -311,7 +311,7 @@ def generate(vals):
                 build_disc(docc.component, x_left + R + i * (2 * R + 6.0), y_next + R, vals["DiscHole"],
                            [], vals, f"Kotouc_{i + 1}")
             y_next += 2 * R + 10.0
-            test_info += f"Kotouce_motoru: {n_mot} x {2 * R:g} mm, dira {vals['DiscHole']:g} mm.\n"
+            test_info += f"Kotouce_motoru (motor discs): {n_mot} x {2 * R:g} mm, hole {vals['DiscHole']:g} mm.\n"
         if int(round(vals.get("DiscHoleTest", 0))) == 1:
             # test discs for the tolerance of the shaft hole: the press fit depends on the printer
             R = vals["DiscDiameter"] / 2
@@ -322,8 +322,8 @@ def generate(vals):
                 build_disc(tocc.component, x_left + R + i * (2 * R + 6.0), y_next + R, h,
                            L.disc_marks(i + 1, vals), vals, f"Zkusebni_kotouc_{i + 1}_dira_{h:g}")
             y_next += 2 * R + 10.0
-            test_info += ("Zkusebni_kotouce: dira "
-                          + ", ".join(f"{h:g} mm ({i + 1} {'vystupek' if i == 0 else 'vystupky'})"
+            test_info += ("Zkusebni_kotouce (test discs): hole "
+                          + ", ".join(f"{h:g} mm ({i + 1} {'bump' if i == 0 else 'bumps'})"
                                       for i, h in enumerate(holes)) + ".\n")
         for code in L.test_pieces(mods, vals):
             name = "Zkusebni_dil_" + L.TEST_NAMES[code]
@@ -347,19 +347,19 @@ def generate(vals):
         counts = {}
         for q in placed:
             counts[q["code"]] = counts.get(q["code"], 0) + 1
-        msg = (f"Verze skriptu: {VERSION}\n"
-               f"Deska prijimace: {max(xs) - min(xs):.1f} x {max(ys) - min(ys):.1f} mm, deska "
-               f"{vals['BoardThickness']:g} mm s okrajem {vals['RimHeight']:g} mm; drzaky stoji na desce, "
-               "kabely vedou po desce.\n"
-               f"Pozic prijimace {n_rx} (deska prijimace {L.receiver_seat(mods, vals) - vals['BoardThickness']:.1f} mm "
-               f"nad deskou), serv {counts.get('SRV', 0)}, motoru {counts.get('MOT', 0)}"
-               + f", LED hubu {counts.get('LH', 0)}, LED {counts.get('LED', 0)}.\n{test_info}\n"
-               "Zmena: skript spustit znovu, okno nabidne hodnoty aktivniho designu.\n"
-               "Tisk: pravy klik na teleso Deska, Kotouc_... nebo Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni je jen nahled). "
-               "Kotouce tisknout naplocho, naboj nahoru.")
+        msg = (f"Script version: {VERSION}\n"
+               f"Receiver board: {max(xs) - min(xs):.1f} x {max(ys) - min(ys):.1f} mm, plate "
+               f"{vals['BoardThickness']:g} mm with a {vals['RimHeight']:g} mm rim; the holders stand on the plate, "
+               "the cables run on the plate.\n"
+               f"PCB slots (receivers and sound modules) {n_rx} (PCB {L.receiver_seat(mods, vals) - vals['BoardThickness']:.1f} mm "
+               f"above the plate), servos {counts.get('SRV', 0)}, motors {counts.get('MOT', 0)}"
+               + f", LED hubs {counts.get('LH', 0)}, LEDs {counts.get('LED', 0)}.\n{test_info}\n"
+               "To change: run the script again, the window offers the values of the active design.\n"
+               "To print: right click the body Deska, Kotouc_... or Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni is only a preview). "
+               "Print the discs flat, hub up.")
         if warn:
-            msg += "\n\nPOZOR:\n" + "\n".join(warn)
+            msg += "\n\nWARNING:\n" + "\n".join(warn)
         ui.messageBox(msg)
     except Exception:
         if ui:
-            ui.messageBox("Chyba:\n{}".format(traceback.format_exc()))
+            ui.messageBox("Error:\n{}".format(traceback.format_exc()))

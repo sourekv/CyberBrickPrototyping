@@ -32,15 +32,15 @@ Kam který prvek položit (posun středu desky plošného spoje od středu pozic
 ## Spuštění ve Fusion
 
 1. Utilities > Add-Ins > Scripts and Add-Ins > ikona + (Create/Link) > vybrat složku `fusion/CyberBrickRemote`. Složka `fusion/common` (společný kód a data modulů) se nepřipojuje, skript si ji načte sám; musí zůstat vedle.
-2. Spustit skript `CyberBrickRemote`. Otevře se okno s nastavením: nahoře Sestava (pozice, baterie vlevo a vpravo, vypínače, ukázka osazení, zkušební díly), pod ním sbalené skupiny Výroba a Rozměry a tvar. Po najetí myší na položku se ukáže její popis. Tlačítko Vygenerovat vytvoří nový design. Okno je česky, když Fusion běží v češtině, jinak anglicky (názvy položek, volby, skupiny a tlačítko; popisy po najetí myší zůstávají české).
-3. Úprava: skript spustit znovu, zatímco je vygenerovaný design aktivní. Okno nabídne jeho hodnoty, stačí změnit, co je potřeba, a Vygenerovat. V prázdném designu nabídne výchozí hodnoty z `layout.py`. Hodnoty jsou v designu uložené i jako parametry (Modify > Change Parameters).
+2. Spustit skript `CyberBrickRemote`. Otevře se okno s nastavením: nahoře Assembly (sestava: pozice, baterie vlevo a vpravo, vypínače, ukázka osazení, zkušební díly), pod ním sbalené skupiny Manufacturing (výroba) a Dimensions and shape (rozměry a tvar). Po najetí myší na položku se ukáže její popis. Tlačítko Generate vytvoří nový design. Okno, popisy i závěrečné zprávy skriptů jsou jen anglicky (od 2. 12. 2026); názvy komponent a těles ve Fusion zůstávají české (`Deska`, `Zkusebni_dil_...`).
+3. Úprava: skript spustit znovu, zatímco je vygenerovaný design aktivní. Okno nabídne jeho hodnoty, stačí změnit, co je potřeba, a Generate. V prázdném designu nabídne výchozí hodnoty z `layout.py`. Hodnoty jsou v designu uložené i jako parametry (Modify > Change Parameters).
 4. Komponenty: `Deska_ovladace` (těleso `Deska`), zkušební díly `Zkusebni_dil_...` a `Ukazka_osazeni` (jen náhled součástek, oranžově, netisknout). Ukázka používá zjednodušené meshe ze STL (rychlé a malé); s ShowModules 2 tělesa ze STEP.
 5. Tisk: pravý klik na těleso `Deska` > Save As Mesh.
 6. Zkušební díly: skript vytvoří samostatný díl na každou součást použitou na desce, každý typ jednou: `Zkusebni_dil_Pozice` (díry pro šrouby a vůle desek, 45 x 53 mm, s CableGap 0 45 x 48 mm), `Zkusebni_dil_Vypinac` (31 x 43 mm), `Zkusebni_dil_Baterie_14500` (lůžko s páskem, 62 x 39 mm) a `Zkusebni_dil_Box_AAA` (74 x 48 mm). Komponenta i těleso mají stejný název, leží ve sloupci vpravo od desky, se stejnými parametry. Tisk: pravý klik na těleso > Save As Mesh, název souboru stejný jako těleso (kontrola `check_stl.py` najde všechny `Zkusebni_dil*.stl`). TestPiece 0 = bez zkušebních dílů, TestPiece 2 = všechny čtyři díly, i když součást na desce není (např. box AAA k desce se dvěma bateriemi 14500).
 7. Ukázka ze STEP (ShowModules 2), jednou předem: STEP od Bambu má jiný počátek a natočení než STL, ze kterých se počítala deska. Proto:
    1. Ve Fusion přidat a spustit skript `fusion/CyberBrickStepExport` (stejně jako v bodě 1). Importuje STEP každého modulu a uloží ho jako STL do `resources/step_stl` (pár minut, otevírá a zavírá dočasné designy).
    2. Spustit `python scripts/align_step.py`. Srovná každý STEP s původním STL a zapíše převod do `fusion/common/modules/moduly.json`; vypíše odchylku (má být pod 0,2 mm).
-   3. Spustit `CyberBrickRemote` a v okně zvolit Ukázka osazení: tělesa ze STEP. Moduly bez převodu se vloží jako mesh a závěrečné okno je vyjmenuje.
+   3. Spustit `CyberBrickRemote` a v okně zvolit Sample fitting: STEP bodies (exact). Moduly bez převodu se vloží jako mesh a závěrečné okno je vyjmenuje.
 
 ## Otvory zkušebních dílů a prvky
 
@@ -102,11 +102,11 @@ Ověří se, že box jde do lůžka a pásek ho drží.
 
 Skript `CyberBrickReceiver` vytvoří vedle desky přijímače ke každému motoru 030 právě jeden kotouč (komponenta `Kotouce_motoru`, tělesa `Kotouc_1`, `Kotouc_2`, ...). Kotouč se nalisuje na hřídel 1,5 mm, díra má výchozí průměr `DiscHole` 1,4 mm. Tisk naplocho, nábojem nahoru: pravý klik na těleso > Save As Mesh.
 
-Jak pevně kotouč na hřídeli drží, záleží na tiskárně (díry malého průměru vycházejí menší). Proto je ve skupině Výroba volba **Zkušební kotouče (tolerance díry)** (`DiscHoleTest`):
+Jak pevně kotouč na hřídeli drží, záleží na tiskárně (díry malého průměru vycházejí menší). Proto je ve skupině Manufacturing volba **Test discs (hole tolerance)** (zkušební kotouče, `DiscHoleTest`):
 
-1. Zaškrtnout Zkušební kotouče a Vygenerovat. Vedle kotoučů motorů přibude komponenta `Zkusebni_kotouce` se třemi kotouči s dírou `DiscHole` − krok, `DiscHole` a `DiscHole` + krok (krok `DiscHoleStep`, výchozí 0,1 mm, tedy 1,3 / 1,4 / 1,5 mm). Kotouče jsou označené 1 / 2 / 3 výstupky u okraje naproti zářezu (1 = nejmenší díra), závěrečné okno vypíše průměry.
+1. Zaškrtnout Test discs a Generate. Vedle kotoučů motorů přibude komponenta `Zkusebni_kotouce` se třemi kotouči s dírou `DiscHole` − krok, `DiscHole` a `DiscHole` + krok (krok `DiscHoleStep`, výchozí 0,1 mm, tedy 1,3 / 1,4 / 1,5 mm). Kotouče jsou označené 1 / 2 / 3 výstupky u okraje naproti zářezu (1 = nejmenší díra), závěrečné okno vypíše průměry.
 2. Vytisknout je a nasadit na hřídel motoru. Správný je kotouč, který jde nasadit rukou a při běhu motoru neprokluzuje.
-3. Průměr jeho díry zapsat do `DiscHole` (skupina Výroba), zkušební kotouče vypnout a vygenerovat znovu. Když nesedí ani jeden, posunout `DiscHole` o krok směrem k lepšímu a zkoušku opakovat, případně zmenšit krok.
+3. Průměr jeho díry zapsat do `DiscHole` (skupina Manufacturing), zkušební kotouče vypnout a vygenerovat znovu. Když nesedí ani jeden, posunout `DiscHole` o krok směrem k lepšímu a zkoušku opakovat, případně zmenšit krok.
 
 ## Sítě pro ukázku osazení
 
@@ -122,7 +122,7 @@ Skript jde spustit znovu, hotové kroky přeskočí. Postupně:
 3. stáhne model ESP32-S3-Zero od Waveshare (STEP) do `resources/sound`;
 4. vyrobí síť štítu zvukového modulu i s deskou Zero a zkopíruje sítě ozvučnice (`scripts/import_sound.py`). Síť štítu potřebuje KiCad 8 nebo novější (`kicad-cli`); bez něj ji skript vynechá a napíše to.
 
-Páku serva v ukázce přijímače vybírá volba **Páka serva (ukázka)** (`ServoHorn`) ve skupině Sestava: 0 = žádná, 1 = rovná (výchozí), 2 = křížová, 3 = jednostranná. Páka je jen v ukázce, desku nemění.
+Páku serva v ukázce přijímače vybírá volba **Servo horn (sample)** (`ServoHorn`) ve skupině Assembly: none = žádná, straight = rovná (výchozí), cross = křížová, single-sided = jednostranná. Páka je jen v ukázce, desku nemění.
 
 Bez sítí se deska vygeneruje celá, jen ukázka osazení zůstane prázdná a závěrečné okno vypíše, co chybí.
 
@@ -135,7 +135,7 @@ Proto repozitář obsahuje jen skripty a data (JSON) a sítě se vyrábějí lok
 
 ## Parametry
 
-Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověřené tiskem celé desky 30. 11. 2026: moduly, vypínač i baterie s páskem sedí bez úprav. Zkušební díl Box AAA (TestPiece 2) je ověřený tiskem téhož dne: krabička na baterie AAA sedí správně. Zkušební díl Pozice se zvýšenými bloky (CableGap 4,5 mm, verze z6) je také ověřený: napájecí kabel projde dutinou pod modulem a šrouby v blocích drží.
+Výchozí hodnoty skupiny Manufacturing (díry pro šrouby, vůle, pásek) jsou ověřené tiskem celé desky 30. 11. 2026: moduly, vypínač i baterie s páskem sedí bez úprav. Zkušební díl Box AAA (TestPiece 2) je ověřený tiskem téhož dne: krabička na baterie AAA sedí správně. Zkušební díl Pozice se zvýšenými bloky (CableGap 4,5 mm, verze z6) je také ověřený: napájecí kabel projde dutinou pod modulem a šrouby v blocích drží.
 
 | Parametr | Výchozí | Význam |
 |---|---|---|

@@ -14,7 +14,7 @@ State of 2026-11-30. Specification for the next work: renaming the project, shar
 
 **Remote control** (`fusion/CyberBrickRemote`, version z6):
 
-- The full default board has been printed and fitted. The modules, the switch and the 14500 battery with its strap fit, and the Výroba (manufacturing) defaults hold.
+- The full default board has been printed and fitted. The modules, the switch and the 14500 battery with its strap fit, and the Manufacturing defaults hold.
 - The Box AAA test piece and the Pozice (slot) test piece with raised blocks (CableGap 4.5 mm) are verified as well.
 - Module data: `modules/moduly.json`, `modules/pozice.json` and the simplified meshes `modules/*.stl`. `scripts/prepare_modules.py` and `scripts/prepare_slot.py` make them from Bambu's official CAD (`scripts/download_cad.ps1`).
 
@@ -131,7 +131,7 @@ A new script `fusion/CyberBrickReceiver` with its own `layout.py` (PARAMS, PREVI
 | Motors | 2 | number of 030 motors in holders (M1, M2) |
 | LedHubs | 2 | number of LED hubs with RGB LEDs |
 | BoardThickness, RimHeight, RimWidth | 3, 6, 2.4 mm | thin base plate with a rim on top; the holders stand up from it |
-| Clearance, ScrewHoleDiameter, strap and the rest of Výroba | as on the remote | the same values verified by printing |
+| Clearance, ScrewHoleDiameter, strap and the rest of Manufacturing | as on the remote | the same values verified by printing |
 | TestPiece | 1 | test pieces: receiver slot, servo block and motor holder (the motor discs are always made, one for each motor) |
 
 **Sources:**

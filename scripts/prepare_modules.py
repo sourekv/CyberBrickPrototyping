@@ -21,14 +21,14 @@ OUT = ROOT / "fusion" / "common" / "modules"
 
 # kod: (vzor nazvu STL, osa kolmo k desce, smer "nahoru" +1/-1, osa X desky, popis)
 PCB_MODULES = {
-    "TX": ("Remote Control Transmitter-XA003-XA005", 1, +1, 0, "Vysilac XA003 + XA005"),
-    "J2": ("Dual-Axis Channel Joystick", 1, +1, 0, "Dvouosy joystick XA011"),
-    "J1": ("Single-Axis Channel Joystick", 1, +1, 0, "Jednoosy joystick XA009"),
-    "BTN": ("Button Board with 2Pin", 1, +1, 0, "Tlacitko XA008"),
-    "RCK": ("Rocker Switch Board", 1, +1, 0, "Tripolohova kolebka XA010"),
-    "SW": ("Power Switch Board", 1, +1, 0, "Vypinac XA007"),
+    "TX": ("Remote Control Transmitter-XA003-XA005", 1, +1, 0, "Transmitter XA003 + XA005"),
+    "J2": ("Dual-Axis Channel Joystick", 1, +1, 0, "Dual-axis joystick XA011"),
+    "J1": ("Single-Axis Channel Joystick", 1, +1, 0, "Single-axis joystick XA009"),
+    "BTN": ("Button Board with 2Pin", 1, +1, 0, "Button XA008"),
+    "RCK": ("Rocker Switch Board", 1, +1, 0, "Three-position rocker XA010"),
+    "SW": ("Power Switch Board", 1, +1, 0, "Switch XA007"),
     # prijimac: kolikove listy S1..S4, M1, M2 a napajeni nahoru, jadro XA003 visi pod deskou XA004
-    "RX": ("Remote Control Receiver-XA003-XA004", 1, +1, 0, "Prijimac XA003 + XA004"),
+    "RX": ("Remote Control Receiver-XA003-XA004", 1, +1, 0, "Receiver XA003 + XA004"),
     # LED hub: uzky prouzek 6 x 28 mm, v CAD stoji svisle (delka = CAD Z), soucastky na +Y
     "LH": ("Connector-XA006", 1, +1, 2, "LED hub WS2812 XA006"),
     # RGBW LED: desticka 6 x 6 mm tloustky 1 mm, LED a konektor IDC na +Y
@@ -155,7 +155,7 @@ def battery_14500():
     corner_r = float(side[:, 2].min() - sv[:, 2].min())
     # cut the long wire for the preview: keep 12 mm past the body
     mesh = mesh.slice_plane([body_l / 2 + 12, 0, 0], [-1, 0, 0])
-    return mesh, {"label": "Baterie 14500 7,4 V PC003", "kind": "battery",
+    return mesh, {"label": "Battery 14500 7.4 V PC003", "kind": "battery",
                   "w": round(float(body_l), 2), "h": round(float(full), 2),
                   "above": round(float(m.bounds[1][2] - m.bounds[0][2]), 2), "below": 0.0, "holes": [],
                   "wire_side": "+x",
@@ -195,7 +195,7 @@ def battery_aaa():
     print(f"AAA telo {x1 - x0:.1f} mm, kabel {wire}, vypinac nahore x {sw[:, 0].min():.1f}..{sw[:, 0].max():.1f}"
           f" y {sw[:, 1].min():.1f}..{sw[:, 1].max():.1f}")
     return mesh, {
-        "label": "Bateriovy box 3x AAA XA012", "kind": "battery",
+        "label": "Battery box 3x AAA XA012", "kind": "battery",
         "w": round(float(x1 - x0), 2), "h": round(float(full), 2),
         "above": round(float(size[z_ax]), 2), "below": 0.0, "holes": [], "wire_side": wire,
         "stl": stl.relative_to(ROOT).as_posix(), "step": find_step(stl), "stl_to_board": to_board(R, c)}

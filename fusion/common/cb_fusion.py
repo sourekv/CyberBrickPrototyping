@@ -181,7 +181,7 @@ def switch_beds(comp, body, mods, slot, items, p, warn):
     m = mods["SW"]
     depth, short = G.cavity_depth(m["below"], p)
     if short:
-        warn.append(f"Vypinac: dutina potrebuje {m['below'] + p['CavityMargin']:.1f} mm, vejde se {depth:.1f} mm")
+        warn.append(f"Switch: the cavity needs {m['below'] + p['CavityMargin']:.1f} mm, {depth:.1f} mm fits")
     sk = Sk(comp, z, "Dutiny_vypinacu")
     for q in items:
         sk.path(G.flip_path(slot["switch_cavity"], q.get("flip")), q["x"], q["y"])   # flip: turned 180
@@ -280,7 +280,7 @@ def raised_blocks(comp, body, slots, placed, mods, slot, z, ph, p, warn):
                 fi.addConstantRadiusEdgeSet(edges, adsk.core.ValueInput.createByReal(rr * K), False)
                 feats.add(fi).name = "Zaobleni_bloku"
             except Exception as ex:
-                warn.append(f"Zaobleni zvysenych bloku se nepodarilo ({ex}), rohy zustaly ostre")
+                warn.append(f"Rounding of the raised blocks failed ({ex}), the corners stay sharp")
     tc = adsk.core.ObjectCollection.create()
     for b in comp.bRepBodies:
         if b.name != body.name:
@@ -307,7 +307,7 @@ def chamfer_outline(comp, base, p, warn):
     if d <= 0:
         return
     if 2 * d >= p["BoardThickness"]:
-        warn.append(f"EdgeChamfer {d:g} mm je moc velke pro desku {p['BoardThickness']:g} mm, vynechano")
+        warn.append(f"EdgeChamfer {d:g} mm is too large for a {p['BoardThickness']:g} mm board, left out")
         return
     edges = adsk.core.ObjectCollection.create()
     for faces in (base.startFaces, base.endFaces):
@@ -333,7 +333,7 @@ def chamfer_top_outline(comp, ext, d, height, name, warn):
     if d <= 0 or ext is None:
         return
     if d >= height:
-        warn.append(f"{name}: zkoseni {d:g} mm je moc velke pro blok {height:g} mm, vynechano")
+        warn.append(f"{name}: chamfer {d:g} mm is too large for a {height:g} mm block, left out")
         return
     edges = adsk.core.ObjectCollection.create()
     for face in ext.endFaces:
@@ -373,7 +373,7 @@ def strap_fillet(comp, body, bed, groove, p, warn):
             continue
         edges.add(e)
     if edges.count == 0:
-        warn.append("Zaobleni hrany pasku: hrany nenalezeny, vynechano")
+        warn.append("Strap edge rounding: edges not found, left out")
         return
     try:
         feats = comp.features.filletFeatures
@@ -381,7 +381,7 @@ def strap_fillet(comp, body, bed, groove, p, warn):
         inp.addConstantRadiusEdgeSet(edges, adsk.core.ValueInput.createByReal(rr * K), False)
         feats.add(inp).name = "Zaobleni_pasku"
     except Exception as ex:
-        warn.append(f"Zaobleni hrany pasku se nepodarilo ({ex}), vynechano")
+        warn.append(f"Strap edge rounding failed ({ex}), left out")
 
 
 def battery_chamfer(comp, body, region, p, warn):
@@ -408,7 +408,7 @@ def battery_chamfer(comp, body, region, p, warn):
                 for e in loop.edges:
                     edges.add(e)
     if edges.count == 0:
-        warn.append("Zkoseni luzka baterie: hrany nenalezeny, vynechano")
+        warn.append("Battery bed chamfer: edges not found, left out")
         return
     feats = comp.features.chamferFeatures
     dist = adsk.core.ValueInput.createByReal(d * K)
@@ -421,7 +421,7 @@ def battery_chamfer(comp, body, region, p, warn):
             inp.setToEqualDistance(dist)
         feats.add(inp).name = "Zkoseni_luzka_baterie"
     except Exception as ex:
-        warn.append(f"Zkoseni luzka baterie se nepodarilo ({ex}), vynechano")
+        warn.append(f"Battery bed chamfer failed ({ex}), left out")
 
 
 def place_module(design, parent, mods, code, cache, x, y, z, turn=False, angle=None, rot=None):
@@ -514,7 +514,7 @@ def preview_appearance(design, warn):
         if base:
             break
     if not base:
-        warn.append("Barva ukazky osazeni: v knihovne vzhledu neni plast, vynechano")
+        warn.append("Colour of the sample fitting: no plastic in the appearance library, left out")
         return None
     a = design.appearances.addByCopy(base, name)
     colors = [c for c in (adsk.core.ColorProperty.cast(q) for q in a.appearanceProperties) if c]
@@ -527,7 +527,7 @@ def preview_appearance(design, warn):
         except Exception:
             pass
     if not done:
-        warn.append("Barva ukazky osazeni: barvu se nepodarilo nastavit")
+        warn.append("Colour of the sample fitting: the colour could not be set")
     return a
 
 
@@ -572,8 +572,8 @@ def slot_beds(comp, body, mods, slot, placed, p, warn):
     z = H - rec
     depth, short = G.cavity_depth(slot["below"], p)
     if short:
-        warn.append(f"Pozice: dutiny potrebuji {slot['below'] + p['CavityMargin']:.1f} mm, "
-                    f"vejde se {depth:.1f} mm (zvys BoardThickness)")
+        warn.append(f"Slots: the cavities need {slot['below'] + p['CavityMargin']:.1f} mm, "
+                    f"{depth:.1f} mm fits (increase BoardThickness)")
     # one continuous cavity per slot (lines and arcs from scripts/prepare_slot.py); the material
     # left around it is the ledge and the blocks with the screw holes
     sk = Sk(comp, z, "Dutiny_pozic")
@@ -665,7 +665,7 @@ def preview_holder(design, root, warn):
         if look:
             occ.appearance = look
     except Exception:
-        warn.append("Barva ukazky osazeni: " + traceback.format_exc().splitlines()[-1])
+        warn.append("Colour of the sample fitting: " + traceback.format_exc().splitlines()[-1])
     return holder
 
 
@@ -680,13 +680,13 @@ def place_part(design, holder, mods, code, cache, x, y, z, turn, step_mode, no_s
                 no_step.append(code)
             place_module(design, holder, mods, code, cache, x, y, z, turn)
     except Exception:
-        warn.append(f"Nahled {code} se nepodarilo vlozit: " + traceback.format_exc().splitlines()[-1])
+        warn.append(f"Preview {code} could not be inserted: " + traceback.format_exc().splitlines()[-1])
 
 
 def step_warning(no_step, warn):
     if no_step:
-        warn.append("Ukazka ze STEP: pro " + ", ".join(no_step) + " chybi prevod nebo soubor STEP, pouzit mesh "
-                    "(spustit CyberBrickStepExport a scripts/align_step.py)")
+        warn.append("Sample fitting from STEP: " + ", ".join(no_step) + " has no transform or STEP file, mesh used "
+                    "(run CyberBrickStepExport and scripts/align_step.py)")
 
 
 # --- parameters and the settings window -------------------------------------------------------
@@ -725,42 +725,21 @@ def new_design():
     return design
 
 
-def ui_czech():
-    """True when Fusion runs in Czech: the settings window is then in Czech, otherwise in English
-    (L.DIALOG_*_EN). Czech when the language cannot be read."""
-    try:
-        cz = getattr(adsk.core.UserLanguages, "CzechLanguage", None)
-        return cz is None or app.preferences.generalPreferences.userLanguage == cz
-    except Exception:
-        return True
-
-
-def dialog_texts(L):
-    """(labels, choices, group titles, version caption) of the settings window in the language of
-    Fusion."""
-    if ui_czech() or not hasattr(L, "DIALOG_LABELS_EN"):
-        return L.DIALOG_LABELS, L.DIALOG_CHOICES, {}, "Verze"
-    return (dict(L.DIALOG_LABELS, **L.DIALOG_LABELS_EN), dict(L.DIALOG_CHOICES, **L.DIALOG_CHOICES_EN),
-            getattr(L, "DIALOG_GROUPS_EN", {}), "Version")
-
-
 def add_dialog_inputs(inputs, vals, L, version):
-    """Settings window: one input per parameter, filled with vals (L.DIALOG_*, in English
-    L.DIALOG_*_EN when Fusion does not run in Czech)."""
-    labels, choices, groups, ver = dialog_texts(L)
-    inputs.addTextBoxCommandInput("verze", ver, version, 1, True)
+    """Settings window (English only): one input per parameter, filled with vals (L.DIALOG_*)."""
+    inputs.addTextBoxCommandInput("verze", "Version", version, 1, True)
     for gi, (title, expanded, keys) in enumerate(L.dialog_groups()):
-        grp = inputs.addGroupCommandInput(f"skupina{gi}", groups.get(title, title))
+        grp = inputs.addGroupCommandInput(f"skupina{gi}", title)
         grp.isExpanded = expanded
         ch = grp.children
         for k in keys:
-            label = labels.get(k, k)
+            label = L.DIALOG_LABELS.get(k, k)
             unit_, comment = L.PARAMS[k][1], L.PARAMS[k][2]
             v = vals[k]
             if k in L.DIALOG_CHOICES:
                 inp = ch.addDropDownCommandInput(k, label, adsk.core.DropDownStyles.TextListDropDownStyle)
                 sel = choice_index(L, k, v)
-                for i, text in enumerate(choices[k]):
+                for i, text in enumerate(L.DIALOG_CHOICES[k]):
                     inp.listItems.add(text, i == sel, "")
             elif k in L.DIALOG_CHECKS:
                 inp = ch.addBoolValueInput(k, label, True, "", bool(int(round(v))))
@@ -833,14 +812,14 @@ class _Created(adsk.core.CommandCreatedEventHandler):
     def notify(self, args):
         try:
             cmd = args.command
-            cmd.okButtonText = "Vygenerovat" if ui_czech() else "Generate"
+            cmd.okButtonText = "Generate"
             cmd.setDialogInitialSize(420, 560)
             for h, ev in ((_Execute(), cmd.execute), (_Destroy(), cmd.destroy), (_Changed(), cmd.inputChanged)):
                 ev.add(h)
                 _handlers.append(h)
             add_dialog_inputs(cmd.commandInputs, read_params(_cmd["L"], _cmd["legacy"]), _cmd["L"], _cmd["version"])
         except Exception:
-            ui.messageBox("Chyba okna:\n{}".format(traceback.format_exc()))
+            ui.messageBox("Window error:\n{}".format(traceback.format_exc()))
 
 
 class _Changed(adsk.core.InputChangedEventHandler):
@@ -848,7 +827,7 @@ class _Changed(adsk.core.InputChangedEventHandler):
         try:
             update_limits(args.input.parentCommand.commandInputs, _cmd["L"])
         except Exception:
-            ui.messageBox("Chyba okna:\n{}".format(traceback.format_exc()))
+            ui.messageBox("Window error:\n{}".format(traceback.format_exc()))
 
 
 class _Execute(adsk.core.CommandEventHandler):
@@ -856,7 +835,7 @@ class _Execute(adsk.core.CommandEventHandler):
         try:
             _cmd["vals"] = dialog_values(args.command.commandInputs, _cmd["L"])
         except Exception:
-            ui.messageBox("Chyba okna:\n{}".format(traceback.format_exc()))
+            ui.messageBox("Window error:\n{}".format(traceback.format_exc()))
 
 
 class _Destroy(adsk.core.CommandEventHandler):

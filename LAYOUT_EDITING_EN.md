@@ -6,11 +6,11 @@ The file `fusion/CyberBrickRemote/layout.py` sets the default board assembly. On
 
 ## When a change in layout.py takes effect
 
-Usual assembly changes are made in the **window** the script opens when it starts (Sestava = assembly, Výroba = manufacturing, Rozměry a tvar = dimensions and shape). The window is prefilled with the values of the **active design**; it uses the values from `layout.py` only for a parameter that is not in the design yet (for example in an empty design).
+Usual assembly changes are made in the **window** the script opens when it starts (Assembly, Manufacturing, Dimensions and shape; the window is in English only). The window is prefilled with the values of the **active design**; it uses the values from `layout.py` only for a parameter that is not in the design yet (for example in an empty design).
 
-- **Changing the assembly:** leave `layout.py` alone, run the script in Fusion (with the generated design active), change the values in the window, Vygenerovat (Generate).
+- **Changing the assembly:** leave `layout.py` alone, run the script in Fusion (with the generated design active), change the values in the window, Generate.
 - **Different defaults for good:** change `layout.py`, open a new empty design in Fusion (File > New Design) and run the script; the window offers the new defaults.
-- **Window labels** (names, list texts, groups) are in `layout.py` in `DIALOG_LABELS`, `DIALOG_CHOICES` and `DIALOG_GROUPS`. They are in Czech.
+- **Window labels** (names, list texts, groups) are in `layout.py` in `DIALOG_LABELS`, `DIALOG_CHOICES` and `DIALOG_GROUPS`, the descriptions shown on hover in `PARAMS`; all in English.
 
 ## PARAMS
 
@@ -24,7 +24,7 @@ Change only the **default value** (the first number). Do not change the name or 
 
 Values without a unit are whole numbers (counts and choices); values with `"mm"` are millimetres with a decimal point (`2.2`, not `2,2`).
 
-### Sestava (assembly)
+### Assembly
 
 | Parameter | Meaning | Values |
 |---|---|---|
@@ -48,7 +48,7 @@ Examples:
 | two AAA boxes, no switch | BatteryLeft 2, BatteryRight 2 |
 | smaller board, 3 x 2 slots | SlotColumns 3, SlotRows 2 |
 
-### Výroba (manufacturing, from the test print)
+### Manufacturing (from the test print)
 
 | Parameter | When to change |
 |---|---|
@@ -99,7 +99,7 @@ python scripts/check_thin_top.py
 
 1. `preview_layout.py` draws the assemblies to `previews/rozlozeni.png`. For your own assembly add a line to `CONFIGS` in that script, e.g. `("My assembly", {"SlotColumns": 3, "BatteryRight": 0}),`.
 2. `check_thin_top.py` must report 0 thin spots.
-3. Then Fusion (run the script, Vygenerovat in the window), export the STL and check:
+3. Then Fusion (run the script, Generate in the window), export the STL and check:
 
 ```powershell
 python scripts/check_stl.py

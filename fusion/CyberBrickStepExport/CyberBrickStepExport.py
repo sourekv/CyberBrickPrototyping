@@ -50,10 +50,10 @@ def run(context):
             finally:
                 doc.close(False)
             adsk.doEvents()
-        msg = f"STEP ulozeny jako STL do {OUT}:\n{', '.join(done)}"
+        msg = f"STEP saved as STL to {OUT}:\n{', '.join(done)}"
         if failed:
-            msg += "\n\nNepovedlo se:\n" + "\n".join(failed)
-        msg += "\n\nDalsi krok: python scripts/align_step.py"
+            msg += "\n\nFailed:\n" + "\n".join(failed)
+        msg += "\n\nNext step: python scripts/align_step.py"
         ui.messageBox(msg)
     except Exception:
-        ui.messageBox("Chyba:\n{}".format(traceback.format_exc()))
+        ui.messageBox("Error:\n{}".format(traceback.format_exc()))

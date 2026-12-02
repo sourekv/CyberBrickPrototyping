@@ -26,37 +26,37 @@ from cb_geometry import (BATTERY_CODES, bed_size, bottom_channel, defaults_of, d
                          outline, slot_rect_local, strap_on, top_channel)
 
 PARAMS = {        # name: (default, unit, comment)
-    "SlotColumns": (4, "", "Pocet sloupcu pozic"),
-    "SlotRows": (3, "", "Pocet rad pozic"),
-    "SwitchCount": (1, "", "Pocet vypinacu XA007 vedle kazde baterie 14500 (box AAA ma vypinac vestaveny)"),
-    "BatteryLeft": (1, "", "Baterie vlevo: 0 = zadna, 1 = 14500 7,4 V PC003 (s vypinacem XA007), 2 = box 3x AAA XA012 (vypinac vestaveny); je-li vyplnena jen jedna strana, baterie je uprostred"),
-    "BatteryRight": (2, "", "Baterie vpravo (zrcadlove): 0 = zadna, 1 = 14500 7,4 V PC003 (s vypinacem XA007), 2 = box 3x AAA XA012 (vypinac vestaveny)"),
-    "BoardThickness": (10.0, "mm", "Tloustka desky"),
-    "FloorThickness": (1.2, "mm", "Nejmensi tloustka dna pod dutinami a baterii"),
-    "PcbRecess": (1.6, "mm", "Hloubka luzka pro desku plosneho spoje (1,6 = zarovnano s povrchem)"),
-    "Clearance": (0.3, "mm", "Vule kolem desek plosnych spoju a baterie"),
-    "BedRound": (3.0, "mm", "Zaobleni vnejsich rohu luzek pozic a vypinacu; kde je roh desky plosneho spoje blizko, zmensi se samo (0 = ostre)"),
-    "PowerRowGap": (20.0, "mm", "Mezera mezi luzky baterii a vypinacu a spodni radou pozic: sachta na napajeci kabely a konektory pres celou sirku mrizky (stena k luzkum zustava)"),
-    "CableGap": (4.5, "mm", "Mezera pod deskami modulu v pozicich pro kabel vedeny horem: bloky s dirami jsou zvysene az k desce modulu, kabel vede pod modulem podelne dutinou (0 = desky v luzku jako drive)"),
-    "Ledge": (1.2, "mm", "Okraj lozka, na kterem lezi deska plosneho spoje nad dutinou"),
-    "BossDiameter": (6.0, "mm", "Prumer sloupku pod montazni dirou (v pozici se zmensi, kde by zasahl do vyvodu)"),
-    "ScrewHoleDiameter": (2.2, "mm", "Prumer diry pro sroub M2,5 (rezani zavitu do plastu)"),
-    "ScrewHoleDepth": (6.0, "mm", "Hloubka diry pro sroub"),
-    "CavityMargin": (0.6, "mm", "Rezerva pod vyvody v dutine"),
-    "ModuleGap": (7.0, "mm", "Mezera mezi pozicemi a luzky (vede v ni kanal pro kabely)"),
-    "Passages": (1, "", "1 = kanaly pro kabely pres cele mezery mezi pozicemi, dutiny do nich otevrene"),
-    "ChannelWidth": (4.0, "mm", "Kanal pod mrizkou: stena k luzkum baterie a vypinace je (ModuleGap - ChannelWidth) / 2"),
-    "EdgeMargin": (5.0, "mm", "Okraj desky kolem pozic a luzek"),
-    "RectOutline": (1, "", "Obrys desky: 1 = obdelnik, 0 = obalka prvku se zkosenymi rohy"),
-    "EdgeChamfer": (1.0, "mm", "Zkoseni horni a spodni obvodove hrany desky (0 = bez zkoseni)"),
-    "ShowModules": (1, "", "Ukazka osazeni: 0 = jen deska, 1 = zjednodusene meshe (rychle), 2 = telesa ze STEP (presne, na kontrolu kolizi)"),
-    "Strap": (1, "", "1 = pasek se suchym zipem pres baterii: dva otvory vedle luzka a drazka zespodu"),
-    "StrapWidth": (14.0, "mm", "Sirka pasku se suchym zipem (otvor je o 1 mm delsi)"),
-    "StrapSlot": (2.0, "mm", "Sirka otvoru pro pasek"),
-    "StrapDepth": (1.5, "mm", "Hloubka drazky pro pasek na spodku desky (o tolik vys lezi baterie)"),
-    "BatteryChamfer": (1.0, "mm", "Zkoseni horni hrany luzka baterie a otvoru pro pasek (0 = bez)"),
-    "StrapRound": (0.8, "mm", "Zaobleni hrany, pres kterou se pasek ohyba do drazky (0 = bez)"),
-    "TestPiece": (1, "", "Zkusebni dily vedle desky: 0 = zadne, 1 = samostatny dil na kazdou soucast pouzitou na desce, 2 = vsechny dily (pozice, vypinac, baterie 14500, box AAA) i kdyz nejsou na desce"),
+    "SlotColumns": (4, "", "Number of slot columns"),
+    "SlotRows": (3, "", "Number of slot rows"),
+    "SwitchCount": (1, "", "Number of XA007 switches next to each 14500 battery (the AAA box has a built-in switch)"),
+    "BatteryLeft": (1, "", "Battery on the left: 0 = none, 1 = 14500 7.4 V PC003 (with XA007 switch), 2 = 3x AAA box XA012 (built-in switch); with only one side filled, the battery is in the middle"),
+    "BatteryRight": (2, "", "Battery on the right (mirrored): 0 = none, 1 = 14500 7.4 V PC003 (with XA007 switch), 2 = 3x AAA box XA012 (built-in switch)"),
+    "BoardThickness": (10.0, "mm", "Board thickness"),
+    "FloorThickness": (1.2, "mm", "Minimum floor thickness below the cavities and the battery"),
+    "PcbRecess": (1.6, "mm", "Depth of the PCB recess (1.6 = flush with the top)"),
+    "Clearance": (0.3, "mm", "Clearance around the PCBs and the battery"),
+    "BedRound": (3.0, "mm", "Rounding of the outer corners of the slot and switch recesses; smaller by itself where a PCB corner is close (0 = sharp)"),
+    "PowerRowGap": (20.0, "mm", "Gap between the battery and switch beds and the bottom slot row: a shaft for the power cables and connectors across the whole grid (the wall to the beds stays)"),
+    "CableGap": (4.5, "mm", "Gap below the module PCBs in the slots for a cable run on top: the blocks with the holes rise up to the module PCB, the cable runs below the module along the cavity (0 = PCBs in the recess as before)"),
+    "Ledge": (1.2, "mm", "Ledge of the recess that carries the PCB above the cavity"),
+    "BossDiameter": (6.0, "mm", "Diameter of the boss below a mounting hole (smaller in a slot where it would hit the pins)"),
+    "ScrewHoleDiameter": (2.2, "mm", "Hole diameter for an M2.5 screw (thread cut into the plastic)"),
+    "ScrewHoleDepth": (6.0, "mm", "Screw hole depth"),
+    "CavityMargin": (0.6, "mm", "Margin below the pins in the cavity"),
+    "ModuleGap": (7.0, "mm", "Gap between the slots and beds (the cable channel runs in it)"),
+    "Passages": (1, "", "1 = cable channels across the whole gaps between the slots, the cavities open into them"),
+    "ChannelWidth": (4.0, "mm", "Channel below the grid: the wall to the battery and switch beds is (ModuleGap - ChannelWidth) / 2"),
+    "EdgeMargin": (5.0, "mm", "Board margin around the slots and beds"),
+    "RectOutline": (1, "", "Board outline: 1 = rectangle, 0 = hull of the parts with chamfered corners"),
+    "EdgeChamfer": (1.0, "mm", "Chamfer of the top and bottom outer edge of the board (0 = none)"),
+    "ShowModules": (1, "", "Sample fitting: 0 = board only, 1 = simplified meshes (fast), 2 = bodies from STEP (exact, for checking collisions)"),
+    "Strap": (1, "", "1 = velcro strap over the battery: two slots next to the bed and a groove on the bottom"),
+    "StrapWidth": (14.0, "mm", "Width of the velcro strap (the slot is 1 mm longer)"),
+    "StrapSlot": (2.0, "mm", "Strap slot width"),
+    "StrapDepth": (1.5, "mm", "Depth of the strap groove on the bottom of the board (the battery lies this much higher)"),
+    "BatteryChamfer": (1.0, "mm", "Chamfer of the top edge of the battery bed and the strap slots (0 = none)"),
+    "StrapRound": (0.8, "mm", "Rounding of the edge where the strap bends into the groove (0 = none)"),
+    "TestPiece": (1, "", "Test pieces next to the board: 0 = none, 1 = one piece for each part used on the board, 2 = all pieces (slot, switch, 14500 battery, AAA box) even when not on the board"),
 }
 
 
@@ -75,33 +75,8 @@ PREVIEW = ["J2", "TX", "TX", "J2",
 # settings window shown when the script starts (CyberBrickRemote.py): label of each parameter,
 # texts of the drop-down lists (value = position in the list) and the groups; every parameter
 # not named in DIALOG_GROUPS goes to the last, collapsed group
+# texts of the settings window (English only, 2026-12-02)
 DIALOG_LABELS = {
-    "SlotColumns": "Sloupce pozic", "SlotRows": "Řady pozic",
-    "BatteryLeft": "Baterie vlevo", "BatteryRight": "Baterie vpravo",
-    "SwitchCount": "Vypínače u baterie 14500", "ShowModules": "Ukázka osazení",
-    "TestPiece": "Zkušební díly", "ScrewHoleDiameter": "Díra pro šroub M2,5",
-    "ScrewHoleDepth": "Hloubka díry pro šroub", "Clearance": "Vůle kolem desek",
-    "StrapWidth": "Šířka pásku", "StrapSlot": "Šířka otvoru pro pásek",
-    "StrapDepth": "Hloubka drážky pro pásek", "Strap": "Pásek přes baterii",
-    "BatteryChamfer": "Zkosení lůžka baterie", "StrapRound": "Zaoblení hrany pro pásek",
-    "EdgeChamfer": "Zkosení obvodu desky", "BedRound": "Zaoblení rohů lůžek",
-    "BoardThickness": "Tloušťka desky", "FloorThickness": "Nejmenší tloušťka dna",
-    "PcbRecess": "Hloubka lůžka desky modulu", "Ledge": "Okraj pod deskou modulu",
-    "BossDiameter": "Průměr sloupku pod dírou", "CableGap": "Mezera pro kabel pod moduly",
-    "PowerRowGap": "Mezera nad bateriemi a vypínači", "CavityMargin": "Rezerva pod vývody",
-    "ModuleGap": "Mezera mezi pozicemi", "Passages": "Kanály pro kabely",
-    "ChannelWidth": "Šířka kanálu pod mřížkou", "EdgeMargin": "Okraj desky",
-    "RectOutline": "Obdélníkový obrys desky",
-}
-BATTERY_CHOICES = ["žádná", "14500 7,4 V (s vypínačem)", "box 3x AAA (vypínač vestavěný)"]
-DIALOG_CHOICES = {
-    "BatteryLeft": BATTERY_CHOICES,
-    "BatteryRight": BATTERY_CHOICES,
-    "ShowModules": ["ne, jen deska", "zjednodušené meshe (rychlé)", "tělesa ze STEP (přesné)"],
-    "TestPiece": ["žádné", "díly použité na desce", "všechny díly (i box AAA, 14500, vypínač)"],
-}
-# English texts of the settings window (used when Fusion runs in another language than Czech)
-DIALOG_LABELS_EN = {
     "SlotColumns": "Slot columns", "SlotRows": "Slot rows",
     "BatteryLeft": "Battery left", "BatteryRight": "Battery right",
     "SwitchCount": "Switches with a 14500 battery", "ShowModules": "Sample fitting",
@@ -119,24 +94,22 @@ DIALOG_LABELS_EN = {
     "ChannelWidth": "Channel width under the grid", "EdgeMargin": "Board margin",
     "RectOutline": "Rectangular board outline",
 }
-BATTERY_CHOICES_EN = ["none", "14500 7.4 V (with switch)", "3x AAA box (built-in switch)"]
-DIALOG_CHOICES_EN = {
-    "BatteryLeft": BATTERY_CHOICES_EN,
-    "BatteryRight": BATTERY_CHOICES_EN,
+BATTERY_CHOICES = ["none", "14500 7.4 V (with switch)", "3x AAA box (built-in switch)"]
+DIALOG_CHOICES = {
+    "BatteryLeft": BATTERY_CHOICES,
+    "BatteryRight": BATTERY_CHOICES,
     "ShowModules": ["no, board only", "simplified meshes (fast)", "STEP bodies (exact)"],
     "TestPiece": ["none", "parts used on the board", "all parts (also AAA box, 14500, switch)"],
 }
-DIALOG_GROUPS_EN = {"Sestava": "Assembly", "Výroba (podle zkušebního tisku)": "Manufacturing (from the test print)",
-                    "Rozměry a tvar (měnit jen výjimečně)": "Dimensions and shape (change only rarely)"}
 DIALOG_CHECKS = ["Strap", "Passages", "RectOutline"]       # 0 / 1
 DIALOG_LIMITS = {"SlotColumns": (0, 10), "SlotRows": (0, 10), "SwitchCount": (0, 3)}
 DIALOG_GROUPS = [
-    ("Sestava", True, ["SlotColumns", "SlotRows", "BatteryLeft", "BatteryRight", "SwitchCount",
+    ("Assembly", True, ["SlotColumns", "SlotRows", "BatteryLeft", "BatteryRight", "SwitchCount",
                        "PowerRowGap", "CableGap", "ShowModules", "TestPiece"]),
-    ("Výroba (podle zkušebního tisku)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
+    ("Manufacturing (from the test print)", False, ["ScrewHoleDiameter", "Clearance", "StrapWidth", "StrapSlot",
                                                 "StrapDepth", "BatteryChamfer", "EdgeChamfer", "BedRound",
                                                 "StrapRound"]),
-    ("Rozměry a tvar (měnit jen výjimečně)", False, []),
+    ("Dimensions and shape (change only rarely)", False, []),
 ]
 
 
@@ -236,7 +209,7 @@ def layout(mods, slot, p, test=None):
                 cy = y + r * (sh_ + gap) - sy0
                 placed.append({"code": "SLOT", "x": cx, "y": cy, "index": r * cols + c})
     if not placed:
-        raise ValueError("Neni co rozmistit - vsechny pocty jsou 0.")
+        raise ValueError("Nothing to place - all counts are 0.")
     rects = [item_rect(q, mods, slot, p) for q in placed]
     extra = [r for r in (top_channel(placed, mods, slot, p), bottom_channel(placed, mods, slot, p)) if r]
     rects += extra
