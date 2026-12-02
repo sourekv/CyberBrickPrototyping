@@ -115,7 +115,7 @@ CONFIGS = [
     ("Vychozi: 14500, ozvucnice 30 ml stoji, 3 serva, 2 motory nastojato, 2 LED huby", {}),
     ("4 LED u hubu", {"LedsPerHub": 4}),
     ("Box AAA, ozvucnice 15 ml, bez motoru", {"Battery": 2, "SpeakerBox": 15, "Motors": 0}),
-    ("Bez zvukoveho modulu: 3 serva, 2 motory, 2 LED huby", {"SoundModules": 0, "Servos": 3}),
+    ("Bez zvukoveho modulu: 4 serva, 2 motory, 2 LED huby", {"SoundModules": 0, "Servos": 4}),
     ("Nejvic: 2 prijimace, 2 zvukove moduly, 2x 14500, 6 serv",
      {"Receivers": 2, "SoundModules": 2, "Battery": 1, "Battery2": 1, "Servos": 6}),
 ]

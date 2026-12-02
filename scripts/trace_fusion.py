@@ -92,8 +92,8 @@ CONFIGS = {
     ],
     "receiver": [
         ("vychozi", {}),
-        ("bez zvukoveho modulu, 3 serva, bez zkusebnich dilu, zkusebni kotouce",
-         {"SoundModules": 0, "Servos": 3, "TestPiece": 0, "DiscHoleTest": 1}),
+        ("bez zvukoveho modulu, 4 serva, bez zkusebnich dilu, zkusebni kotouce",
+         {"SoundModules": 0, "Servos": 4, "TestPiece": 0, "DiscHoleTest": 1}),
         ("2 prijimace, 2 zvukove moduly, 2x 14500, 6 serv",
          {"Receivers": 2, "SoundModules": 2, "Battery": 1, "Battery2": 1, "Servos": 6}),
         ("14500 a AAA, 2 prijimace bez zvuku, 5 serv",

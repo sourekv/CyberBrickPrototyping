@@ -127,7 +127,7 @@ Nový skript `fusion/CyberBrickReceiver` s vlastním `layout.py` (PARAMS, PREVIE
 | SoundModules | 1 | počet zvukových modulů 0 až 2, nejvýš jeden na přijímač, každý vedle svého přijímače; 0 = bez zvukového modulu a ozvučnice (rozhodnuto 1. 12. 2026, od 2. 12. 2026 nejvýš 2) |
 | SpeakerBox | 30 | ozvučnice: 30 ml, 15 ml, 0 = jen reproduktor bez ozvučnice; jen se zvukovým modulem |
 | Battery, Battery2 | 1, 0 | až dvě baterie v řadě napájení (od 2. 12. 2026), každá 0 žádná (napájení z USB), 1 = 14500 s vlastním vypínačem, 2 = box AAA; dvě 14500 mají dva vypínače |
-| Servos | 3 | počet serv: až 3 na každý přijímač (S1 až S3, S4 zůstává pro zvukový modul), tedy 1 až 6; pro každý přijímač jedna řada serv (od 2. 12. 2026, dřív až 4 bez zvukového modulu); okno nastavení vrátí víc serv na 3 na přijímač |
+| Servos | 3 | počet serv 1 až 6: přijímač bez zvukového modulu bere 4 serva, se zvukovým modulem 3 (S4 bere zvukový modul), na desce nejvýš 6 (od 2. 12. 2026); pro každý přijímač jedna řada serv, serva se rozdělí rovnoměrně; okno nastavení vrátí víc serv na to, co přijímače vezmou |
 | Motors | 2 | počet motorů 030 v držácích (M1, M2) |
 | LedHubs | 2 | počet LED hubů s RGB LED |
 | BoardThickness, RimHeight, RimWidth | 3, 6, 2,4 mm | tenká základní deska s okrajem nahoře; držáky z ní vystupují |

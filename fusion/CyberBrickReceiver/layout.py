@@ -38,8 +38,9 @@ Rows front (near the user) to back:
      (SoundModules, 0 = none), each next to its own receiver: the shield of the sound module (SND)
      and the speaker box (BOX) to the right;
   3. motors 030 (Motors), LED hubs (LedHubs) each with its LEDs (LedsPerHub);
-  4. servos 9g (Servos): up to 3 per receiver (2026-12-02), so up to 6; one row of servos per
-     receiver.
+  4. servos 9g (Servos): a receiver has S1..S4, a sound module takes S4 of its receiver, so 4 per
+     receiver without and 3 with a sound module, at most 6 on the board (2026-12-02); one row of
+     servos per receiver, the servos shared out evenly.
 Each row is centred; the board is the bounding rectangle grown by EdgeMargin.
 
 What to edit here: PARAMS (defaults of a new design).
@@ -57,7 +58,7 @@ PARAMS = {        # name: (default, unit, comment)
     "SpeakerBox": (30, "ml", "Ozvucnice: 30 nebo 15 ml, 0 = jen reproduktor bez ozvucnice"),
     "Battery": (1, "", "Napajeni, prvni baterie: 0 = zadna (z USB), 1 = 14500 7,4 V PC003 s vlastnim vypinacem XA007, 2 = box 3x AAA XA012"),
     "Battery2": (0, "", "Druha baterie: 0 = zadna, 1 = 14500 s vlastnim vypinacem XA007, 2 = box 3x AAA"),
-    "Servos": (3, "", "Pocet serv 9g: az 3 na kazdy prijimac (1 az 6), rada serv pro kazdy prijimac"),
+    "Servos": (3, "", "Pocet serv 9g, 1 az 6: prijimac bere 4 serva, se zvukovym modulem 3 (S4 bere zvukovy modul); rada serv pro kazdy prijimac"),
     "Motors": (2, "", "Pocet motoru 030 v drzacich (M1, M2)"),
     "LedHubs": (2, "", "Pocet LED hubu XA006"),
     "LedsPerHub": (1, "", "Pocet RGBW LED KB003 u kazdeho hubu (1 az 4)"),
@@ -179,11 +180,11 @@ DIALOG_GROUPS = [
 
 
 def dialog_limits(vals):
-    """Limits that depend on other values: a sound module only next to a receiver, up to 3 servos
-    per receiver (servo_count). The window moves a value outside back (the spinner itself keeps
+    """Limits that depend on other values: a sound module only next to a receiver, the servos the
+    receivers can take (servo_slots). The window moves a value outside back (the spinner itself keeps
     DIALOG_LIMITS)."""
     r = receivers(dict(vals, SoundModules=0))
-    return {"SoundModules": (0, r), "Servos": (1, SERVOS_PER_RECEIVER * r)}
+    return {"SoundModules": (0, r), "Servos": (1, min(MAX_SERVOS, sum(servo_slots(vals))))}
 
 
 def dialog_groups():
@@ -234,12 +235,30 @@ def _n(p, k):
     return max(0, int(round(p.get(k, 0))))
 
 
-SERVOS_PER_RECEIVER = 3     # S1..S3 of each receiver (S4 stays free for a sound module; 2026-12-02)
+MAX_SERVOS = 6              # on the whole board (2026-12-02)
+
+
+def servo_slots(p):
+    """Servos each receiver can take: S1..S4, a sound module takes S4 of its receiver, so 4 without
+    and 3 with a sound module (the sound modules sit next to the first receivers)."""
+    return [3 if i < sound_modules(p) else 4 for i in range(receivers(p))]
 
 
 def servo_count(p):
-    """Servos on the board: up to 3 per receiver (1 to 6)."""
-    return max(1, min(SERVOS_PER_RECEIVER * receivers(p), _n(p, "Servos")))
+    """Servos on the board: 1 to what the receivers can take, at most 6."""
+    return max(1, min(MAX_SERVOS, sum(servo_slots(p)), _n(p, "Servos")))
+
+
+def servo_split(p):
+    """Servos of each receiver: the servos shared out evenly, each receiver within its slots."""
+    slots = servo_slots(p)
+    out = [0] * len(slots)
+    n = servo_count(p)
+    while n > 0:
+        i = min((k for k in range(len(slots)) if out[k] < slots[k]), key=lambda k: out[k])
+        out[i] += 1
+        n -= 1
+    return out
 
 
 def receivers(p):
@@ -602,11 +621,11 @@ def rows(mods, p):
         r.append((f"LEDG{min(4, max(1, _n(p, 'LedsPerHub')))}", "LED", False))
     if r:
         out.append(r)
-    n = servo_count(p)                         # one row of up to 3 servos per receiver
-    for k in range(0, n, SERVOS_PER_RECEIVER):
-        rx = k // SERVOS_PER_RECEIVER + 1
-        out.append([("SRV", f"S{i - k + 1}" + (f" (prijimac {rx})" if receivers(p) > 1 else ""), False)
-                    for i in range(k, min(n, k + SERVOS_PER_RECEIVER))])
+    split = servo_split(p)                     # one row of servos per receiver
+    for rx, k in enumerate(split, 1):
+        if k:
+            out.append([("SRV", f"S{i + 1}" + (f" (prijimac {rx})" if len(split) > 1 else ""), False)
+                        for i in range(k)])
     return out
 
 
