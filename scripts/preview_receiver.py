@@ -56,7 +56,8 @@ def draw(ax, title, over):
         code, x, y, w, h = q["code"], q["x"], q["y"], q["w"], q["h"]
         col = COLORS.get(code, "k")
         hd = L.holders(q, mods, p)
-        for s, z0, z1, *_ in hd["join"]:
+        joins = list(hd["join"]) + ([(("path", hd["tray"][0]),) + hd["tray"][1:]] if "tray" in hd else [])
+        for s, z0, z1, *_ in joins:
             ax.add_patch(shape_patch(s, color="#e0a800", alpha=0.75, lw=0))
         for s, z0, z1 in hd["cut"]:
             through = z0 <= 0.0 and z1 >= H          # strap slot through the plate

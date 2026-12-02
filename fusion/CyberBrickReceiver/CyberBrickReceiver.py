@@ -93,6 +93,24 @@ def holder_features(comp, body, mods, placed, p, warn):
             draw(sk, s)
         sk.done()
         F.extrude(comp, sk.profiles(), z1 - z0, F.JOIN, body, f"Drzaky_{i + 1}")
+    # battery and switch tray blocks like the battery test piece of the remote: rounded corners; the
+    # battery tray also has the top outer edge chamfered, the switch tray not (a body of its own,
+    # chamfered, then joined to the board)
+    for i, h in enumerate(hs):
+        if "tray" in h:
+            path, z0, z1 = h["tray"]
+            tag = "Vanicka_vypinace" if "switch" in h else "Vanicka_baterie"
+            sk = F.Sk(comp, z0, f"{tag}_{i + 1}")
+            sk.path(path)
+            sk.done()
+            ext = F.extrude(comp, sk.profiles(), z1 - z0, F.NEW, name=f"{tag}_{i + 1}")
+            if "battery" in h:
+                F.chamfer_top_outline(comp, ext, p.get("EdgeChamfer", 0.0), z1 - z0, f"Zkoseni_vanicky_{i + 1}", warn)
+            tc = adsk.core.ObjectCollection.create()
+            tc.add(ext.bodies.item(0))
+            ci = comp.features.combineFeatures.createInput(body, tc)
+            ci.operation = F.JOIN
+            comp.features.combineFeatures.add(ci).name = f"{tag}_{i + 1}_k_desce"
     # battery tray: the bed of the remote as it is, the board thickness = top of the tray
     for q, h in zip(placed, hs):
         if "battery" in h:

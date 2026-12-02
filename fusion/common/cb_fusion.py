@@ -327,6 +327,31 @@ def chamfer_outline(comp, base, p, warn):
     feats.add(inp).name = "Zkoseni_obvodu"
 
 
+def chamfer_top_outline(comp, ext, d, height, name, warn):
+    """Equal distance chamfer d mm of the outer top edges of a block just extruded (ext), like the
+    top edge of the board (chamfer_outline)."""
+    if d <= 0 or ext is None:
+        return
+    if d >= height:
+        warn.append(f"{name}: zkoseni {d:g} mm je moc velke pro blok {height:g} mm, vynechano")
+        return
+    edges = adsk.core.ObjectCollection.create()
+    for face in ext.endFaces:
+        for loop in face.loops:
+            if loop.isOuter:
+                for e in loop.edges:
+                    edges.add(e)
+    feats = comp.features.chamferFeatures
+    dist = adsk.core.ValueInput.createByReal(d * K)
+    try:
+        inp = feats.createInput2()
+        inp.chamferEdgeSets.addEqualDistanceChamferEdgeSet(edges, dist, True)
+    except AttributeError:                       # older API
+        inp = feats.createInput(edges, True)
+        inp.setToEqualDistance(dist)
+    feats.add(inp).name = name
+
+
 def strap_fillet(comp, body, bed, groove, p, warn):
     """Round the edges where the strap bends from the slot into the groove: the straight edges at
     the groove ceiling along the inner edges of the slots (bed[1] and bed[3])."""

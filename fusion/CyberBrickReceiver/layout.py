@@ -316,6 +316,20 @@ def rot(dx, dy, turn):
     return (dy, -dx) if turn else (dx, dy)
 
 
+def tray_path(rect, r):
+    """Rectangle with all corners rounded by r as a path for Sk.path (battery and switch trays)."""
+    x0, y0, x1, y1 = rect
+    r = max(0.0, min(r, (x1 - x0) / 2 - 0.01, (y1 - y0) / 2 - 0.01))
+    if r < 0.1:
+        return [("line", (x0, y0), (x1, y0)), ("line", (x1, y0), (x1, y1)),
+                ("line", (x1, y1), (x0, y1)), ("line", (x0, y1), (x0, y0))]
+    k = r * (1 - math.sqrt(0.5))
+    return [("line", (x0 + r, y0), (x1 - r, y0)), ("arc", (x1 - r, y0), (x1 - k, y0 + k), (x1, y0 + r)),
+            ("line", (x1, y0 + r), (x1, y1 - r)), ("arc", (x1, y1 - r), (x1 - k, y1 - k), (x1 - r, y1)),
+            ("line", (x1 - r, y1), (x0 + r, y1)), ("arc", (x0 + r, y1), (x0 + k, y1 - k), (x0, y1 - r)),
+            ("line", (x0, y1 - r), (x0, y0 + r)), ("arc", (x0, y0 + r), (x0 + k, y0 + k), (x0 + r, y0))]
+
+
 def holders(q, mods, p):
     """Everything printed for one placed item, standing on the plate (Z = BoardThickness):
     {"join": [(shape, z0, z1[, sketch tag])], "cut": [(shape, z0, z1)], "holes": [(x, y, z_top, d)],
@@ -352,16 +366,20 @@ def holders(q, mods, p):
     elif code == "SW":
         # the tray of the remote: a block as high as the remote board, the recess, cavity and screw
         # hole are cut by cb_fusion.switch_beds (out["switch"] = top of the tray)
+        # shaped like the battery tray (2026-12-02): corners rounded by the wall, no chamfer
         top = max(H, p["TrayHeight"])
-        J.append((("rect", x0 - wall, y0 - wall, x1 + wall, y1 + wall), H, top))
+        out["tray"] = (tray_path((x0 - wall, y0 - wall, x1 + wall, y1 + wall), wall), H, top)
         out["switch"] = top
         out["seat"] = top - p["PcbRecess"]
     elif code in ("BAT", "AAA"):
         # the tray of the remote: a block as high as the remote board, the bed, slots, groove,
-        # chamfer and fillet are cut by cb_fusion.battery_beds (out["battery"] = top of the tray)
+        # chamfer and fillet are cut by cb_fusion.battery_beds (out["battery"] = top of the tray).
+        # Shaped like the battery test piece of the remote (2026-12-02): outer corners rounded by
+        # the wall (radius = margin there), the top outer edge chamfered by EdgeChamfer; the block is
+        # built on its own (out["tray"]) and joined to the board after the chamfer
         top = max(H, p["TrayHeight"])
         s = p["StrapSlot"] if strapped(code, p) else 0.0
-        J.append((("rect", x0 - wall, y0 - s - wall, x1 + wall, y1 + s + wall), H, top))
+        out["tray"] = (tray_path((x0 - wall, y0 - s - wall, x1 + wall, y1 + s + wall), wall), H, top)
         out["battery"] = top
         out["seat"] = battery_floor(p)
     elif code.startswith("BOX"):
