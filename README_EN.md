@@ -53,3 +53,9 @@ Third-party sources keep their own licences:
 - the sound module sources copied from `CyberBrickSound` (`resources/sound/`) stay under CERN-OHL-S-2.0.
 
 Hardware notice (CERN-OHL-S v2): The hardware design sources in `fusion/` describe Open Hardware and are licensed under the CERN-OHL-S v2. You may redistribute and modify them and make products using them under the terms of the CERN-OHL-S v2 (https://ohwr.org/cern_ohl_s_v2.txt). They are distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE. Please see the CERN-OHL-S v2 for applicable conditions.
+
+## AI Disclosure
+
+This project was developed with the assistance of AI tools (Anthropic's Claude), including help with code, documentation, and commit messages. All AI-generated output was reviewed and tested by the author, who remains responsible for the final result.
+
+The software is provided "as is", without warranty of any kind. Because parts of it were AI-assisted, it may contain errors or unexpected behavior. Test it carefully before relying on it.
