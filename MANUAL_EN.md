@@ -4,7 +4,7 @@
 
 A parametric remote control base board for Bambu Lab CyberBrick modules, built from identical slots. Inspired by the board by MalcTheOracle (`resources/PrototypingRemote_OneButtonRocker.3mf`).
 
-Names of the Fusion components, bodies, sketches and features are English since 2026-12-02 (for example `Remote_board`, `Test_piece_Slot`, `Sample_fitting`). Designs generated before keep their old Czech names until they are generated again. Since 2026-12-03 everything else in the project is English too (file names, code comments, script output, preview images); only the Czech documentation (`*_CZ.md`) stays Czech. The renamed files: `fusion/common/modules/modules.json` and `slot.json` (formerly `moduly.json` and `pozice.json`), the previews in `previews/` and the local meshes `MOT_standing.stl` and `SRV_horn_*.stl`; `scripts/rename_files_en.py` lists them all. Local meshes made before should be renamed by that script or made again by `scripts/prepare_previews.ps1`.
+Names of the Fusion components, bodies, sketches and features are English since 2026-12-02 (for example `Remote_board`, `Test_piece_Slot`, `Sample_fitting`). Designs generated before keep their old Czech names until they are generated again. Since 2026-12-03 everything else in the project is English too (file names, code comments, script output, preview images); only the Czech documentation (`*_CS.md`) stays Czech. The renamed files: `fusion/common/modules/modules.json` and `slot.json` (formerly `moduly.json` and `pozice.json`), the previews in `previews/` and the local meshes `MOT_standing.stl` and `SRV_horn_*.stl`; `scripts/rename_files_en.py` lists them all. Local meshes made before should be renamed by that script or made again by `scripts/prepare_previews.ps1`.
 
 ## How it works
 
