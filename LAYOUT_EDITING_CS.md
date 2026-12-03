@@ -62,7 +62,7 @@ Ostatní parametry (tloušťky, mezery, kanály) měnit jen výjimečně. Po zm�
 
 ## PREVIEW
 
-Seznam určuje jen **ukázku osazení** (komponenta `Ukazka_osazeni`, netiskne se). Na tvar desky vliv nemá, protože všechny pozice jsou stejné.
+Seznam určuje jen **ukázku osazení** (komponenta `Sample_fitting`, netiskne se). Na tvar desky vliv nemá, protože všechny pozice jsou stejné.
 
 ```
 PREVIEW = ["J2", "TX", "TX", "J2",

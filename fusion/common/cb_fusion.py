@@ -134,7 +134,7 @@ def battery_cradle(comp, body, q, m, p):
     x0, y0, x1, y1 = G.bed_rect(q, {q["code"]: m}, p)
     cy = q["y"]
     k = 0.7071067811865476
-    sk = SkYZ(comp, x0, "Luzko_baterie")
+    sk = SkYZ(comp, x0, "Battery_bed")
     wall_z = min(zc, top)
     sk.line((cy - yc - R, top), (cy - yc - R, wall_z))
     sk.arc((cy - yc - R, zc), (cy - yc - R * k, zc - R * k), (cy - yc, zc - R))
@@ -143,7 +143,7 @@ def battery_cradle(comp, body, q, m, p):
     sk.line((cy + yc + R, wall_z), (cy + yc + R, top))
     sk.line((cy + yc + R, top), (cy - yc - R, top))
     sk.done()
-    extrude(comp, sk.profiles(), x1 - x0, CUT, body, "Luzko_baterie")
+    extrude(comp, sk.profiles(), x1 - x0, CUT, body, "Battery_bed")
 
 
 def extrude(comp, profiles, depth, op, body=None, name=None):
@@ -172,23 +172,23 @@ def switch_beds(comp, body, mods, slot, items, p, warn):
     H = p["BoardThickness"]
     rec = p["PcbRecess"]
     z = H - rec
-    sk = Sk(comp, H, "Luzka_vypinacu")
+    sk = Sk(comp, H, "Switch_beds")
     for q in items:
         sk.path(G.bed_path(G.bed_rect(q, mods, p), G.item_radii(q, slot, p), p))
     sk.done()
-    extrude(comp, sk.profiles(), -rec, CUT, body, "Luzka_vypinacu")
+    extrude(comp, sk.profiles(), -rec, CUT, body, "Switch_beds")
 
     m = mods["SW"]
     depth, short = G.cavity_depth(m["below"], p)
     if short:
         warn.append(f"Switch: the cavity needs {m['below'] + p['CavityMargin']:.1f} mm, {depth:.1f} mm fits")
-    sk = Sk(comp, z, "Dutiny_vypinacu")
+    sk = Sk(comp, z, "Switch_cavities")
     for q in items:
         sk.path(G.flip_path(slot["switch_cavity"], q.get("flip")), q["x"], q["y"])   # flip: turned 180
     sk.done()
-    extrude(comp, sk.profiles(), -depth, CUT, body, "Dutiny_vypinacu")
+    extrude(comp, sk.profiles(), -depth, CUT, body, "Switch_cavities")
     holes = [(q["x"] + (-hx if q.get("flip") else hx), q["y"] + hy) for q in items for hx, hy, _ in m["holes"]]
-    screw_holes(comp, body, z, holes, p, "Diry_vypinacu")
+    screw_holes(comp, body, z, holes, p, "Switch_holes")
 
 
 def convex_vertical_edges(body, keep=None):
@@ -235,20 +235,20 @@ def raised_blocks(comp, body, slots, placed, mods, slot, z, ph, p, warn):
     top = z + ph
     rects = [G.item_rect(q, mods, slot, p) for q in slots]
     # the old blocks below the recess go, the new ones replace them
-    sk = Sk(comp, zf, "Bloky_pozic_puvodni")
+    sk = Sk(comp, zf, "Slot_blocks_old")
     for r in rects:
         sk.rect(*r)
     sk.done()
-    extrude(comp, sk.profiles(), z - zf, CUT, body, "Bloky_pozic_puvodni")
+    extrude(comp, sk.profiles(), z - zf, CUT, body, "Slot_blocks_old")
     tools = []
-    for name, z0, z1 in (("Bloky_pozic_spodek", zf, H), ("Bloky_pozic_vrsek", H, top)):
+    for name, z0, z1 in (("Slot_blocks_lower", zf, H), ("Slot_blocks_upper", H, top)):
         sk = Sk(comp, z0, name)
         for r in rects:
             sk.rect(*r)
         sk.done()
         f = extrude(comp, sk.profiles(), z1 - z0, NEW, None, name)
         tools.append([f.bodies.item(i) for i in range(f.bodies.count)])
-    sk = Sk(comp, zf, "Dutiny_v_blocich")
+    sk = Sk(comp, zf, "Block_cavities")
     for q in slots:
         sk.path(G.cavity_path_sharp(slot, G.slot_cavity_key(q, placed, p), p), q["x"], q["y"])
     sk.done()
@@ -257,7 +257,7 @@ def raised_blocks(comp, body, slots, placed, mods, slot, z, ph, p, warn):
     inp.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByReal((top - zf) * K)),
                          adsk.fusion.ExtentDirections.PositiveExtentDirection)
     inp.participantBodies = tools[0] + tools[1]
-    ext.add(inp).name = "Dutiny_v_blocich"
+    ext.add(inp).name = "Block_cavities"
     lower = [b for b in comp.bRepBodies if b.name != body.name and b.boundingBox.maxPoint.z < (H + 0.01) * K]
     upper = [b for b in comp.bRepBodies if b.name != body.name and b.boundingBox.minPoint.z > (H - 0.01) * K]
     rr = p.get("BedRound", 0.0)
@@ -278,7 +278,7 @@ def raised_blocks(comp, body, slots, placed, mods, slot, z, ph, p, warn):
                 feats = comp.features.filletFeatures
                 fi = feats.createInput()
                 fi.addConstantRadiusEdgeSet(edges, adsk.core.ValueInput.createByReal(rr * K), False)
-                feats.add(fi).name = "Zaobleni_bloku"
+                feats.add(fi).name = "Block_rounding"
             except Exception as ex:
                 warn.append(f"Rounding of the raised blocks failed ({ex}), the corners stay sharp")
     tc = adsk.core.ObjectCollection.create()
@@ -287,7 +287,7 @@ def raised_blocks(comp, body, slots, placed, mods, slot, z, ph, p, warn):
             tc.add(b)
     ci = comp.features.combineFeatures.createInput(body, tc)
     ci.operation = JOIN
-    comp.features.combineFeatures.add(ci).name = "Bloky_k_desce"
+    comp.features.combineFeatures.add(ci).name = "Blocks_to_board"
 
 
 def screw_holes(comp, body, z, holes, p, name):
@@ -324,7 +324,7 @@ def chamfer_outline(comp, base, p, warn):
     except AttributeError:                       # older API
         inp = feats.createInput(edges, True)
         inp.setToEqualDistance(dist)
-    feats.add(inp).name = "Zkoseni_obvodu"
+    feats.add(inp).name = "Edge_chamfer"
 
 
 def chamfer_top_outline(comp, ext, d, height, name, warn):
@@ -379,7 +379,7 @@ def strap_fillet(comp, body, bed, groove, p, warn):
         feats = comp.features.filletFeatures
         inp = feats.createInput()
         inp.addConstantRadiusEdgeSet(edges, adsk.core.ValueInput.createByReal(rr * K), False)
-        feats.add(inp).name = "Zaobleni_pasku"
+        feats.add(inp).name = "Strap_rounding"
     except Exception as ex:
         warn.append(f"Strap edge rounding failed ({ex}), left out")
 
@@ -419,7 +419,7 @@ def battery_chamfer(comp, body, region, p, warn):
         except AttributeError:
             inp = feats.createInput(edges, True)
             inp.setToEqualDistance(dist)
-        feats.add(inp).name = "Zkoseni_luzka_baterie"
+        feats.add(inp).name = "Battery_bed_chamfer"
     except Exception as ex:
         warn.append(f"Battery bed chamfer failed ({ex}), left out")
 
@@ -492,7 +492,7 @@ PREVIEW_COLOR = (235, 120, 20)    # orange, stands out against the grey board
 def preview_appearance(design, warn):
     """Own appearance for the sample fitting: a copy of a library plastic / paint with its colour
     set to PREVIEW_COLOR (made once per design)."""
-    name = "Ukazka_osazeni_barva"
+    name = "Sample_fitting_colour"
     a = design.appearances.itemByName(name)
     if a:
         return a
@@ -545,7 +545,7 @@ def load_modules(slot_file="pozice.json"):
 
 def board_body(comp, poly, p, warn, name):
     """Board of thickness BoardThickness with the outline poly, its outer edges chamfered."""
-    sk = Sk(comp, 0.0, "Obrys_desky")
+    sk = Sk(comp, 0.0, "Board_outline")
     sk.polygon(poly)
     sk.done()
     base = extrude(comp, sk.profiles(), p["BoardThickness"], NEW, name=name)
@@ -563,11 +563,11 @@ def slot_beds(comp, body, mods, slot, placed, p, warn):
     slots = [q for q in placed if q["code"] == "SLOT"]
     if not slots:
         return
-    sk = Sk(comp, H, "Pozice")
+    sk = Sk(comp, H, "Slot")
     for q in slots:
         sk.path(G.bed_path(G.item_rect(q, mods, slot, p), G.pocket_radii(q, placed, mods, slot, p), p))
     sk.done()
-    extrude(comp, sk.profiles(), -rec, CUT, body, "Pozice")
+    extrude(comp, sk.profiles(), -rec, CUT, body, "Slot")
 
     z = H - rec
     depth, short = G.cavity_depth(slot["below"], p)
@@ -576,16 +576,16 @@ def slot_beds(comp, body, mods, slot, placed, p, warn):
                     f"{depth:.1f} mm fits (increase BoardThickness)")
     # one continuous cavity per slot (lines and arcs from scripts/prepare_slot.py); the material
     # left around it is the ledge and the blocks with the screw holes
-    sk = Sk(comp, z, "Dutiny_pozic")
+    sk = Sk(comp, z, "Slot_cavities")
     for q in slots:
         sk.path(slot["cavity_paths"][G.slot_cavity_key(q, placed, p)], q["x"], q["y"])
     sk.done()
-    extrude(comp, sk.profiles(), -depth, CUT, body, "Dutiny_pozic")
+    extrude(comp, sk.profiles(), -depth, CUT, body, "Slot_cavities")
     ph = G.post_height(p)
     if ph > 0:
         raised_blocks(comp, body, slots, placed, mods, slot, z, ph, p, warn)
     screw_holes(comp, body, z + ph, [(q["x"] + x, q["y"] + y) for q in slots for x, y in slot["holes"]],
-                p, "Diry_pozic")
+                p, "Slot_holes")
 
 
 def battery_beds(comp, body, mods, placed, p, warn):
@@ -598,21 +598,21 @@ def battery_beds(comp, body, mods, placed, p, warn):
         if m.get("profile"):
             battery_cradle(comp, body, q, m, p)
         else:                                      # 3x AAA box: plain rectangular bed
-            sk = Sk(comp, H, "Luzko_baterie")
+            sk = Sk(comp, H, "Battery_bed")
             sk.rect(*G.bed_rect(q, mods, p))
             sk.done()
-            extrude(comp, sk.profiles(), -G.battery_depth(p), CUT, body, "Luzko_baterie")
+            extrude(comp, sk.profiles(), -G.battery_depth(p), CUT, body, "Battery_bed")
         slots_, groove = G.strap_rects(q, mods, p)
         if groove:
-            sk = Sk(comp, H, "Otvory_pasku")
+            sk = Sk(comp, H, "Strap_slots")
             for path in G.strap_slot_paths(slots_, p):
                 sk.path(path)
             sk.done()
-            extrude(comp, sk.profiles(), -H, CUT, body, "Otvory_pasku")
-            sk = Sk(comp, 0.0, "Drazka_pasku")
+            extrude(comp, sk.profiles(), -H, CUT, body, "Strap_slots")
+            sk = Sk(comp, 0.0, "Strap_groove")
             sk.path(G.strap_groove_path(groove, p))
             sk.done()
-            extrude(comp, sk.profiles(), p["StrapDepth"], CUT, body, "Drazka_pasku")
+            extrude(comp, sk.profiles(), p["StrapDepth"], CUT, body, "Strap_groove")
             strap_fillet(comp, body, (0, slots_[1][3], 0, slots_[0][1]), groove, p, warn)
         br = G.bed_rect(q, mods, p)
         if groove:
@@ -632,34 +632,34 @@ def cable_channels(comp, body, placed, mods, slot, p):
     # cut them away), so each sketch gets only rectangles that do not touch each other
     depth, _ = G.cavity_depth(slot["below"], p)
     for i, group in enumerate(G.disjoint_groups(pas)):
-        sk = Sk(comp, H, f"Kanaly_kabelu_{i + 1}")
+        sk = Sk(comp, H, f"Cable_channels_{i + 1}")
         for r in group:
             sk.path(G.cut_path(r, placed, mods, slot, p))     # channel ends rounded
         sk.done()
-        extrude(comp, sk.profiles(), -(rec + depth), CUT, body, f"Kanaly_kabelu_{i + 1}")
+        extrude(comp, sk.profiles(), -(rec + depth), CUT, body, f"Cable_channels_{i + 1}")
     # channel corners rounded only below the bed pockets: square again at the top
     squares = G.bed_edge_squares(placed, mods, slot, p)
     if squares:
-        sk = Sk(comp, H, "Rohy_kanalu_u_luzek")
+        sk = Sk(comp, H, "Channel_corners_at_beds")
         for r in squares:
             sk.rect(*r)
         sk.done()
-        extrude(comp, sk.profiles(), -rec, CUT, body, "Rohy_kanalu_u_luzek")
+        extrude(comp, sk.profiles(), -rec, CUT, body, "Channel_corners_at_beds")
     # outer corners of the walls between the channels, rounded like the bed corners inside
     corners = G.channel_corners(placed, mods, slot, p)
     if corners:
-        sk = Sk(comp, H, "Zaobleni_kanalu")
+        sk = Sk(comp, H, "Channel_rounding")
         for c in corners:
             sk.path(c)
         sk.done()
-        extrude(comp, sk.profiles(), -(rec + depth), CUT, body, "Zaobleni_kanalu")
+        extrude(comp, sk.profiles(), -(rec + depth), CUT, body, "Channel_rounding")
 
 
 def preview_holder(design, root, warn):
-    """Component "Ukazka_osazeni" for the sample fitting, in the contrasting PREVIEW_COLOR."""
+    """Component "Sample_fitting" for the sample fitting, in the contrasting PREVIEW_COLOR."""
     occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
     holder = occ.component
-    holder.name = "Ukazka_osazeni"
+    holder.name = "Sample_fitting"
     try:                                     # contrasting colour over the whole sample fitting
         look = preview_appearance(design, warn)
         if look:

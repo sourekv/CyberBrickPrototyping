@@ -68,7 +68,7 @@ def legacy_params(up, vals):
         vals["BatteryLeft"], vals["BatteryRight"] = t1, t2
 
 
-def build_board(comp, mods, slot, placed, poly, p, warn, name="Deska"):
+def build_board(comp, mods, slot, placed, poly, p, warn, name="Board"):
     body = F.board_body(comp, poly, p, warn, name)
     F.slot_beds(comp, body, mods, slot, placed, p, warn)
     F.switch_beds(comp, body, mods, slot, [q for q in placed if q["code"] == "SW"], p, warn)
@@ -132,7 +132,7 @@ def generate(vals):
 
         occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
         board = occ.component
-        board.name = "Deska_ovladace"
+        board.name = "Remote_board"
         build_board(board, mods, slot, placed, poly, vals, warn)
         if int(round(vals["ShowModules"])) in (1, 2):
             add_preview(design, root, mods, slot, placed, vals, warn)
@@ -148,7 +148,7 @@ def generate(vals):
             tp = [dict(q, x=q["x"] + dx, y=q["y"] + dy) for q in tp]
             tpoly = [(x + dx, y + dy) for x, y in tpoly]
             y_next = max(y for _, y in tpoly) + 10.0
-            name = "Zkusebni_dil_" + L.TEST_NAMES[code]
+            name = "Test_piece_" + L.TEST_NAMES[code]
             tocc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
             tocc.component.name = name
             build_board(tocc.component, mods, slot, tp, tpoly, vals, warn, name)
@@ -168,7 +168,7 @@ def generate(vals):
                + (f" (with raised blocks {G.pcb_seat(vals):g} mm)" if G.post_height(vals) > 0 else "") + ", "
                f"slots {n_slots}.\n{test_info}\nEach slot takes a joystick, button, rocker or transmitter:\n{offs}\n\n"
                "To change: run the script again, the window offers the values of the active design.\n"
-               "To print: right click the body Deska or Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni is only a preview).")
+               "To print: right click the body Board or Test_piece_... > Save As Mesh (Sample_fitting is only a preview).")
         if warn:
             msg += "\n\nWARNING:\n" + "\n".join(warn)
         ui.messageBox(msg)

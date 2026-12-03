@@ -122,7 +122,7 @@ def defaults():
     return defaults_of(PARAMS)
 
 
-TEST_NAMES = {"SLOT": "Pozice", "SW": "Vypinac", "BAT": "Baterie_14500", "AAA": "Box_AAA"}
+TEST_NAMES = {"SLOT": "Slot", "SW": "Switch", "BAT": "Battery_14500", "AAA": "Box_AAA"}
 
 
 def test_pieces(mods, slot, p):

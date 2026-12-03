@@ -503,7 +503,7 @@ def rim_inner(poly, p):
     return pts
 
 
-TEST_NAMES = {"RX": "Pozice_prijimace", "SRV": "Blok_serva", "MOT": "Drzak_motoru"}
+TEST_NAMES = {"RX": "Receiver_slot", "SRV": "Servo_block", "MOT": "Motor_holder"}
 
 
 def test_pieces(mods, p):
@@ -571,18 +571,18 @@ def rows(mods, p):
     r = []
     for i, bat in enumerate(batteries(p)):     # each 14500 with its own switch next to it
         if bat == "BAT":
-            r += [("BAT", f"baterie 14500 {i + 1}", False), ("SW", f"vypinac {i + 1}", False)]
+            r += [("BAT", f"battery 14500 {i + 1}", False), ("SW", f"switch {i + 1}", False)]
         else:
             r.append(("AAA", f"box 3x AAA {i + 1}", False))
     if r:
         out.append(r)
     box = f"BOX{_n(p, 'SpeakerBox')}" if _n(p, "SpeakerBox") else None
     for i in range(receivers(p)):
-        r = [("RX", f"prijimac {i + 1}", False)]
+        r = [("RX", f"receiver {i + 1}", False)]
         if i < sound_modules(p):               # the speaker box only with a sound module
-            r.append(("SND", f"zvukovy modul {i + 1}", False))
+            r.append(("SND", f"sound module {i + 1}", False))
             if box and box in mods:
-                r.append((box, f"ozvucnice {_n(p, 'SpeakerBox')} ml", False))
+                r.append((box, f"speaker box {_n(p, 'SpeakerBox')} ml", False))
         out.append(r)
     r = [("MOT", f"M{i + 1}", False) for i in range(_n(p, "Motors"))]
     for i in range(_n(p, "LedHubs")):
@@ -593,7 +593,7 @@ def rows(mods, p):
     split = servo_split(p)                     # one row of servos per receiver
     for rx, k in enumerate(split, 1):
         if k:
-            out.append([("SRV", f"S{i + 1}" + (f" (prijimac {rx})" if len(split) > 1 else ""), False)
+            out.append([("SRV", f"S{i + 1}" + (f" (receiver {rx})" if len(split) > 1 else ""), False)
                         for i in range(k)])
     return out
 

@@ -88,29 +88,29 @@ def holder_features(comp, body, mods, placed, p, warn):
     """Holders of all placed items (L.holders): joins, the trays of the remote, cuts and holes."""
     hs = [L.holders(q, mods, p) for q in placed]
     for i, ((z0, z1), shapes) in enumerate(grouped([j for h in hs for j in h["join"]])):
-        sk = F.Sk(comp, z0, f"Drzaky_{i + 1}")
+        sk = F.Sk(comp, z0, f"Holders_{i + 1}")
         for s in shapes:
             draw(sk, s)
         sk.done()
-        F.extrude(comp, sk.profiles(), z1 - z0, F.JOIN, body, f"Drzaky_{i + 1}")
+        F.extrude(comp, sk.profiles(), z1 - z0, F.JOIN, body, f"Holders_{i + 1}")
     # battery and switch tray blocks like the test pieces of the remote (rounded corners) and the
     # speaker ring: the top outer edge chamfered, the edges inside not (a body of its own,
     # chamfered, then joined to the board, the beds and the ring opening cut after that)
     for i, h in enumerate(hs):
         if "tray" in h:
             shape, z0, z1 = h["tray"]
-            tag = ("Vanicka_vypinace" if "switch" in h else "Vanicka_baterie" if "battery" in h
-                   else "Prstenec_ozvucnice")
+            tag = ("Switch_tray" if "switch" in h else "Battery_tray" if "battery" in h
+                   else "Speaker_ring")
             sk = F.Sk(comp, z0, f"{tag}_{i + 1}")
             draw(sk, shape)
             sk.done()
             ext = F.extrude(comp, sk.profiles(), z1 - z0, F.NEW, name=f"{tag}_{i + 1}")
-            F.chamfer_top_outline(comp, ext, p.get("EdgeChamfer", 0.0), z1 - z0, f"Zkoseni_vanicky_{i + 1}", warn)
+            F.chamfer_top_outline(comp, ext, p.get("EdgeChamfer", 0.0), z1 - z0, f"Tray_chamfer_{i + 1}", warn)
             tc = adsk.core.ObjectCollection.create()
             tc.add(ext.bodies.item(0))
             ci = comp.features.combineFeatures.createInput(body, tc)
             ci.operation = F.JOIN
-            comp.features.combineFeatures.add(ci).name = f"{tag}_{i + 1}_k_desce"
+            comp.features.combineFeatures.add(ci).name = f"{tag}_{i + 1}_to_board"
     # battery tray: the bed of the remote as it is, the board thickness = top of the tray
     for q, h in zip(placed, hs):
         if "battery" in h:
@@ -119,37 +119,37 @@ def holder_features(comp, body, mods, placed, p, warn):
             _, slot = F.load_modules()
             F.switch_beds(comp, body, mods, slot, [q], dict(p, BoardThickness=h["switch"]), warn)
     for i, ((z0, z1), shapes) in enumerate(grouped([c for h in hs for c in h["cut"]])):
-        sk = F.Sk(comp, z0, f"Kapsy_{i + 1}")
+        sk = F.Sk(comp, z0, f"Pockets_{i + 1}")
         for s in shapes:
             draw(sk, s)
         sk.done()
-        F.extrude(comp, sk.profiles(), z1 - z0, F.CUT, body, f"Kapsy_{i + 1}")
+        F.extrude(comp, sk.profiles(), z1 - z0, F.CUT, body, f"Pockets_{i + 1}")
     holes = {}
     for h in hs:
         for x, y, z, d in h["holes"]:
             holes.setdefault((round(z, 4), d), []).append((x, y))
     for i, ((z, d), pts) in enumerate(sorted(holes.items())):
-        sk = F.Sk(comp, z, f"Diry_{i + 1}")
+        sk = F.Sk(comp, z, f"Holes_{i + 1}")
         for x, y in pts:
             sk.circle(x, y, d / 2)
         sk.done()
-        F.extrude(comp, sk.profiles(), -min(p["ScrewHoleDepth"], z - 0.6), F.CUT, body, f"Diry_{i + 1}")
+        F.extrude(comp, sk.profiles(), -min(p["ScrewHoleDepth"], z - 0.6), F.CUT, body, f"Holes_{i + 1}")
     tw = [L.motor_tower(q, mods, p) for q in placed if q["code"] == "MOT"]
     if tw and tw[0]["short"] > 0.01:
         warn.append(f"Motor tower: {tw[0]['short']:.1f} mm missing below the can for the end bell and connector "
                     "(increase MotorBlockHeight)")
 
 
-def build_board(comp, mods, placed, poly, p, warn, name="Deska", rim=True):
+def build_board(comp, mods, placed, poly, p, warn, name="Board", rim=True):
     """Base plate (with the rim on top for the main board) and the holders."""
     H = p["BoardThickness"]
     rh = p["RimHeight"] if rim else 0.0
     body = F.board_body(comp, poly, dict(p, BoardThickness=H + rh), warn, name)
     if rh > 0:
-        sk = F.Sk(comp, H + rh, "Okraj")
+        sk = F.Sk(comp, H + rh, "Rim")
         sk.polygon(L.rim_inner(poly, p))
         sk.done()
-        F.extrude(comp, sk.profiles(), -rh, F.CUT, body, "Okraj")
+        F.extrude(comp, sk.profiles(), -rh, F.CUT, body, "Rim")
     holder_features(comp, body, mods, placed, p, warn)
     return body
 
@@ -169,25 +169,25 @@ def build_disc(comp, x, y, hole, marks, p, name):
     body = f.bodies.item(0)
     body.name = name
     if d["slots"]:
-        sk = F.Sk(comp, 0.0, name + "_prorezy")
+        sk = F.Sk(comp, 0.0, name + "_slots")
         for s in d["slots"]:
             sk.polygon([(x + a, y + b) for a, b in s])
         sk.done()
-        F.extrude(comp, sk.profiles(), t, F.CUT, body, name + "_prorezy")
-    sk = F.Sk(comp, t, name + "_naboj")
+        F.extrude(comp, sk.profiles(), t, F.CUT, body, name + "_slots")
+    sk = F.Sk(comp, t, name + "_hub")
     sk.circle(x, y, d["hub"] / 2)
     sk.done()
-    F.extrude(comp, sk.profiles(), p["DiscHubLength"], F.JOIN, body, name + "_naboj")
+    F.extrude(comp, sk.profiles(), p["DiscHubLength"], F.JOIN, body, name + "_hub")
     if marks:
-        sk = F.Sk(comp, t, name + "_znacky")
+        sk = F.Sk(comp, t, name + "_marks")
         for a, b in marks:
             sk.circle(x + a, y + b, 0.5)
         sk.done()
-        F.extrude(comp, sk.profiles(), 0.6, F.JOIN, body, name + "_znacky")
-    sk = F.Sk(comp, 0.0, name + "_dira")
+        F.extrude(comp, sk.profiles(), 0.6, F.JOIN, body, name + "_marks")
+    sk = F.Sk(comp, 0.0, name + "_hole")
     sk.circle(x, y, hole / 2)
     sk.done()
-    F.extrude(comp, sk.profiles(), t + p["DiscHubLength"], F.CUT, body, name + "_dira")
+    F.extrude(comp, sk.profiles(), t + p["DiscHubLength"], F.CUT, body, name + "_hole")
     return body
 
 
@@ -292,7 +292,7 @@ def generate(vals):
 
         occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
         board = occ.component
-        board.name = "Deska_prijimace"
+        board.name = "Receiver_board"
         build_board(board, mods, placed, poly, vals, warn)
         if int(round(vals["ShowModules"])) == 1:
             add_preview(design, root, mods, placed, vals, warn)
@@ -306,27 +306,27 @@ def generate(vals):
         if n_mot:
             R = vals["DiscDiameter"] / 2
             docc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
-            docc.component.name = "Kotouce_motoru"
+            docc.component.name = "Motor_discs"
             for i in range(n_mot):
                 build_disc(docc.component, x_left + R + i * (2 * R + 6.0), y_next + R, vals["DiscHole"],
-                           [], vals, f"Kotouc_{i + 1}")
+                           [], vals, f"Disc_{i + 1}")
             y_next += 2 * R + 10.0
-            test_info += f"Kotouce_motoru (motor discs): {n_mot} x {2 * R:g} mm, hole {vals['DiscHole']:g} mm.\n"
+            test_info += f"Motor_discs: {n_mot} x {2 * R:g} mm, hole {vals['DiscHole']:g} mm.\n"
         if int(round(vals.get("DiscHoleTest", 0))) == 1:
             # test discs for the tolerance of the shaft hole: the press fit depends on the printer
             R = vals["DiscDiameter"] / 2
             tocc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
-            tocc.component.name = "Zkusebni_kotouce"
+            tocc.component.name = "Test_discs"
             holes = L.disc_hole_steps(vals)
             for i, h in enumerate(holes):
                 build_disc(tocc.component, x_left + R + i * (2 * R + 6.0), y_next + R, h,
-                           L.disc_marks(i + 1, vals), vals, f"Zkusebni_kotouc_{i + 1}_dira_{h:g}")
+                           L.disc_marks(i + 1, vals), vals, f"Test_disc_{i + 1}_hole_{h:g}")
             y_next += 2 * R + 10.0
-            test_info += ("Zkusebni_kotouce (test discs): hole "
+            test_info += ("Test_discs: hole "
                           + ", ".join(f"{h:g} mm ({i + 1} {'bump' if i == 0 else 'bumps'})"
                                       for i, h in enumerate(holes)) + ".\n")
         for code in L.test_pieces(mods, vals):
-            name = "Zkusebni_dil_" + L.TEST_NAMES[code]
+            name = "Test_piece_" + L.TEST_NAMES[code]
             tocc = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
             tocc.component.name = name
             tp, tpoly = L.layout(mods, vals, code)
@@ -355,7 +355,7 @@ def generate(vals):
                f"above the plate), servos {counts.get('SRV', 0)}, motors {counts.get('MOT', 0)}"
                + f", LED hubs {counts.get('LH', 0)}, LEDs {counts.get('LED', 0)}.\n{test_info}\n"
                "To change: run the script again, the window offers the values of the active design.\n"
-               "To print: right click the body Deska, Kotouc_... or Zkusebni_dil_... > Save As Mesh (Ukazka_osazeni is only a preview). "
+               "To print: right click the body Board, Disc_... or Test_piece_... > Save As Mesh (Sample_fitting is only a preview). "
                "Print the discs flat, hub up.")
         if warn:
             msg += "\n\nWARNING:\n" + "\n".join(warn)

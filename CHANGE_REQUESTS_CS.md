@@ -26,7 +26,7 @@ Postup, se kterým stačí méně kol úprav.
 |---|---|
 | pozice | univerzální místo pro joystick, tlačítko, kolébku nebo vysílač |
 | lůžko | mělká kapsa pro desku plošného spoje, baterii nebo vypínač |
-| zkušební díly | samostatná tělesa `Zkusebni_dil_...` vedle desky, jedno na každou použitou součást, na zkoušku děr, vůlí a pásku |
+| zkušební díly | samostatná tělesa `Test_piece_...` vedle desky, jedno na každou použitou součást, na zkoušku děr, vůlí a pásku |
 | pásek | suchý zip přes baterii, otvory vedle lůžka a drážka zespodu |
 | dutina | prostor pod deskou plošného spoje pro vývody |
 | díra | místo pro šroub M2,5 v bloku s dírami |

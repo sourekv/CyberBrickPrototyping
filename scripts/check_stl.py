@@ -1,6 +1,6 @@
 """Kontrola exportu z Fusion (STL): rozmery, uzavrenost, pocet teles a tenka mista v rezech.
 Pouziti: python scripts/check_stl.py [vyrobek] [soubor.stl ...]
-  bez souboru: hlavni dil vyrobku (remote = Deska_ovladace.stl) a vsechny Zkusebni_dil*.stl
+  bez souboru: hlavni dil vyrobku (remote = Remote_board.stl) a vsechny Test_piece*.stl
 Tenke misto = material uzsi nez MIN_WALL mm v rezu v dane vysce."""
 import sys
 from pathlib import Path
@@ -43,5 +43,5 @@ def check(path):
 
 args = sys.argv[1:]
 prod = args.pop(0) if args and args[0] in PRODUCTS else "remote"
-files = [Path(a) for a in args] or [ROOT / (PRODUCTS[prod]["board"] + ".stl")] + sorted(ROOT.glob("Zkusebni_dil*.stl"))
+files = [Path(a) for a in args] or [ROOT / (PRODUCTS[prod]["board"] + ".stl")] + sorted(ROOT.glob("Test_piece*.stl"))
 sys.exit(1 if sum(check(f) for f in files) else 0)

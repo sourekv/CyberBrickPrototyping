@@ -4,7 +4,7 @@
 
 A parametric remote control base board for Bambu Lab CyberBrick modules, built from identical slots. Inspired by the board by MalcTheOracle (`resources/PrototypingRemote_OneButtonRocker.3mf`).
 
-Names of Fusion components, bodies and script files are Czech (for example `Deska_ovladace` = remote board, `Zkusebni_dil` = test piece). They are kept as they are, with the English meaning given where they first appear.
+Names of the Fusion components, bodies, sketches and features are English since 2026-12-02 (for example `Remote_board`, `Test_piece_Slot`, `Sample_fitting`). Designs generated before keep their old Czech names until they are generated again.
 
 ## How it works
 
@@ -34,11 +34,11 @@ Where to place each module (offset of the PCB centre from the slot centre, X to 
 ## Running in Fusion
 
 1. Utilities > Add-Ins > Scripts and Add-Ins > + icon (Create/Link) > choose the folder `fusion/CyberBrickRemote`. The folder `fusion/common` (shared code and module data) is not linked; the script loads it by itself, it must stay next to it.
-2. Run the script `CyberBrickRemote`. A settings window opens: at the top Assembly (slots, left and right battery, switches, sample fitting, test pieces), below it the collapsed groups Manufacturing and Dimensions and shape. Hovering over an item shows its description. The Generate button creates a new design. The window, the descriptions and the final messages of the scripts are in English only (since 2026-12-02); the names of the Fusion components and bodies stay Czech (`Deska`, `Zkusebni_dil_...`).
+2. Run the script `CyberBrickRemote`. A settings window opens: at the top Assembly (slots, left and right battery, switches, sample fitting, test pieces), below it the collapsed groups Manufacturing and Dimensions and shape. Hovering over an item shows its description. The Generate button creates a new design. The window, the descriptions and the final messages of the scripts are in English only (since 2026-12-02); so are the names of the Fusion components, bodies, sketches and features (`Remote_board`, `Board`, `Test_piece_...`).
 3. Changes: run the script again while the generated design is active. The window offers its values; change what is needed and Generate. In an empty design it offers the defaults from `layout.py`. The values are also stored in the design as parameters (Modify > Change Parameters).
-4. Components: `Deska_ovladace` (remote board, body `Deska`), test pieces `Zkusebni_dil_...` and `Ukazka_osazeni` (sample fitting, a preview of the parts only, orange, do not print). The sample uses simplified meshes from STL (fast and small); with ShowModules 2 bodies from STEP.
-5. Printing: right click on the body `Deska` > Save As Mesh.
-6. Test pieces: the script creates a separate piece for each part used on the board, each type once: `Zkusebni_dil_Pozice` (slot: screw holes and PCB clearance, 45 x 53 mm, with CableGap 0 45 x 48 mm), `Zkusebni_dil_Vypinac` (switch, 31 x 43 mm), `Zkusebni_dil_Baterie_14500` (bed with strap, 62 x 39 mm) and `Zkusebni_dil_Box_AAA` (74 x 48 mm). Component and body have the same name, they lie in a column to the right of the board and use the same parameters. Printing: right click on the body > Save As Mesh, file name the same as the body (`check_stl.py` finds all `Zkusebni_dil*.stl`). TestPiece 0 = no test pieces, TestPiece 2 = all four pieces, even when the part is not on the board (for example the AAA box for a board with two 14500 batteries).
+4. Components: `Remote_board` (remote board, body `Board`), test pieces `Test_piece_...` and `Sample_fitting` (sample fitting, a preview of the parts only, orange, do not print). The sample uses simplified meshes from STL (fast and small); with ShowModules 2 bodies from STEP.
+5. Printing: right click on the body `Board` > Save As Mesh.
+6. Test pieces: the script creates a separate piece for each part used on the board, each type once: `Test_piece_Slot` (slot: screw holes and PCB clearance, 45 x 53 mm, with CableGap 0 45 x 48 mm), `Test_piece_Switch` (switch, 31 x 43 mm), `Test_piece_Battery_14500` (bed with strap, 62 x 39 mm) and `Test_piece_Box_AAA` (74 x 48 mm). Component and body have the same name, they lie in a column to the right of the board and use the same parameters. Printing: right click on the body > Save As Mesh, file name the same as the body (`check_stl.py` finds all `Test_piece*.stl`). TestPiece 0 = no test pieces, TestPiece 2 = all four pieces, even when the part is not on the board (for example the AAA box for a board with two 14500 batteries).
 7. Sample fitting from STEP (ShowModules 2), once beforehand: the Bambu STEP files have a different origin and orientation than the STL files the board was computed from. Therefore:
    1. In Fusion add and run the script `fusion/CyberBrickStepExport` (as in step 1). It imports the STEP of each module and saves it as STL to `resources/step_stl` (a few minutes, it opens and closes temporary designs).
    2. Run `python scripts/align_step.py`. It matches each STEP to the original STL and writes the transform to `fusion/common/modules/moduly.json`; it prints the deviation (should be below 0.2 mm).
@@ -50,7 +50,7 @@ The pieces are oriented in print as on the board: X to the right, Y away from th
 
 ![Hole map of the Pozice test piece](previews/diry_zkusebnich_dilu.png)
 
-**Test piece Pozice (slot)** (`Zkusebni_dil_Pozice`): a shallow PCB recess, below it the cavity for the module pins (vertical strip in the middle, with a step on the right) and 9 holes for M2.5 screws. Coordinates are from the slot centre in mm, letters top to bottom and left to right:
+**Test piece Pozice (slot)** (`Test_piece_Slot`): a shallow PCB recess, below it the cavity for the module pins (vertical strip in the middle, with a step on the right) and 9 holes for M2.5 screws. Coordinates are from the slot centre in mm, letters top to bottom and left to right:
 
 | Hole | Position (X; Y) | Module |
 |---|---|---|
@@ -77,21 +77,21 @@ The test piece checks:
 - the recess clearance around the PCBs (Clearance): the tightest is the transmitter, which fills the whole 34 x 31 mm recess;
 - the cavity: the pins of all modules fit in it.
 
-**Test piece Vypínač (switch)** (`Zkusebni_dil_Vypinac`):
+**Test piece Vypínač (switch)** (`Test_piece_Switch`):
 - recess for the XA007 PCB, connectors on top;
 - below the recess a 14.1 x 29.6 mm cavity for the pins;
 - one M2.5 screw hole to the right of the cavity (7.25 mm from the recess centre).
 
 On the board the right group is mirrored, there the hole is on the left.
 
-**Test piece Baterie 14500 (battery)** (`Zkusebni_dil_Baterie_14500`):
+**Test piece Baterie 14500 (battery)** (`Test_piece_Battery_14500`):
 - a bed following the battery cross-section;
 - above and below the bed (along the long sides) two through slots 2 x 15 mm for the velcro strap (StrapSlot, StrapWidth);
 - on the bottom a 1.5 mm deep groove joins them (StrapDepth).
 
 There is no screw hole. It checks that the battery fits the bed and the strap passes through the slots and the groove without the piece rocking on the table.
 
-**Test piece Box AAA** (`Zkusebni_dil_Box_AAA`):
+**Test piece Box AAA** (`Test_piece_Box_AAA`):
 - a rectangular bed for the body of the XA012 box (62.9 x 37 mm plus clearance), no screw holes;
 - like the 14500, two strap slots above and below the bed and a groove on the bottom;
 - the box goes in upside down (built-in switch on top), the cable runs over the board.
@@ -102,11 +102,11 @@ It checks that the box fits the bed and the strap holds it.
 
 ## Receiver: motor discs and hole tolerance
 
-The `CyberBrickReceiver` script makes exactly one disc for each 030 motor next to the receiver board (component `Kotouce_motoru`, bodies `Kotouc_1`, `Kotouc_2`, ...). The disc is pressed onto the 1.5 mm shaft, the hole has the default diameter `DiscHole` 1.4 mm. Print flat, hub up: right click on the body > Save As Mesh.
+The `CyberBrickReceiver` script makes exactly one disc for each 030 motor next to the receiver board (component `Motor_discs`, bodies `Disc_1`, `Disc_2`, ...). The disc is pressed onto the 1.5 mm shaft, the hole has the default diameter `DiscHole` 1.4 mm. Print flat, hub up: right click on the body > Save As Mesh.
 
 How firmly the disc holds on the shaft depends on the printer (small holes come out smaller). So the Manufacturing group has the option **Test discs (hole tolerance)** (`DiscHoleTest`):
 
-1. Tick the test discs and Generate. Next to the motor discs a component `Zkusebni_kotouce` appears with three discs with the hole `DiscHole` − step, `DiscHole` and `DiscHole` + step (step `DiscHoleStep`, default 0.1 mm, so 1.3 / 1.4 / 1.5 mm). The discs are marked by 1 / 2 / 3 bumps near the rim opposite the notch (1 = smallest hole), the final message lists the diameters.
+1. Tick the test discs and Generate. Next to the motor discs a component `Test_discs` appears with three discs with the hole `DiscHole` − step, `DiscHole` and `DiscHole` + step (step `DiscHoleStep`, default 0.1 mm, so 1.3 / 1.4 / 1.5 mm). The discs are marked by 1 / 2 / 3 bumps near the rim opposite the notch (1 = smallest hole), the final message lists the diameters.
 2. Print them and push them onto the motor shaft. The right one goes on by hand and does not slip while the motor runs.
 3. Enter its hole diameter into `DiscHole` (Manufacturing group), untick the test discs and generate again. If none fits, move `DiscHole` by one step towards the better one and repeat, or make the step smaller.
 

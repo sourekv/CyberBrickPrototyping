@@ -62,7 +62,7 @@ Change the other parameters (thicknesses, gaps, channels) only rarely. After a c
 
 ## PREVIEW
 
-The list sets only the **sample fitting** (component `Ukazka_osazeni`, not printed). It has no effect on the board shape, since all slots are the same.
+The list sets only the **sample fitting** (component `Sample_fitting`, not printed). It has no effect on the board shape, since all slots are the same.
 
 ```
 PREVIEW = ["J2", "TX", "TX", "J2",

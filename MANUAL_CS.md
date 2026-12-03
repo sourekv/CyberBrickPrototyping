@@ -32,11 +32,11 @@ Kam který prvek položit (posun středu desky plošného spoje od středu pozic
 ## Spuštění ve Fusion
 
 1. Utilities > Add-Ins > Scripts and Add-Ins > ikona + (Create/Link) > vybrat složku `fusion/CyberBrickRemote`. Složka `fusion/common` (společný kód a data modulů) se nepřipojuje, skript si ji načte sám; musí zůstat vedle.
-2. Spustit skript `CyberBrickRemote`. Otevře se okno s nastavením: nahoře Assembly (sestava: pozice, baterie vlevo a vpravo, vypínače, ukázka osazení, zkušební díly), pod ním sbalené skupiny Manufacturing (výroba) a Dimensions and shape (rozměry a tvar). Po najetí myší na položku se ukáže její popis. Tlačítko Generate vytvoří nový design. Okno, popisy i závěrečné zprávy skriptů jsou jen anglicky (od 2. 12. 2026); názvy komponent a těles ve Fusion zůstávají české (`Deska`, `Zkusebni_dil_...`).
+2. Spustit skript `CyberBrickRemote`. Otevře se okno s nastavením: nahoře Assembly (sestava: pozice, baterie vlevo a vpravo, vypínače, ukázka osazení, zkušební díly), pod ním sbalené skupiny Manufacturing (výroba) a Dimensions and shape (rozměry a tvar). Po najetí myší na položku se ukáže její popis. Tlačítko Generate vytvoří nový design. Okno, popisy i závěrečné zprávy skriptů jsou jen anglicky (od 2. 12. 2026); názvy komponent, těles, náčrtů a prvků ve Fusion jsou také anglicky (`Remote_board`, `Board`, `Test_piece_...`); designy vygenerované dřív mají staré české názvy, dokud se nevygenerují znovu.
 3. Úprava: skript spustit znovu, zatímco je vygenerovaný design aktivní. Okno nabídne jeho hodnoty, stačí změnit, co je potřeba, a Generate. V prázdném designu nabídne výchozí hodnoty z `layout.py`. Hodnoty jsou v designu uložené i jako parametry (Modify > Change Parameters).
-4. Komponenty: `Deska_ovladace` (těleso `Deska`), zkušební díly `Zkusebni_dil_...` a `Ukazka_osazeni` (jen náhled součástek, oranžově, netisknout). Ukázka používá zjednodušené meshe ze STL (rychlé a malé); s ShowModules 2 tělesa ze STEP.
-5. Tisk: pravý klik na těleso `Deska` > Save As Mesh.
-6. Zkušební díly: skript vytvoří samostatný díl na každou součást použitou na desce, každý typ jednou: `Zkusebni_dil_Pozice` (díry pro šrouby a vůle desek, 45 x 53 mm, s CableGap 0 45 x 48 mm), `Zkusebni_dil_Vypinac` (31 x 43 mm), `Zkusebni_dil_Baterie_14500` (lůžko s páskem, 62 x 39 mm) a `Zkusebni_dil_Box_AAA` (74 x 48 mm). Komponenta i těleso mají stejný název, leží ve sloupci vpravo od desky, se stejnými parametry. Tisk: pravý klik na těleso > Save As Mesh, název souboru stejný jako těleso (kontrola `check_stl.py` najde všechny `Zkusebni_dil*.stl`). TestPiece 0 = bez zkušebních dílů, TestPiece 2 = všechny čtyři díly, i když součást na desce není (např. box AAA k desce se dvěma bateriemi 14500).
+4. Komponenty: `Remote_board` (těleso `Board`), zkušební díly `Test_piece_...` a `Sample_fitting` (jen náhled součástek, oranžově, netisknout). Ukázka používá zjednodušené meshe ze STL (rychlé a malé); s ShowModules 2 tělesa ze STEP.
+5. Tisk: pravý klik na těleso `Board` > Save As Mesh.
+6. Zkušební díly: skript vytvoří samostatný díl na každou součást použitou na desce, každý typ jednou: `Test_piece_Slot` (díry pro šrouby a vůle desek, 45 x 53 mm, s CableGap 0 45 x 48 mm), `Test_piece_Switch` (31 x 43 mm), `Test_piece_Battery_14500` (lůžko s páskem, 62 x 39 mm) a `Test_piece_Box_AAA` (74 x 48 mm). Komponenta i těleso mají stejný název, leží ve sloupci vpravo od desky, se stejnými parametry. Tisk: pravý klik na těleso > Save As Mesh, název souboru stejný jako těleso (kontrola `check_stl.py` najde všechny `Test_piece*.stl`). TestPiece 0 = bez zkušebních dílů, TestPiece 2 = všechny čtyři díly, i když součást na desce není (např. box AAA k desce se dvěma bateriemi 14500).
 7. Ukázka ze STEP (ShowModules 2), jednou předem: STEP od Bambu má jiný počátek a natočení než STL, ze kterých se počítala deska. Proto:
    1. Ve Fusion přidat a spustit skript `fusion/CyberBrickStepExport` (stejně jako v bodě 1). Importuje STEP každého modulu a uloží ho jako STL do `resources/step_stl` (pár minut, otevírá a zavírá dočasné designy).
    2. Spustit `python scripts/align_step.py`. Srovná každý STEP s původním STL a zapíše převod do `fusion/common/modules/moduly.json`; vypíše odchylku (má být pod 0,2 mm).
@@ -48,7 +48,7 @@ Díly jsou v tisku natočené stejně jako na desce: X vpravo, Y od uživatele (
 
 ![Mapa děr zkušebního dílu Pozice](previews/diry_zkusebnich_dilu.png)
 
-**Zkušební díl Pozice** (`Zkusebni_dil_Pozice`): mělké lůžko desky plošného spoje, pod ním dutina pro vývody prvků (svislý pruh uprostřed, vpravo s odskokem) a 9 děr pro šrouby M2,5. Souřadnice jsou od středu pozice v mm, písmena shora dolů a zleva doprava:
+**Zkušební díl Pozice** (`Test_piece_Slot`): mělké lůžko desky plošného spoje, pod ním dutina pro vývody prvků (svislý pruh uprostřed, vpravo s odskokem) a 9 děr pro šrouby M2,5. Souřadnice jsou od středu pozice v mm, písmena shora dolů a zleva doprava:
 
 | Díra | Poloha (X; Y) | Prvek |
 |---|---|---|
@@ -75,21 +75,21 @@ Na zkušebním dílu se tak ověří:
 - vůle lůžka kolem desek (Clearance): nejtěsnější je vysílač, ten zabere celé lůžko 34 x 31 mm;
 - dutina: vývody všech prvků se do ní vejdou.
 
-**Zkušební díl Vypínač** (`Zkusebni_dil_Vypinac`):
+**Zkušební díl Vypínač** (`Test_piece_Switch`):
 - lůžko desky XA007, konektory nahoře;
 - pod lůžkem dutina 14,1 x 29,6 mm pro vývody;
 - jedna díra pro šroub M2,5 vpravo od dutiny (7,25 mm od středu lůžka).
 
 Na desce je pravá skupina zrcadlová, tam je díra vlevo.
 
-**Zkušební díl Baterie 14500** (`Zkusebni_dil_Baterie_14500`):
+**Zkušební díl Baterie 14500** (`Test_piece_Battery_14500`):
 - lůžko kopírující průřez baterie;
 - nad lůžkem a pod ním (podél dlouhých stran) dva průchozí otvory 2 x 15 mm pro pásek se suchým zipem (StrapSlot, StrapWidth);
 - zespodu je spojuje drážka hluboká 1,5 mm (StrapDepth).
 
 Žádná díra pro šroub tu není. Ověří se, že baterie jde do lůžka a pásek projde otvory a drážkou, aniž by se díl na stole kolébal.
 
-**Zkušební díl Box AAA** (`Zkusebni_dil_Box_AAA`):
+**Zkušební díl Box AAA** (`Test_piece_Box_AAA`):
 - obdélníkové lůžko na tělo boxu XA012 (62,9 x 37 mm plus vůle), bez děr pro šrouby;
 - stejně jako u baterie 14500 dva otvory pro pásek nad lůžkem a pod ním a drážka zespodu;
 - box se vkládá vzhůru nohama (vestavěný vypínač nahoře), kabel vede nad deskou.
@@ -100,11 +100,11 @@ Ověří se, že box jde do lůžka a pásek ho drží.
 
 ## Přijímač: kotouče motoru a tolerance díry
 
-Skript `CyberBrickReceiver` vytvoří vedle desky přijímače ke každému motoru 030 právě jeden kotouč (komponenta `Kotouce_motoru`, tělesa `Kotouc_1`, `Kotouc_2`, ...). Kotouč se nalisuje na hřídel 1,5 mm, díra má výchozí průměr `DiscHole` 1,4 mm. Tisk naplocho, nábojem nahoru: pravý klik na těleso > Save As Mesh.
+Skript `CyberBrickReceiver` vytvoří vedle desky přijímače ke každému motoru 030 právě jeden kotouč (komponenta `Motor_discs`, tělesa `Disc_1`, `Disc_2`, ...). Kotouč se nalisuje na hřídel 1,5 mm, díra má výchozí průměr `DiscHole` 1,4 mm. Tisk naplocho, nábojem nahoru: pravý klik na těleso > Save As Mesh.
 
 Jak pevně kotouč na hřídeli drží, záleží na tiskárně (díry malého průměru vycházejí menší). Proto je ve skupině Manufacturing volba **Test discs (hole tolerance)** (zkušební kotouče, `DiscHoleTest`):
 
-1. Zaškrtnout Test discs a Generate. Vedle kotoučů motorů přibude komponenta `Zkusebni_kotouce` se třemi kotouči s dírou `DiscHole` − krok, `DiscHole` a `DiscHole` + krok (krok `DiscHoleStep`, výchozí 0,1 mm, tedy 1,3 / 1,4 / 1,5 mm). Kotouče jsou označené 1 / 2 / 3 výstupky u okraje naproti zářezu (1 = nejmenší díra), závěrečné okno vypíše průměry.
+1. Zaškrtnout Test discs a Generate. Vedle kotoučů motorů přibude komponenta `Test_discs` se třemi kotouči s dírou `DiscHole` − krok, `DiscHole` a `DiscHole` + krok (krok `DiscHoleStep`, výchozí 0,1 mm, tedy 1,3 / 1,4 / 1,5 mm). Kotouče jsou označené 1 / 2 / 3 výstupky u okraje naproti zářezu (1 = nejmenší díra), závěrečné okno vypíše průměry.
 2. Vytisknout je a nasadit na hřídel motoru. Správný je kotouč, který jde nasadit rukou a při běhu motoru neprokluzuje.
 3. Průměr jeho díry zapsat do `DiscHole` (skupina Manufacturing), zkušební kotouče vypnout a vygenerovat znovu. Když nesedí ani jeden, posunout `DiscHole` o krok směrem k lepšímu a zkoušku opakovat, případně zmenšit krok.
 

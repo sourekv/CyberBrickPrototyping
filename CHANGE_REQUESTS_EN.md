@@ -26,7 +26,7 @@ A way of asking that needs fewer rounds of changes.
 |---|---|
 | slot (pozice) | universal place for a joystick, button, rocker or transmitter |
 | bed, recess (lůžko) | shallow pocket for a PCB, battery or switch |
-| test pieces (zkušební díly) | separate bodies `Zkusebni_dil_...` next to the board, one for each part used, for testing holes, clearances and the strap |
+| test pieces (zkušební díly) | separate bodies `Test_piece_...` next to the board, one for each part used, for testing holes, clearances and the strap |
 | strap (pásek) | velcro strap over the battery, slots next to the bed and a groove on the bottom |
 | cavity (dutina) | space below the PCB for the pins |
 | hole (díra) | place for an M2.5 screw in a screw block |
