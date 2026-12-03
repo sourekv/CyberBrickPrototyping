@@ -38,9 +38,9 @@ Nový název: **`CyberBrickPrototyping`**, složka `CyberBrickPrototyping` vedle
 2. Ve Fusion odpojit `fusion/CyberBrick_Remote` a `fusion/CyberBrick_StepExport` ze staré cesty a znovu připojit z nové (Scripts and Add-Ins > ikona +).
 3. Paměť Claude pro projekt je uložená podle cesty ke složce. Soubory z `%USERPROFILE%\.claude\projects\<stará cesta>\memory\` (cesta ke složce, v níž je každý znak kromě písmen a číslic nahrazený pomlčkou) zkopírovat do složky nové cesty a pokračovat v konverzaci otevřené v nové složce.
 4. Dokumentaci rozdělit:
-   - `README_CZ.md` / `README_EN.md`: přehled projektu, seznam výrobků, společné části a odkazy;
-   - `MANUAL_CZ.md` / `MANUAL_EN.md` zůstane návodem k dálkovému ovladači, nadpis „Dálkový ovladač“;
-   - nový návod `RECEIVER_CZ.md` / `RECEIVER_EN.md` k desce přijímače;
+   - `README_CS.md` / `README_EN.md`: přehled projektu, seznam výrobků, společné části a odkazy;
+   - `MANUAL_CS.md` / `MANUAL_EN.md` zůstane návodem k dálkovému ovladači, nadpis „Dálkový ovladač“;
+   - nový návod `RECEIVER_CS.md` / `RECEIVER_EN.md` k desce přijímače;
    - `CHANGE_REQUESTS` a `LAYOUT_EDITING` platí pro oba výrobky, slovník doplnit o nové pojmy.
 5. Absolutní cesty ve skriptech a dokumentech nahradit relativními. Výskyty najde `git grep "Prototyping Remote"`.
 6. Ve výchozích hodnotách Fusion se nic nemění. Komponenty `Deska_ovladace` a `Zkusebni_dil_...` zůstanou, jak jsou.

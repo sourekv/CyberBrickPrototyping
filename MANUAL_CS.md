@@ -1,6 +1,6 @@
 # Dálkový ovladač CyberBrick
 
-Česky | [English](MANUAL_EN.md) | Přehled projektu: [README_CZ.md](README_CZ.md)
+Česky | [English](MANUAL_EN.md) | Přehled projektu: [README_CS.md](README_CS.md)
 
 Parametrická deska ovladače pro moduly Bambu Lab CyberBrick s jednotnými pozicemi. Inspirace: deska od MalcTheOracle (`resources/PrototypingRemote_OneButtonRocker.3mf`).
 
@@ -206,10 +206,10 @@ Výchozí hodnoty skupiny Výroba (díry pro šrouby, vůle, pásek) jsou ověř
 | `scripts/compare_stl.py` | porovná dva exporty z Fusion (rozměry, objem, největší odchylka povrchu) |
 | `scripts/trace_fusion.py` | spustí Fusion skript bez Fusion a zapíše volání API; dva záznamy před změnou kódu a po ní musí být stejné; argument `receiver` pro desku přijímače |
 | `scripts/rename_script_folders.py` | přejmenuje složky Fusion skriptů na `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (jednou, 1. 12. 2026); ve Fusion pak skripty odebrat a přidat znovu |
-| `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, viz `README_CZ.md`) |
+| `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, viz `README_CS.md`) |
 
 Sítě modulů `fusion/common/modules/*.stl` jsou odvozené z CAD od Bambu, a proto nejsou v gitu. Po naklonování repozitáře je spolu se sítěmi zvukového modulu vyrobí `scripts/prepare_previews.ps1` (viz Sítě pro ukázku osazení); bez nich se nevloží ukázka osazení ze sítí (ShowModules 1).
 
 Pořadí při změně dat: `prepare_modules.py`, pak `prepare_slot.py`; pro ukázku ze STEP navíc `CyberBrickStepExport` ve Fusion a `align_step.py`.
 
-Jak zadávat úpravy: `CHANGE_REQUESTS_CZ.md`. Jak vyplnit `layout.py` (výchozí parametry a ukázkové osazení): `LAYOUT_EDITING_CZ.md`.
+Jak zadávat úpravy: `CHANGE_REQUESTS_CS.md`. Jak vyplnit `layout.py` (výchozí parametry a ukázkové osazení): `LAYOUT_EDITING_CS.md`.

@@ -1,6 +1,6 @@
 # CyberBrick remote control
 
-[Česky](MANUAL_CZ.md) | English | Project overview: [README_EN.md](README_EN.md)
+[Česky](MANUAL_CS.md) | English | Project overview: [README_EN.md](README_EN.md)
 
 A parametric remote control base board for Bambu Lab CyberBrick modules, built from identical slots. Inspired by the board by MalcTheOracle (`resources/PrototypingRemote_OneButtonRocker.3mf`).
 
