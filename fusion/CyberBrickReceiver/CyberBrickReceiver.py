@@ -87,20 +87,19 @@ def grouped(items):
 def holder_features(comp, body, mods, placed, p, warn):
     """Holders of all placed items (L.holders): joins, the trays of the remote, cuts and holes."""
     hs = [L.holders(q, mods, p) for q in placed]
-    for i, ((z0, z1), shapes) in enumerate(grouped([j for h in hs for j in h["join"]])):
+    for i, ((z0, z1), shapes) in enumerate(grouped([j for h in hs for j in h["join"]] + L.power_blocks(hs, p))):
         sk = F.Sk(comp, z0, f"Holders_{i + 1}")
         for s in shapes:
             draw(sk, s)
         sk.done()
         F.extrude(comp, sk.profiles(), z1 - z0, F.JOIN, body, f"Holders_{i + 1}")
-    # battery and switch tray blocks like the test pieces of the remote (rounded corners) and the
-    # speaker ring: the top outer edge chamfered, the edges inside not (a body of its own,
-    # chamfered, then joined to the board, the beds and the ring opening cut after that)
+    # the speaker ring: the top outer edge chamfered, the edge inside not (a body of its own,
+    # chamfered, then joined to the board, the ring opening cut after that); the batteries and
+    # switches stand in one block without a chamfer (L.power_blocks, joined above)
     for i, h in enumerate(hs):
         if "tray" in h:
             shape, z0, z1 = h["tray"]
-            tag = ("Switch_tray" if "switch" in h else "Battery_tray" if "battery" in h
-                   else "Speaker_ring")
+            tag = "Speaker_ring"
             sk = F.Sk(comp, z0, f"{tag}_{i + 1}")
             draw(sk, shape)
             sk.done()

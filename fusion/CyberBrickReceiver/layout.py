@@ -20,7 +20,9 @@ Holders (holders()):
   - battery 14500 / 3x AAA box: the same tray as on the remote (decided 2026-12-01), a block on the
     plate as high as the remote board (TrayHeight) with the bed of the remote cut into it
     (cradle of the pack cross-section or the plain bed of the box, strap slots, groove on the bottom,
-    chamfer, fillet: cb_fusion.battery_beds is reused as it is);
+    chamfer, fillet: cb_fusion.battery_beds is reused as it is); since 2026-12-03 all batteries
+    and switches of the power row stand in ONE block like the beds in the remote board
+    (power_blocks: rounded corners, no chamfer);
   - speaker box: always standing (the lying variant was dropped 2026-12-01) in a ring
     (SpeakerRingHeight), no strap;
   - servo 9g: a block with a pocket for the body, the tabs lie on its top (no screw holes), the
@@ -374,6 +376,21 @@ def tray_path(rect, r):
             ("line", (x0, y1 - r), (x0, y0 + r)), ("arc", (x0, y0 + r), (x0 + k, y0 + k), (x0 + r, y0))]
 
 
+def power_blocks(hs, p):
+    """The batteries and switches of the power row stand in ONE block, like the beds in the remote
+    board (2026-12-03): the outline around all their trays, corners rounded by the wall, no chamfer.
+    hs = holders() of the placed items. Returns joins [(shape, z0, z1)]."""
+    rects = [h["power"] for h in hs if "power" in h]
+    if not rects:
+        return []
+    x0 = min(r[0][0] for r in rects)
+    y0 = min(r[0][1] for r in rects)
+    x1 = max(r[0][2] for r in rects)
+    y1 = max(r[0][3] for r in rects)
+    top = max(r[1] for r in rects)
+    return [(("path", tray_path((x0, y0, x1, y1), p["HolderWall"])), p["BoardThickness"], top)]
+
+
 def holders(q, mods, p):
     """Everything printed for one placed item, standing on the plate (Z = BoardThickness):
     {"join": [(shape, z0, z1[, sketch tag])], "cut": [(shape, z0, z1)], "holes": [(x, y, z_top, d)],
@@ -410,21 +427,18 @@ def holders(q, mods, p):
     elif code == "SW":
         # the tray of the remote: a block as high as the remote board, the recess, cavity and screw
         # hole are cut by cb_fusion.switch_beds (out["switch"] = top of the tray)
-        # shaped like the battery tray (2026-12-02): corners rounded by the wall, the top outer edge
-        # chamfered by EdgeChamfer, the bed edges inside sharp
+        # one block with the batteries of the power row (power_blocks, 2026-12-03)
         top = max(H, p["TrayHeight"])
-        out["tray"] = (("path", tray_path((x0 - wall, y0 - wall, x1 + wall, y1 + wall), wall)), H, top)
+        out["power"] = ((x0 - wall, y0 - wall, x1 + wall, y1 + wall), top)
         out["switch"] = top
         out["seat"] = top - p["PcbRecess"]
     elif code in ("BAT", "AAA"):
         # the tray of the remote: a block as high as the remote board, the bed, slots, groove,
         # chamfer and fillet are cut by cb_fusion.battery_beds (out["battery"] = top of the tray).
-        # Shaped like the battery test piece of the remote (2026-12-02): outer corners rounded by
-        # the wall (radius = margin there), the top outer edge chamfered by EdgeChamfer; the block is
-        # built on its own (out["tray"]) and joined to the board after the chamfer
+        # One block with the switches of the power row (power_blocks, 2026-12-03).
         top = max(H, p["TrayHeight"])
         s = p["StrapSlot"] if strapped(code, p) else 0.0
-        out["tray"] = (("path", tray_path((x0 - wall, y0 - s - wall, x1 + wall, y1 + s + wall), wall)), H, top)
+        out["power"] = ((x0 - wall, y0 - s - wall, x1 + wall, y1 + s + wall), top)
         out["battery"] = top
         out["seat"] = battery_floor(p)
     elif code.startswith("BOX"):
