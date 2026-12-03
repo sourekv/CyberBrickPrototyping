@@ -92,7 +92,7 @@ PARAMS = {        # name: (default, unit, comment)
     "BatteryChamfer": (1.0, "mm", "Chamfer of the top edge of the strap slots (0 = none), as on the remote"),
     "StrapRound": (0.8, "mm", "Rounding of the edge where the strap bends into the groove (0 = none), as on the remote"),
     "BoardThickness": (3.0, "mm", "Thickness of the base plate"),
-    "RimHeight": (6.0, "mm", "Height of the board rim above the plate (0 = no rim)"),
+    "RimHeight": (7.0, "mm", "Height of the board rim above the plate (0 = no rim); 7 mm = rim top level with the battery and switch block (TrayHeight 10 mm), flat like the remote board"),
     "RimWidth": (2.4, "mm", "Width of the board rim"),
     "Clearance": (0.3, "mm", "Clearance around the PCBs and parts"),
     "ScrewHoleDiameter": (2.2, "mm", "Hole diameter for an M2.5 screw (thread cut into the plastic)"),
