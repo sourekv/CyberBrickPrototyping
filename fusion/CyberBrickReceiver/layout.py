@@ -376,19 +376,32 @@ def tray_path(rect, r):
             ("line", (x0, y1 - r), (x0, y0 + r)), ("arc", (x0, y0 + r), (x0 + k, y0 + k), (x0 + r, y0))]
 
 
-def power_blocks(hs, p):
-    """The batteries and switches of the power row stand in ONE block, like the beds in the remote
-    board (2026-12-03): the outline around all their trays, corners rounded by the wall, no chamfer.
-    hs = holders() of the placed items. Returns joins [(shape, z0, z1)]."""
+def clip_below(pts, y_max):
+    """Part of a convex polygon with y <= y_max (Sutherland-Hodgman against one line)."""
+    out = []
+    for i, a in enumerate(pts):
+        b = pts[(i + 1) % len(pts)]
+        ina, inb = a[1] <= y_max, b[1] <= y_max
+        if ina:
+            out.append(a)
+        if ina != inb:
+            t = (y_max - a[1]) / (b[1] - a[1])
+            out.append((round(a[0] + t * (b[0] - a[0]), 4), round(y_max, 4)))
+    return out
+
+
+def power_blocks(hs, poly, p):
+    """The batteries and switches of the power row stand in ONE block that fills the front of the
+    board up to the rim, like the beds in the remote board (2026-12-03): left, right and in front it
+    reaches 0.5 mm into the rim, at the back it ends at the trays; no chamfer. hs = holders() of
+    the placed items, poly = board outline. Returns joins [(shape, z0, z1)]."""
     rects = [h["power"] for h in hs if "power" in h]
     if not rects:
         return []
-    x0 = min(r[0][0] for r in rects)
-    y0 = min(r[0][1] for r in rects)
-    x1 = max(r[0][2] for r in rects)
     y1 = max(r[0][3] for r in rects)
     top = max(r[1] for r in rects)
-    return [(("path", tray_path((x0, y0, x1, y1), p["HolderWall"])), p["BoardThickness"], top)]
+    inner = rim_inner(poly, dict(p, RimWidth=max(0.0, p["RimWidth"] - 0.5)))
+    return [(("poly", clip_below(inner, y1)), p["BoardThickness"], top)]
 
 
 def holders(q, mods, p):

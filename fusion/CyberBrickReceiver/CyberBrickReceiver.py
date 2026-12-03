@@ -84,10 +84,10 @@ def grouped(items):
     return [((z0, z1), shapes) for (z0, z1, _), shapes in sorted(g.items())]
 
 
-def holder_features(comp, body, mods, placed, p, warn):
+def holder_features(comp, body, mods, placed, p, warn, poly=None):
     """Holders of all placed items (L.holders): joins, the trays of the remote, cuts and holes."""
     hs = [L.holders(q, mods, p) for q in placed]
-    for i, ((z0, z1), shapes) in enumerate(grouped([j for h in hs for j in h["join"]] + L.power_blocks(hs, p))):
+    for i, ((z0, z1), shapes) in enumerate(grouped([j for h in hs for j in h["join"]] + (L.power_blocks(hs, poly, p) if poly else []))):
         sk = F.Sk(comp, z0, f"Holders_{i + 1}")
         for s in shapes:
             draw(sk, s)
@@ -149,7 +149,7 @@ def build_board(comp, mods, placed, poly, p, warn, name="Board", rim=True):
         sk.polygon(L.rim_inner(poly, p))
         sk.done()
         F.extrude(comp, sk.profiles(), -rh, F.CUT, body, "Rim")
-    holder_features(comp, body, mods, placed, p, warn)
+    holder_features(comp, body, mods, placed, p, warn, poly if rim else None)
     return body
 
 

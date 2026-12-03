@@ -53,7 +53,7 @@ def draw(ax, title, over):
     if p["RimHeight"] > 0:
         ax.fill(*zip(*L.rim_inner(poly, p)), color="white", alpha=0.6)
     H = p["BoardThickness"]
-    for s, *_ in L.power_blocks([L.holders(q, mods, p) for q in placed], p):   # batteries and switches
+    for s, *_ in L.power_blocks([L.holders(q, mods, p) for q in placed], poly, p):   # batteries and switches
         ax.add_patch(shape_patch(s, color="#e0a800", alpha=0.75, lw=0))
     for q in placed:
         code, x, y, w, h = q["code"], q["x"], q["y"], q["w"], q["h"]
