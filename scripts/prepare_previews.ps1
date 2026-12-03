@@ -44,7 +44,7 @@ Write-Host '4/4 Stit a ozvucnice zvukoveho modulu'
 Invoke-Python 'import_sound.py' @($sound)
 
 $missing = @()
-foreach ($f in @('fusion\common\modules\RX.stl', 'fusion\common\modules\MOT_stoji.stl', 'fusion\common\modules\SRV_paka_rovna.stl', 'resources\sound\shield.stl',
+foreach ($f in @('fusion\common\modules\RX.stl', 'fusion\common\modules\MOT_standing.stl', 'fusion\common\modules\SRV_horn_straight.stl', 'resources\sound\shield.stl',
                  'resources\sound\speaker_box_30ml.stl', 'resources\sound\speaker_box_cap.stl')) {
     if (-not (Test-Path (Join-Path $root $f))) { $missing += $f }
 }

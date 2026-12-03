@@ -1,5 +1,5 @@
 """Nahled moznosti spojeni sloupku a pruchodu pro kabely na dvou sousednich pozicich (pohled shora).
-Vystup: previews/moznosti_sloupku.png"""
+Vystup: previews/boss_options.png"""
 import sys
 from pathlib import Path
 
@@ -129,5 +129,5 @@ handles = [plt.Rectangle((0, 0), 1, 1, color=col) for col in (C_SOLID, C_CAV, C_
 fig.legend(handles, ["plny material / okraj luzka", "dutina", "sloupek", "zebro", "pruchod pro kabely"],
            loc="lower center", ncol=5, fontsize=9)
 fig.tight_layout(rect=(0, 0.06, 1, 1))
-fig.savefig(ROOT / "previews" / "moznosti_sloupku.png", dpi=80)
+fig.savefig(ROOT / "previews" / "boss_options.png", dpi=80)
 print("hotovo")

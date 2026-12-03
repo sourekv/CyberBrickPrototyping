@@ -8,7 +8,7 @@ import trimesh
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "fusion" / "common" / "modules"
-mods = json.loads((MOD / "moduly.json").read_text(encoding="utf-8"))
+mods = json.loads((MOD / "modules.json").read_text(encoding="utf-8"))
 codes = sys.argv[1:] or [k for k, v in mods.items() if v["kind"] == "pcb"]
 for code in codes:
     m = trimesh.load_mesh(MOD / mods[code]["preview"])

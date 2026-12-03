@@ -1,6 +1,6 @@
 """Nahled kotouce na hrideli motoru 030 (smer a rychlost otaceni) a rezy drzaky motoru
 na desce prijimace (motor vzdy nastojato ve vezi). Rozmery z fusion/CyberBrickReceiver/layout.py (PARAMS, disc_shapes) a z dat
-modulu MOT. Vystup: previews/kotouc_motoru.png"""
+modulu MOT. Vystup: previews/motor_disc.png"""
 import sys
 from pathlib import Path
 
@@ -64,6 +64,6 @@ a2.set_aspect("equal")
 a2.autoscale()
 
 fig.tight_layout()
-out = P.root / "previews" / "kotouc_motoru.png"
+out = P.root / "previews" / "motor_disc.png"
 fig.savefig(out, dpi=90)
 print(out)

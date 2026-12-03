@@ -115,7 +115,7 @@ def holder_features(comp, body, mods, placed, p, warn):
     for q, h in zip(placed, hs):
         if "battery" in h:
             F.battery_beds(comp, body, mods, [q], dict(p, BoardThickness=h["battery"]), warn)
-        if "switch" in h:          # switch tray: the switch bed of the remote (cavity from pozice.json)
+        if "switch" in h:          # switch tray: the switch bed of the remote (cavity from slot.json)
             _, slot = F.load_modules()
             F.switch_beds(comp, body, mods, slot, [q], dict(p, BoardThickness=h["switch"]), warn)
     for i, ((z0, z1), shapes) in enumerate(grouped([c for h in hs for c in h["cut"]])):
@@ -233,7 +233,7 @@ def add_preview(design, root, mods, placed, p, warn):
         if code == "MOT":
             # the mesh lies (shaft +x, can centred on x = 0, axis at z = flats / 2, flats down and up);
             # standing: shaft up, flats towards +-y as the pocket, the rear face of the can on the ledge
-            # the mesh without the free wires (MOT_stoji.stl, scripts/prepare_modules.py), else the whole one
+            # the mesh without the free wires (MOT_standing.stl, scripts/prepare_modules.py), else the whole one
             m = mods["MOT"]
             ms = dict(mods)
             st = m.get("preview_standing")

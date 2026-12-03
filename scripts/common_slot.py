@@ -3,7 +3,7 @@ na spolecnou sadu der. Kontroluje:
   - deska plosneho spoje se vejde do spolecneho obdelniku pozice,
   - diry jsou od sebe dost daleko,
   - zadny sloupek pod dirou nekoliduje s vyvody pod deskou jineho prvku.
-Vystup: konzole + previews/jednotna_pozice.png"""
+Vystup: konzole + previews/common_slot.png"""
 import json
 from itertools import combinations
 from pathlib import Path
@@ -19,7 +19,7 @@ from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "fusion" / "common" / "modules"
-mods = json.loads((MOD / "moduly.json").read_text(encoding="utf-8"))
+mods = json.loads((MOD / "modules.json").read_text(encoding="utf-8"))
 
 # placement of each module centre in the slot so that its holes hit the common set
 PLACE = {
@@ -90,4 +90,4 @@ for ax, code in zip(axs, PLACE):
     ax.set_xlim(x0 - 3, x1 + 3)
     ax.set_ylim(y0 - 3, y1 + 3)
 fig.tight_layout()
-fig.savefig(ROOT / "previews" / "jednotna_pozice.png", dpi=85)
+fig.savefig(ROOT / "previews" / "common_slot.png", dpi=85)

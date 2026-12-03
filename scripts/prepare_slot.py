@@ -1,4 +1,4 @@
-"""Data jednotne pozice pro Fusion skript: fusion/common/modules/pozice.json
+"""Data jednotne pozice pro Fusion skript: fusion/common/modules/slot.json
 
 Pozice (ramec: stred pozice, X vpravo, Y od uzivatele):
   - obalka vsech desek plosnych spoju (lozko),
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "fusion" / "common"))
 from cb_geometry import path_outline  # noqa: E402
 MOD = ROOT / "fusion" / "common" / "modules"
-mods = json.loads((MOD / "moduly.json").read_text(encoding="utf-8"))
+mods = json.loads((MOD / "modules.json").read_text(encoding="utf-8"))
 
 PLACE = {"J2": (0.0, 2.5), "J1": (0.0, 2.5), "BTN": (2.5, 0.0), "RCK": (0.0, 4.25), "TX": (0.0, 0.0)}
 HOLE_RING = 2.2          # radius around a hole that must stay solid
@@ -242,7 +242,7 @@ def main():
         "place": {c: list(v) for c, v in PLACE.items()},
         "uses": {c: [list(h) for h in hs] for c, hs in holes.items()},
     }
-    (MOD / "pozice.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
+    (MOD / "slot.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
     print(f"Obalka {env[2] - env[0]:.2f} x {env[3] - env[1]:.2f} mm, der {len(all_holes)}, "
           f"dutin {len(polys)} ({sum(len(p.exterior.coords) for p in polys)} bodu), vyvody pod deskou max {below} mm")
     print(f"  zaobleni rohu luzka nejvic (vlevo dole, vpravo dole, vpravo nahore, vlevo nahore): "

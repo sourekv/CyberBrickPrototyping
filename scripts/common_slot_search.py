@@ -18,7 +18,7 @@ from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "fusion" / "common" / "modules"
-mods = json.loads((MOD / "moduly.json").read_text(encoding="utf-8"))
+mods = json.loads((MOD / "modules.json").read_text(encoding="utf-8"))
 HOLE_R = 2.2            # hole radius 1.1 + 1.1 mm material around it
 MIN_DIST = 3.6
 ENV = box(-17.0, -15.5, 17.0, 16.0)

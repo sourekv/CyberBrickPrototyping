@@ -643,9 +643,9 @@
   ],
   "preview": "SRV.stl",
   "horns": {
-   "1": "SRV_paka_rovna.stl",
-   "2": "SRV_paka_krizova.stl",
-   "3": "SRV_paka_jednostranna.stl"
+   "1": "SRV_horn_straight.stl",
+   "2": "SRV_horn_cross.stl",
+   "3": "SRV_horn_single.stl"
   }
  },
  "MOT": {
@@ -701,6 +701,6 @@
    ]
   ],
   "preview": "MOT.stl",
-  "preview_standing": "MOT_stoji.stl"
+  "preview_standing": "MOT_standing.stl"
  }
 }

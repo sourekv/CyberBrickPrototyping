@@ -9,7 +9,7 @@ bottom of the board Z = 0.
 The board is a grid of identical "slots". A slot takes any control or the transmitter:
 dual / single axis joystick XA011 / XA009, button XA008, three-position rocker XA010,
 transmitter XA003 + XA005. Each module sits at its own offset in the slot so that its mounting
-holes hit the common hole set (fusion/common/modules/pozice.json, made by scripts/prepare_slot.py).
+holes hit the common hole set (fusion/common/modules/slot.json, made by scripts/prepare_slot.py).
 A slot is a PCB recess with one cavity under it; the material left around it are the blocks with
 the screw holes. Cable channels fill the whole gaps between the slots and run above and below the
 grid; the cavities open into them. The power switch XA007 and the batteries have their own beds in

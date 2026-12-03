@@ -532,9 +532,9 @@ def preview_appearance(design, warn):
 
 
 
-def load_modules(slot_file="pozice.json"):
-    """Module data (moduly.json) and the slot data (pozice.json) from fusion/common/modules."""
-    with open(os.path.join(MOD_DIR, "moduly.json"), encoding="utf-8") as fh:
+def load_modules(slot_file="slot.json"):
+    """Module data (modules.json) and the slot data (slot.json) from fusion/common/modules."""
+    with open(os.path.join(MOD_DIR, "modules.json"), encoding="utf-8") as fh:
         mods = json.load(fh)
     slot = None
     if slot_file:

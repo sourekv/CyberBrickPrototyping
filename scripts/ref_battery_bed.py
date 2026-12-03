@@ -1,5 +1,5 @@
 """Rozbor lozka baterie v referencni desce MalcTheOracle (resources/OneButtonRocker_3mf):
-mapa hloubky shora a profily rezu pres nejhlubsi kapsu. Vystup: previews/ref_baterie.png + vypis."""
+mapa hloubky shora a profily rezu pres nejhlubsi kapsu. Vystup: previews/battery_reference.png + vypis."""
 import re
 import sys
 from pathlib import Path
@@ -49,7 +49,7 @@ if len(xx):
         ax.set_aspect("equal")
         ax.set_title(f"rez {'xy'[axis]} = {val:.1f}")
 fig.tight_layout()
-fig.savefig(ROOT / "previews" / "ref_baterie.png", dpi=80)
+fig.savefig(ROOT / "previews" / "battery_reference.png", dpi=80)
 print("hotovo")
 
 # profile of the battery bed across Y at several X (surface height from above)

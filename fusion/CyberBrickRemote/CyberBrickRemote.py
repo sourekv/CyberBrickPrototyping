@@ -15,7 +15,7 @@ defaults from layout.py); Vygenerovat builds a fresh design that stores the valu
 Parameters again, so running the script in it offers them for the next change.
 The layout is in layout.py. Shared with the other products in fusion/common: the geometry
 (cb_geometry.py), the Fusion building blocks and the settings window (cb_fusion.py), module
-dimensions modules/moduly.json and the slot modules/pozice.json (made by scripts/prepare_modules.py
+dimensions modules/modules.json and the slot modules/slot.json (made by scripts/prepare_modules.py
 and scripts/prepare_slot.py from the official CyberBrick CAD files).
 
 Frame: X = right, Y = away from the user, Z = up, bottom of the board at Z = 0.

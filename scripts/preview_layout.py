@@ -1,5 +1,5 @@
 """Nahled desky ovladace s jednotnymi pozicemi (stejny layout.py jako Fusion skript).
-Vystup: previews/rozlozeni.png - nekolik sestav, v pozicich ukazkove osazeni."""
+Vystup: previews/layout_remote.png - nekolik sestav, v pozicich ukazkove osazeni."""
 import sys
 from pathlib import Path
 
@@ -85,5 +85,5 @@ for ax, (title, over) in zip(axs.flat, CONFIGS):
     ax.set_aspect("equal")
     ax.autoscale()
 fig.tight_layout()
-fig.savefig(ROOT / "previews" / "rozlozeni.png", dpi=80)
+fig.savefig(ROOT / "previews" / "layout_remote.png", dpi=80)
 print("hotovo")

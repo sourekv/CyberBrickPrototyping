@@ -1,7 +1,7 @@
 """Najde v STL kazde soucastky desku plosneho spoje: osu kolmou na desku, uroven a tloustku
 desky, obrys desky a montazni diry (kruhove otvory v rezu deskou).
 
-Vystup: tabulka do konzole + resources/pcb_analyza.json (souradnice v ramci STL).
+Vystup: tabulka do konzole + resources/pcb_analysis.json (souradnice v ramci STL).
 """
 import json
 import math
@@ -95,7 +95,7 @@ def main():
                 print(f"  dira d={h['d']:.2f} stred {h['center']}")
             for l in r["other_loops"]:
                 print(f"  jiny otvor bbox {l['bbox']} plocha {l['area']}")
-    (ROOT / "resources" / "pcb_analyza.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (ROOT / "resources" / "pcb_analysis.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

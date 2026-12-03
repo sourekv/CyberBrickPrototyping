@@ -17,7 +17,7 @@ COMMON = ROOT / "fusion" / "common"
 MOD_DIR = COMMON / "modules"
 
 PRODUCTS = {
-    "remote": {"script": "CyberBrickRemote", "board": "Remote_board", "slot": "pozice.json"},
+    "remote": {"script": "CyberBrickRemote", "board": "Remote_board", "slot": "slot.json"},
     "receiver": {"script": "CyberBrickReceiver", "board": "Receiver_board", "slot": None},
 }
 
@@ -35,7 +35,7 @@ def load(argv=None, name=None):
     spec = importlib.util.spec_from_file_location(f"layout_{name}", folder / "layout.py")
     L = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(L)
-    mods = json.loads((MOD_DIR / "moduly.json").read_text(encoding="utf-8"))
+    mods = json.loads((MOD_DIR / "modules.json").read_text(encoding="utf-8"))
     if hasattr(L, "extra_mods"):            # product's own parts (sound module shield, speaker box)
         mods.update(L.extra_mods())
     slot = json.loads((MOD_DIR / info["slot"]).read_text(encoding="utf-8")) if info.get("slot") else None

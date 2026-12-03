@@ -7,7 +7,7 @@ Pro kazdou soucastku z resources/cad:
   - ulozi zjednoduseny nahled (shlukovani vrcholu) do fusion/common/modules/<kod>.stl,
   - zapise cestu k STEP souboru (step) a prevod z puvodniho STL do ramce desky (stl_to_board,
     matice 4x4 v mm); prevod STEP -> deska dopocita scripts/align_step.py,
-  - vse zapise do fusion/common/modules/moduly.json.
+  - vse zapise do fusion/common/modules/modules.json.
 """
 import json
 from pathlib import Path
@@ -292,8 +292,8 @@ def motor_030():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     old = {}
-    if (OUT / "moduly.json").exists():
-        old = json.loads((OUT / "moduly.json").read_text(encoding="utf-8"))
+    if (OUT / "modules.json").exists():
+        old = json.loads((OUT / "modules.json").read_text(encoding="utf-8"))
     data = {}
     items = [(k, (lambda k=k, a=a: pcb_module(k, *a))) for k, a in PCB_MODULES.items()]
     items += [("BAT", battery_14500), ("AAA", battery_aaa),
@@ -308,22 +308,22 @@ def main():
         data[code] = info
         print(f"{code:4s} {info['label']:32s} {info['w']:6.2f} x {info['h']:6.2f}  pod {info['below']:5.2f}"
               f"  nad {info['above']:5.2f}  diry {info['holes']}  nahled {len(small.faces)} troj.")
-    (OUT / "moduly.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+    (OUT / "modules.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     motor_standing_preview()
     servo_horn_previews()
 
 
 # servo horns of the 9g servo in the Bambu CAD (laid out flat beside the servo, hub up): file name part
 # -> preview mesh; the number is the choice ServoHorn of the receiver
-SERVO_HORNS = {"1": ("line arm", "SRV_paka_rovna.stl"), "2": ("cross arm", "SRV_paka_krizova.stl"),
-               "3": ("half arm1", "SRV_paka_jednostranna.stl")}
+SERVO_HORNS = {"1": ("line arm", "SRV_horn_straight.stl"), "2": ("cross arm", "SRV_horn_cross.stl"),
+               "3": ("half arm1", "SRV_horn_single.stl")}
 
 
 def servo_horn_previews():
     """Preview meshes of the servo horns in the frame of the servo (SRV.stl): turned over, the hub on
-    the shaft (x, y from moduly.json), the hub socket over the whole shaft (the shaft top at the
+    the shaft (x, y from modules.json), the hub socket over the whole shaft (the shaft top at the
     bottom of the horn plate), the arm along x."""
-    data = json.loads((OUT / "moduly.json").read_text(encoding="utf-8"))
+    data = json.loads((OUT / "modules.json").read_text(encoding="utf-8"))
     srv = data["SRV"]
     top = srv["above"]                                   # shaft tip above the underside of the tabs
     horns = {}
@@ -347,25 +347,25 @@ def servo_horn_previews():
         horns[k] = name
         print(f"{name}: {np.ptp(v[:, 0]):.1f} x {np.ptp(v[:, 1]):.1f} mm, naboj {hub_h:.2f} mm, z {v[:, 2].min():.2f}..{v[:, 2].max():.2f}")
     srv["horns"] = horns
-    (OUT / "moduly.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+    (OUT / "modules.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 MOT_WIRES_FROM = 23.0       # the free wires of the 030 motor start this far behind the middle of the can
 
 
 def motor_standing_preview():
-    """Preview mesh of the standing motor on the receiver (MOT_stoji.stl): MOT.stl without the free
+    """Preview mesh of the standing motor on the receiver (MOT_standing.stl): MOT.stl without the free
     wires, which would stick through the board (in reality they bend towards the cable window)."""
     import trimesh
     m = trimesh.load_mesh(OUT / "MOT.stl")
     keep = m.vertices[m.faces][:, :, 0].min(axis=1) > -MOT_WIRES_FROM
     m.update_faces(keep)
     m.remove_unreferenced_vertices()
-    m.export(OUT / "MOT_stoji.stl")
-    data = json.loads((OUT / "moduly.json").read_text(encoding="utf-8"))
-    data["MOT"]["preview_standing"] = "MOT_stoji.stl"
-    (OUT / "moduly.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"MOT_stoji.stl: {len(m.faces)} troj., x od {m.bounds[0][0]:.2f} mm")
+    m.export(OUT / "MOT_standing.stl")
+    data = json.loads((OUT / "modules.json").read_text(encoding="utf-8"))
+    data["MOT"]["preview_standing"] = "MOT_standing.stl"
+    (OUT / "modules.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"MOT_standing.stl: {len(m.faces)} troj., x od {m.bounds[0][0]:.2f} mm")
 
 
 if __name__ == "__main__":

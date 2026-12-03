@@ -97,7 +97,7 @@ python scripts/preview_layout.py
 python scripts/check_thin_top.py
 ```
 
-1. `preview_layout.py` draws the assemblies to `previews/rozlozeni.png`. For your own assembly add a line to `CONFIGS` in that script, e.g. `("My assembly", {"SlotColumns": 3, "BatteryRight": 0}),`.
+1. `preview_layout.py` draws the assemblies to `previews/layout_remote.png`. For your own assembly add a line to `CONFIGS` in that script, e.g. `("My assembly", {"SlotColumns": 3, "BatteryRight": 0}),`.
 2. `check_thin_top.py` must report 0 thin spots.
 3. Then Fusion (run the script, Generate in the window), export the STL and check:
 

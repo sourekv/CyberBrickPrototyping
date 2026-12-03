@@ -97,7 +97,7 @@ python scripts/preview_layout.py
 python scripts/check_thin_top.py
 ```
 
-1. `preview_layout.py` nakreslí sestavy do `previews/rozlozeni.png`. Pro vlastní sestavu přidat řádek do `CONFIGS` v tom skriptu, např. `("Moje sestava", {"SlotColumns": 3, "BatteryRight": 0}),`.
+1. `preview_layout.py` nakreslí sestavy do `previews/layout_remote.png`. Pro vlastní sestavu přidat řádek do `CONFIGS` v tom skriptu, např. `("Moje sestava", {"SlotColumns": 3, "BatteryRight": 0}),`.
 2. `check_thin_top.py` musí hlásit 0 tenkých míst.
 3. Pak Fusion (spustit skript, v okně Generate), export STL a kontrola:
 

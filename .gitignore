@@ -9,7 +9,7 @@ resources/OneButtonRocker_3mf/
 
 # site modulu odvozene z CAD od Bambu: jen lokalne, vyrobi je scripts/prepare_modules.py
 fusion/common/modules/*.stl
-overeni/
+verification/
 /*.3mf
 
 # Python

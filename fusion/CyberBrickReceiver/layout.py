@@ -169,7 +169,7 @@ SOUND_DIR = Path(__file__).resolve().parent.parent.parent / "resources" / "sound
 
 def extra_mods(sound_dir=SOUND_DIR):
     """Module records of the sound module shield (SND) and the speaker boxes (BOX15, BOX30) from
-    the data taken over by scripts/import_sound.py, in the same form as moduly.json."""
+    the data taken over by scripts/import_sound.py, in the same form as modules.json."""
     sh = json.loads((Path(sound_dir) / "shield.json").read_text(encoding="utf-8"))
     xs = [x for x, _ in sh["board"]["outline"]]
     ys = [y for _, y in sh["board"]["outline"]]

@@ -1,6 +1,6 @@
 """Zaobleni vnejsich rohu luzek (BedRound) proti skutecnym obrysum desek plosnych spoju
 a vnejsi rohy sten mezi kanaly (stejny polomer) na jednom krizeni kanalu.
-Vystup: previews/zaobleni_luzek.png"""
+Vystup: previews/bed_corners.png"""
 import json
 import sys
 from pathlib import Path
@@ -16,7 +16,7 @@ from product import load  # noqa: E402
 import prepare_slot as P  # noqa: E402
 L = load(name="remote").L
 
-s = json.loads((P.MOD / "pozice.json").read_text(encoding="utf-8"))
+s = json.loads((P.MOD / "slot.json").read_text(encoding="utf-8"))
 p = L.defaults()
 c = p["Clearance"]
 fig, axs = plt.subplots(1, 3, figsize=(15, 5.5))
@@ -59,5 +59,5 @@ ax.set_title("Roh mrizky: sede bloky s dirami, hnede dutiny, modre kanaly", font
 for ax in axs:
     ax.set_aspect("equal")
 fig.tight_layout()
-fig.savefig(ROOT / "previews" / "zaobleni_luzek.png", dpi=90)
+fig.savefig(ROOT / "previews" / "bed_corners.png", dpi=90)
 print("hotovo")
