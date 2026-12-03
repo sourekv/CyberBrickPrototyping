@@ -36,7 +36,7 @@ Hodnoty bez jednotky jsou celá čísla (počty a volby), hodnoty s `"mm"` jsou 
 | PowerRowGap | mezera nad bateriemi a vypínači | v mm, výchozí 20; celá je šachta na napájecí kabely a konektory |
 | CableGap | mezera pro kabel pod moduly | v mm, výchozí 4,5; bloky s dírami jsou zvýšené až k desce modulu, kabel vede pod modulem dutinou; 0 = desky v lůžku |
 | TestPiece | zkušební díly vedle desky | 0 žádné, 1 = samostatný díl na každou součást použitou na desce (stejné typy jen jednou), 2 = všechny díly, i když nejsou na desce |
-| ShowModules | ukázka osazení | 0 ne, 1 = zjednodušené meshe (rychlé), 2 = tělesa ze STEP (přesná, na kontrolu kolizí; jednou připravit, viz MANUAL_CZ.md, Spuštění ve Fusion bod 7) |
+| ShowModules | ukázka osazení | 0 ne, 1 = zjednodušené meshe (rychlé), 2 = tělesa ze STEP (přesná, na kontrolu kolizí; jednou připravit, viz MANUAL_CS.md, Spuštění ve Fusion bod 7) |
 
 Příklady:
 

@@ -8,14 +8,14 @@ Parametrické tištěné díly pro moduly Bambu Lab CyberBrick, generované skri
 
 | Výrobek | Fusion skript | Návod | Stav |
 |---|---|---|---|
-| Dálkový ovladač s univerzálními pozicemi | `fusion/CyberBrickRemote` | [MANUAL_CZ.md](MANUAL_CZ.md) | verze z6, ověřený tiskem |
-| Deska přijímače, protějšek ovladače: přijímač se zvukovým modulem, servy, motory a světly | `fusion/CyberBrickReceiver` | `RECEIVER_CZ.md` | v přípravě: deska s držáky a zkušební díly, čeká na zkušební tisk, viz zadání |
+| Dálkový ovladač s univerzálními pozicemi | `fusion/CyberBrickRemote` | [MANUAL_CS.md](MANUAL_CS.md) | verze z6, ověřený tiskem |
+| Deska přijímače, protějšek ovladače: přijímač se zvukovým modulem, servy, motory a světly | `fusion/CyberBrickReceiver` | `RECEIVER_CS.md` | v přípravě: deska s držáky a zkušební díly, čeká na zkušební tisk, viz zadání |
 
 ## Dokumenty
 
-- [DEVELOPMENT_SPEC_CZ.md](DEVELOPMENT_SPEC_CZ.md): zadání dalšího rozvoje (přejmenování, společný kód `fusion/common`, ovladač, platforma zvuku, propojení s projektem `CyberBrickSound`).
-- [CHANGE_REQUESTS_CZ.md](CHANGE_REQUESTS_CZ.md): jak zadávat úpravy.
-- [LAYOUT_EDITING_CZ.md](LAYOUT_EDITING_CZ.md): jak vyplnit `layout.py`.
+- [DEVELOPMENT_SPEC_CS.md](DEVELOPMENT_SPEC_CS.md): zadání dalšího rozvoje (přejmenování, společný kód `fusion/common`, ovladač, platforma zvuku, propojení s projektem `CyberBrickSound`).
+- [CHANGE_REQUESTS_CS.md](CHANGE_REQUESTS_CS.md): jak zadávat úpravy.
+- [LAYOUT_EDITING_CS.md](LAYOUT_EDITING_CS.md): jak vyplnit `layout.py`.
 
 ## Složky
 
@@ -28,7 +28,7 @@ Parametrické tištěné díly pro moduly Bambu Lab CyberBrick, generované skri
 
 ## Po naklonování
 
-Sítě součástek pro ukázku osazení nejsou v gitu (cizí modely, viz [MANUAL_CZ.md](MANUAL_CZ.md), kapitola Sítě pro ukázku osazení). Vyrobí je jeden skript:
+Sítě součástek pro ukázku osazení nejsou v gitu (cizí modely, viz [MANUAL_CS.md](MANUAL_CS.md), kapitola Sítě pro ukázku osazení). Vyrobí je jeden skript:
 
 ```powershell
 .\scripts\prepare_previews.ps1
@@ -36,7 +36,7 @@ Sítě součástek pro ukázku osazení nejsou v gitu (cizí modely, viz [MANUAL
 
 ## Přejmenování složky
 
-Skript `scripts/rename_project.ps1` přejmenuje složku na `CyberBrickPrototyping` a zkopíruje paměť Claude pro projekt. Spustit, až v projektu neběží Claude ani Fusion. Postup je v [DEVELOPMENT_SPEC_CZ.md](DEVELOPMENT_SPEC_CZ.md), etapa 1.
+Skript `scripts/rename_project.ps1` přejmenuje složku na `CyberBrickPrototyping` a zkopíruje paměť Claude pro projekt. Spustit, až v projektu neběží Claude ani Fusion. Postup je v [DEVELOPMENT_SPEC_CS.md](DEVELOPMENT_SPEC_CS.md), etapa 1.
 
 ## Licence
 
@@ -46,7 +46,7 @@ Projekt má tři licence podle druhu díla, stejně jako projekt `CyberBrickSoun
 |---|---|---|
 | Hardware: podklady pro výrobu tištěných dílů, tedy Fusion skripty výrobků s jejich `layout.py` (`fusion/`), a díly z nich vyrobené (STL, 3MF) | **CERN-OHL-S-2.0** (CERN Open Hardware Licence Version 2 - Strongly Reciprocal) | [LICENSE_HARDWARE](LICENSE_HARDWARE) |
 | Software: pomocné skripty (`scripts/`) | **GNU GPL v3 nebo novější** | [LICENSE](LICENSE) |
-| Dokumentace a obrázky (`*_CZ.md`, `*_EN.md`, `previews/`) | **CC BY-SA 4.0** | [LICENSE_DOCS](LICENSE_DOCS) |
+| Dokumentace a obrázky (`*_CS.md`, `*_EN.md`, `previews/`) | **CC BY-SA 4.0** | [LICENSE_DOCS](LICENSE_DOCS) |
 
 Cizí podklady si nechávají vlastní licenci:
 - CAD modulů od Bambu (`resources/cad/`, stahuje se, není v gitu) a sítě z něj odvozené (`fusion/common/modules/*.stl`, nejsou v gitu, vyrobí je `scripts/prepare_modules.py`) podléhají podmínkám Bambu Lab;

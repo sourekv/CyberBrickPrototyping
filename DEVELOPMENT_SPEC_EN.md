@@ -1,6 +1,6 @@
 # Specification: project development and a sound module test platform
 
-[Česky](DEVELOPMENT_SPEC_CZ.md) | English
+[Česky](DEVELOPMENT_SPEC_CS.md) | English
 
 State of 2026-11-30. Specification for the next work: renaming the project, shared code for several products, development of the remote control, and a new product: a platform for testing the sound module of the `CyberBrickSound` project.
 
@@ -38,9 +38,9 @@ New name: **`CyberBrickPrototyping`**, folder `CyberBrickPrototyping` next to th
 2. In Fusion, unlink `fusion/CyberBrick_Remote` and `fusion/CyberBrick_StepExport` from the old path and link them again from the new one (Scripts and Add-Ins > + icon).
 3. Claude's project memory is stored by folder path. Copy the files from `%USERPROFILE%\.claude\projects\<old path>\memory\` (the folder path with every character except letters and digits replaced by a dash) into the folder of the new path and continue the conversation opened in the new folder.
 4. Split the documentation:
-   - `README_CZ.md` / `README_EN.md`: project overview, list of products, shared parts and links;
-   - `MANUAL_CZ.md` / `MANUAL_EN.md` stays the remote control manual, titled "Remote control";
-   - a new manual `RECEIVER_CZ.md` / `RECEIVER_EN.md` for the receiver board;
+   - `README_CS.md` / `README_EN.md`: project overview, list of products, shared parts and links;
+   - `MANUAL_CS.md` / `MANUAL_EN.md` stays the remote control manual, titled "Remote control";
+   - a new manual `RECEIVER_CS.md` / `RECEIVER_EN.md` for the receiver board;
    - `CHANGE_REQUESTS` and `LAYOUT_EDITING` apply to both products; add the new terms to the glossary.
 5. Replace absolute paths in scripts and documents with relative ones. `git grep "Prototyping Remote"` finds them.
 6. Nothing changes in the Fusion defaults. The `Deska_ovladace` and `Zkusebni_dil_...` components stay as they are.

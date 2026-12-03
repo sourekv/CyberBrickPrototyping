@@ -1,5 +1,5 @@
 # Pripravi vsechny site pro ukazku osazeni (ShowModules 1) po naklonovani repozitare.
-# Site nejsou v gitu kvuli licencim (viz MANUAL_CZ.md, kapitola Site pro ukazku osazeni), proto si je
+# Site nejsou v gitu kvuli licencim (viz MANUAL_CS.md, kapitola Site pro ukazku osazeni), proto si je
 # kazdy vyrobi sam z puvodnich zdroju. Skript jde spustit znovu, hotove kroky preskoci nebo obnovi.
 #
 #   1. CAD modulu od Bambu (scripts/download_cad.ps1) a z nich site modulu a paky serva (scripts/prepare_modules.py)
