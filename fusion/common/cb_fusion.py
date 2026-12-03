@@ -729,7 +729,7 @@ def add_dialog_inputs(inputs, vals, L, version):
     """Settings window (English only): one input per parameter, filled with vals (L.DIALOG_*)."""
     inputs.addTextBoxCommandInput("verze", "Version", version, 1, True)
     for gi, (title, expanded, keys) in enumerate(L.dialog_groups()):
-        grp = inputs.addGroupCommandInput(f"skupina{gi}", title)
+        grp = inputs.addGroupCommandInput(f"group{gi}", title)
         grp.isExpanded = expanded
         ch = grp.children
         for k in keys:

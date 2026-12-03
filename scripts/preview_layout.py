@@ -1,5 +1,5 @@
-"""Nahled desky ovladace s jednotnymi pozicemi (stejny layout.py jako Fusion skript).
-Vystup: previews/layout_remote.png - nekolik sestav, v pozicich ukazkove osazeni."""
+"""Preview of the remote board with common slots (the same layout.py as the Fusion script).
+Output: previews/layout_remote.png - several assemblies, with a sample fitting in the slots."""
 import sys
 from pathlib import Path
 
@@ -33,14 +33,14 @@ def draw_mesh(ax, code, x, y, alpha=0.12, turn=False):
 
 
 CONFIGS = [
-    ("BatteryLeft 1, BatteryRight 1: 2x 14500 s vypinacem", {"BatteryLeft": 1, "BatteryRight": 1}),
-    ("BatteryLeft 1, BatteryRight 2: 14500 a box AAA", {"BatteryLeft": 1, "BatteryRight": 2}),
-    ("BatteryLeft 1, BatteryRight 0: jedna 14500 uprostred", {"BatteryLeft": 1, "BatteryRight": 0}),
-    ("2 x 3 pozice, BatteryLeft 2, BatteryRight 2: 2x AAA", {"SlotColumns": 2, "SlotRows": 3, "BatteryLeft": 2, "BatteryRight": 2}),
-    ("Zkusebni dil: pozice", {"_test": "SLOT"}),
-    ("Zkusebni dil: vypinac", {"_test": "SW"}),
-    ("Zkusebni dil: baterie 14500", {"_test": "BAT"}),
-    ("Zkusebni dil: box AAA", {"_test": "AAA"}),
+    ("BatteryLeft 1, BatteryRight 1: 2x 14500 with switch", {"BatteryLeft": 1, "BatteryRight": 1}),
+    ("BatteryLeft 1, BatteryRight 2: 14500 and box AAA", {"BatteryLeft": 1, "BatteryRight": 2}),
+    ("BatteryLeft 1, BatteryRight 0: one 14500 in the middle", {"BatteryLeft": 1, "BatteryRight": 0}),
+    ("2 x 3 slots, BatteryLeft 2, BatteryRight 2: 2x AAA", {"SlotColumns": 2, "SlotRows": 3, "BatteryLeft": 2, "BatteryRight": 2}),
+    ("Test piece: slot", {"_test": "SLOT"}),
+    ("Test piece: switch", {"_test": "SW"}),
+    ("Test piece: battery 14500", {"_test": "BAT"}),
+    ("Test piece: box AAA", {"_test": "AAA"}),
 ]
 fig, axs = plt.subplots(2, 4, figsize=(20, 13))
 for ax in axs.flat[len(CONFIGS):]:
@@ -86,4 +86,4 @@ for ax, (title, over) in zip(axs.flat, CONFIGS):
     ax.autoscale()
 fig.tight_layout()
 fig.savefig(ROOT / "previews" / "layout_remote.png", dpi=80)
-print("hotovo")
+print("done")

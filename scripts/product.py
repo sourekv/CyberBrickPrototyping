@@ -1,9 +1,9 @@
-"""Vyrobky projektu pro skripty v scripts/: slozka Fusion skriptu, nazev hlavniho dilu a nacteni
-layout.py vyrobku se spolecnymi daty modulu (fusion/common/modules).
+"""Products of the project for the scripts in scripts/: folder of the Fusion script, name of the main
+part, and loading of the product's layout.py with the shared module data (fusion/common/modules).
 
-Pouziti ve skriptu:
+Use in a script:
     from product import load
-    P = load(sys.argv)        # prvni argument "remote" (vychozi) nebo dalsi vyrobek; odebere ho z argv
+    P = load(sys.argv)        # first argument "remote" (default) or another product; removed from argv
     P.L, P.mods, P.slot, P.board
 """
 import importlib.util

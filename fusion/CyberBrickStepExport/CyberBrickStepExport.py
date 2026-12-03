@@ -1,11 +1,11 @@
 """
-CyberBrick remote - pomocny skript pro Fusion, spustit jednou.
+CyberBrick remote - helper script for Fusion, run once.
 
-Importuje STEP kazdeho modulu (cesty ve spolecnych datech ../common/modules/modules.json, klic "step") do
-docasneho designu a ulozi ho jako STL do resources/step_stl/<kod>.stl. Z nich pak
-scripts/align_step.py spocita, jak STEP posunout a natocit do ramce desky (step_to_board), aby
-ukazka osazeni ze STEP (ShowModules 2) sedela presne jako ukazka z meshu.
-Docasne designy se zavrou bez ulozeni.
+Imports the STEP of each module (paths in the shared data ../common/modules/modules.json, key "step")
+into a temporary design and saves it as STL to resources/step_stl/<code>.stl. From these
+scripts/align_step.py works out how to shift and turn the STEP into the board frame (step_to_board),
+so that the sample fitting from STEP (ShowModules 2) sits exactly like the one from the meshes.
+The temporary designs are closed without saving.
 """
 import json
 import os

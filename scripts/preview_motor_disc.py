@@ -1,6 +1,7 @@
-"""Nahled kotouce na hrideli motoru 030 (smer a rychlost otaceni) a rezy drzaky motoru
-na desce prijimace (motor vzdy nastojato ve vezi). Rozmery z fusion/CyberBrickReceiver/layout.py (PARAMS, disc_shapes) a z dat
-modulu MOT. Vystup: previews/motor_disc.png"""
+"""Preview of the disc on the shaft of the 030 motor (direction and speed of rotation) and a section
+through the motor holder on the receiver board (the motor always standing in its tower). Sizes from
+fusion/CyberBrickReceiver/layout.py (PARAMS, disc_shapes) and the MOT module data.
+Output: previews/motor_disc.png"""
 import sys
 from pathlib import Path
 
@@ -24,10 +25,10 @@ for s in d["slots"]:
     a1.fill(*zip(*s), color="white", ec="k", lw=0.5)
 a1.add_patch(plt.Circle((0, 0), d["hub"] / 2, fill=False, color="k", lw=0.8, ls="--"))
 a1.add_patch(plt.Circle((0, 0), d["hole"] / 2, color="white", ec="k", lw=0.8))
-a1.annotate("zarez = znacka pro otacky", (p["DiscDiameter"] / 2 - 1.5, 0), (4, -15), fontsize=8,
+a1.annotate("notch = mark for counting turns", (p["DiscDiameter"] / 2 - 1.5, 0), (4, -15), fontsize=8,
             arrowprops={"arrowstyle": "->"})
-a1.set_title(f"Kotouc shora: prumer {p['DiscDiameter']:.0f} mm, {int(p['DiscArms'])} spiralove prorezy, "
-             f"dira {p['DiscHole']} mm", fontsize=9)
+a1.set_title(f"Disc from the top: diameter {p['DiscDiameter']:.0f} mm, {int(p['DiscArms'])} spiral slots, "
+             f"hole {p['DiscHole']} mm", fontsize=9)
 a1.set_aspect("equal")
 a1.autoscale()
 
@@ -57,8 +58,8 @@ hd = p["DiscHubDiameter"] / 2
 a2.fill([-hd, hd, hd, -hd], [hz, hz, hz + p["DiscHubLength"], hz + p["DiscHubLength"]], color="#e8590c")
 dz = hz + p["DiscHubLength"]
 a2.fill([-R, R, R, -R], [dz, dz, dz + p["DiscThickness"], dz + p["DiscThickness"]], color="#e8590c")
-a2.text(0, bt + 1.0, "konektor, okno pro kabel dopredu", ha="center", fontsize=7)
-a2.set_title(f"Motor nastojato ve vezi {top - bt:.0f} mm nad deskou:\nplechovka na rimse, kotouc vodorovne nahore",
+a2.text(0, bt + 1.0, "connector, cable window to the front", ha="center", fontsize=7)
+a2.set_title(f"Motor standing in a tower {top - bt:.0f} mm above the board:\ncan on a ledge, disc horizontal at the top",
              fontsize=9)
 a2.set_aspect("equal")
 a2.autoscale()

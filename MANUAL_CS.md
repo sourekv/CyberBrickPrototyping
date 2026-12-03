@@ -4,6 +4,8 @@
 
 Parametrická deska ovladače pro moduly Bambu Lab CyberBrick s jednotnými pozicemi. Inspirace: deska od MalcTheOracle (`resources/PrototypingRemote_OneButtonRocker.3mf`).
 
+Od 3. 12. 2026 je v projektu anglicky všechno kromě české dokumentace (`*_CZ.md`): názvy souborů, komentáře v kódu, výpisy skriptů, náhledové obrázky i názvy komponent a těles ve Fusion. Přejmenované soubory: `fusion/common/modules/modules.json` a `slot.json` (dřív `moduly.json` a `pozice.json`), náhledy v `previews/` a lokální sítě `MOT_standing.stl` a `SRV_horn_*.stl`; úplný seznam je ve skriptu `scripts/rename_files_en.py`. Dříve vyrobené lokální sítě přejmenuje ten skript, nebo je znovu vyrobí `scripts/prepare_previews.ps1`.
+
 ## Jak to funguje
 
 - Deska je mřížka stejných **pozic**. Do každé pozice jde přišroubovat kterýkoli z těchto prvků: dvouosý joystick XA011, jednoosý joystick XA009, tlačítko XA008, třípolohová kolébka XA010 nebo vysílač XA003 + XA005.

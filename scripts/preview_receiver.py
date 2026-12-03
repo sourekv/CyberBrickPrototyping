@@ -1,6 +1,7 @@
-"""Nahled rozlozeni desky prijimace shora (stejny layout.py a drzaky holders() jako Fusion skript):
-zluta = drzaky na desce, bila = kapsy, fialova = otvory pro pasek (carkovane drazka zespodu), modra = diry.
-Spousti ho scripts/preview_layout.py receiver. Vystup: previews/layout_receiver.png - nekolik sestav."""
+"""Preview of the receiver board layout from the top (the same layout.py and holders() as the Fusion
+script): yellow = holders on the board, white = pockets, magenta = strap slots (dashed: groove on the
+bottom), blue = holes. Run by scripts/preview_layout.py receiver.
+Output: previews/layout_receiver.png - several assemblies."""
 import json
 import sys
 from pathlib import Path
@@ -112,11 +113,11 @@ def draw(ax, title, over):
 
 
 CONFIGS = [
-    ("Vychozi: 14500, ozvucnice 30 ml stoji, 3 serva, 2 motory nastojato, 2 LED huby", {}),
-    ("4 LED u hubu", {"LedsPerHub": 4}),
-    ("Box AAA, ozvucnice 15 ml, bez motoru", {"Battery": 2, "SpeakerBox": 15, "Motors": 0}),
-    ("Bez zvukoveho modulu: 4 serva, 2 motory, 2 LED huby", {"SoundModules": 0, "Servos": 4}),
-    ("Nejvic: 2 prijimace, 2 zvukove moduly, 2x 14500, 6 serv",
+    ("Default: 14500, 30 ml speaker box standing, 3 servos, 2 motors standing, 2 LED hubs", {}),
+    ("4 LEDs per hub", {"LedsPerHub": 4}),
+    ("Box AAA, 15 ml speaker box, no motors", {"Battery": 2, "SpeakerBox": 15, "Motors": 0}),
+    ("No sound module: 4 servos, 2 motors, 2 LED hubs", {"SoundModules": 0, "Servos": 4}),
+    ("Most: 2 receivers, 2 sound modules, 2x 14500, 6 servos",
      {"Receivers": 2, "SoundModules": 2, "Battery": 1, "Battery2": 1, "Servos": 6}),
 ]
 fig, axs = plt.subplots(1, len(CONFIGS), figsize=(6 * len(CONFIGS), 7))

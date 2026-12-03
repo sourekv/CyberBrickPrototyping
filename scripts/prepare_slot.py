@@ -1,17 +1,19 @@
-"""Data jednotne pozice pro Fusion skript: fusion/common/modules/slot.json
+"""Data of the common slot for the Fusion script: fusion/common/modules/slot.json
 
-Pozice (ramec: stred pozice, X vpravo, Y od uzivatele):
-  - obalka vsech desek plosnych spoju (lozko),
-  - spolecna sada montaznich der,
-  - vyvody pod deskou vsech prvku (cavities, zjednodusene polygony) - jen pro kontrolu,
-  - dutina pozice jako jeden souvisly tvar se zaoblenymi rohy (cavity_path: usecky a oblouky),
-    ktery obsahuje vsechny vyvody; material kolem ni tvori okraj luzka a bloky s dirami,
-  - dutina vypinace jako jeden zaobleny obdelnik, blok s dirou z materialu vpravo (switch_cavity),
-  - nejvetsi zaobleni rohu luzka pozice a vypinace, ktere jeste mine obrys desek (bed_fit,
-    switch_bed_fit; poradi vlevo dole, vpravo dole, vpravo nahore, vlevo nahore),
-  - umisteni stredu kazdeho prvku v pozici.
-Umisteni tlacitka a kolebky nasel scripts/common_slot_search.py. Skript vse znovu overi
-(vyvody v dutine, stena kolem der, rozestupy der) a pri chybe skonci.
+The slot (frame: slot centre, X to the right, Y away from the user):
+  - envelope of all PCBs (the bed),
+  - common set of mounting holes,
+  - leads under the PCB of all modules (cavities, simplified polygons) - only for checking,
+  - the slot cavity as one continuous shape with rounded corners (cavity_path: lines and arcs)
+    that holds all the leads; the material around it forms the bed rim and the blocks with holes,
+  - the switch cavity as one rounded rectangle, the block with the hole from the material on the
+    right (switch_cavity),
+  - the largest rounding of the corners of the slot bed and the switch bed that still misses the PCB
+    outlines (bed_fit, switch_bed_fit; order bottom left, bottom right, top right, top left),
+  - placement of the centre of each module in the slot.
+The placement of the button and the rocker was found by scripts/common_slot_search.py. The script
+checks everything again (leads in the cavity, wall around the holes, hole spacing) and stops on an
+error.
 """
 import json
 import math
@@ -158,14 +160,14 @@ def slot_cavity(holes, polys, env, top_open=False, bot_open=False):
     for p in polys:
         miss = p.difference(cav).area
         if miss > 0.05:
-            errors.append(f"vyvody {[round(v, 1) for v in p.bounds]} mimo dutinu ({miss:.2f} mm2)")
+            errors.append(f"leads {[round(v, 1) for v in p.bounds]} outside the cavity ({miss:.2f} mm2)")
     for h in holes:
         if cav.distance(Point(h)) < MIN_WALL_R:
-            errors.append(f"dira {h}: stena {cav.distance(Point(h)) - 1.1:.2f} mm")
+            errors.append(f"hole {h}: wall {cav.distance(Point(h)) - 1.1:.2f} mm")
     if errors:
-        raise SystemExit("CHYBA: dutina pozice: " + "; ".join(errors))
+        raise SystemExit("ERROR: slot cavity: " + "; ".join(errors))
     wall = min(cav.distance(Point(h)) for h in holes) - 1.1
-    print(f"  dutina pozice (otevrena nahoru {int(top_open)}, dolu {int(bot_open)}): jeden tvar {cav.area:.0f} mm2, {len(segs)} useku, nejtensi stena u diry {wall:.2f} mm")
+    print(f"  slot cavity (open to the top {int(top_open)}, bottom {int(bot_open)}): one shape {cav.area:.0f} mm2, {len(segs)} segments, thinnest wall at a hole {wall:.2f} mm")
     return segs
 
 
@@ -181,14 +183,14 @@ def switch_cavity():
     feet = footprint("SW").buffer(-FOOT_GROW + 0.05)     # pins with 0.05 mm margin
     errors = []
     if feet.difference(cav).area > 0.05:
-        errors.append(f"vyvody mimo dutinu ({feet.difference(cav).area:.2f} mm2)")
+        errors.append(f"leads outside the cavity ({feet.difference(cav).area:.2f} mm2)")
     hx, hy, _ = m["holes"][0]
     wall = cav.distance(Point(hx, hy)) - 1.1
     if cav.distance(Point(hx, hy)) < MIN_WALL_R:
-        errors.append(f"stena u diry {wall:.2f} mm")
+        errors.append(f"wall at the hole {wall:.2f} mm")
     if errors:
-        raise SystemExit("CHYBA: dutina vypinace: " + "; ".join(errors))
-    print(f"  dutina vypinace: jeden tvar {x1 - x0:.1f} x {y1 - y0:.1f} mm, stena u diry {wall:.2f} mm")
+        raise SystemExit("ERROR: switch cavity: " + "; ".join(errors))
+    print(f"  switch cavity: one shape {x1 - x0:.1f} x {y1 - y0:.1f} mm, wall at the hole {wall:.2f} mm")
     return segs
 
 
@@ -209,13 +211,13 @@ def main():
     errors = []
     for h in all_holes:
         if any(p.intersects(Point(h).buffer(HOLE_RING)) for p in polys):
-            errors.append(f"dira {h} zasahuje do dutiny")
+            errors.append(f"hole {h} reaches into the cavity")
     for i, a in enumerate(all_holes):
         for b in all_holes[i + 1:]:
             if math.dist(a, b) < MIN_DIST:
-                errors.append(f"diry {a} {b} jsou blize nez {MIN_DIST} mm")
+                errors.append(f"holes {a} {b} are closer than {MIN_DIST} mm")
     if errors:
-        raise SystemExit("CHYBA:\n" + "\n".join(errors))
+        raise SystemExit("ERROR:\n" + "\n".join(errors))
 
     below = max(mods[c]["below"] for c in PLACE)
     feet_all = unary_union(feet)
@@ -243,12 +245,12 @@ def main():
         "uses": {c: [list(h) for h in hs] for c, hs in holes.items()},
     }
     (MOD / "slot.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
-    print(f"Obalka {env[2] - env[0]:.2f} x {env[3] - env[1]:.2f} mm, der {len(all_holes)}, "
-          f"dutin {len(polys)} ({sum(len(p.exterior.coords) for p in polys)} bodu), vyvody pod deskou max {below} mm")
-    print(f"  zaobleni rohu luzka nejvic (vlevo dole, vpravo dole, vpravo nahore, vlevo nahore): "
-          f"pozice {bed_fit}, vypinac {sw_fit} mm")
+    print(f"Envelope {env[2] - env[0]:.2f} x {env[3] - env[1]:.2f} mm, holes {len(all_holes)}, "
+          f"cavities {len(polys)} ({sum(len(p.exterior.coords) for p in polys)} points), leads under the PCB max {below} mm")
+    print(f"  largest bed corner rounding (bottom left, bottom right, top right, top left): "
+          f"slot {bed_fit}, switch {sw_fit} mm")
     for h, r in zip(all_holes, boss_r):
-        print(f"  dira {h}: sloupek do prumeru {2 * r:.1f} mm")
+        print(f"  hole {h}: post up to diameter {2 * r:.1f} mm")
 
 
 if __name__ == "__main__":

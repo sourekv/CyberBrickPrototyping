@@ -1,10 +1,12 @@
-"""Zaznam volani Fusion API bez Fusion: spusti generovani vyrobku proti nahradnimu modulu adsk,
-ktery jen zapisuje volani (nazev metody a argumenty, cisla zaokrouhlena na 1e-6). Dva zaznamy
-pred zmenou kodu a po ni se pak porovnaji: shodny zaznam = Fusion postavi stejna telesa.
+"""Record of the Fusion API calls without Fusion: runs the generation of a product against a fake
+adsk module that only records the calls (method name and arguments, numbers rounded to 1e-6). Two
+records, before and after a code change, are then compared: equal records = Fusion builds the same
+bodies.
 
-Pouziti: python scripts/trace_fusion.py [remote|receiver] vystup.txt
-Sestavy: vychozi hodnoty a nekolik dalsich (viz CONFIGS). Nahradni adsk nevraci zadne hrany ani
-plochy, takze vyber hran pro zaobleni a zkoseni se tu neprojevi (ten porovna az STL z Fusion)."""
+Usage: python scripts/trace_fusion.py [remote|receiver] output.txt
+Assemblies: the default values and a few others (see CONFIGS). The fake adsk returns no edges or
+faces, so the choice of edges for fillets and chamfers does not show here (only the STL from Fusion
+compares that)."""
 import importlib.util
 import sys
 import types
@@ -84,23 +86,23 @@ def fake_adsk():
 
 CONFIGS = {
     "remote": [
-        ("vychozi", {}),
+        ("default", {}),
         ("2x 14500, TestPiece 2", {"BatteryLeft": 1, "BatteryRight": 1, "TestPiece": 2}),
-        ("CableGap 0, AAA vlevo", {"CableGap": 0.0, "BatteryLeft": 2, "BatteryRight": 0}),
-        ("2 x 3, bez kanalu, obalka", {"SlotColumns": 2, "SlotRows": 3, "Passages": 0, "RectOutline": 0,
+        ("CableGap 0, AAA left", {"CableGap": 0.0, "BatteryLeft": 2, "BatteryRight": 0}),
+        ("2 x 3, no channels, envelope", {"SlotColumns": 2, "SlotRows": 3, "Passages": 0, "RectOutline": 0,
                                        "Strap": 0, "ShowModules": 0}),
     ],
     "receiver": [
-        ("vychozi", {}),
-        ("bez zvukoveho modulu, 4 serva, bez zkusebnich dilu, zkusebni kotouce",
+        ("default", {}),
+        ("no sound module, 4 servos, no test pieces, test discs",
          {"SoundModules": 0, "Servos": 4, "TestPiece": 0, "DiscHoleTest": 1}),
-        ("2 prijimace, 2 zvukove moduly, 2x 14500, 6 serv",
+        ("2 receivers, 2 sound modules, 2x 14500, 6 servos",
          {"Receivers": 2, "SoundModules": 2, "Battery": 1, "Battery2": 1, "Servos": 6}),
-        ("14500 a AAA, 2 prijimace bez zvuku, 5 serv",
+        ("14500 and AAA, 2 receivers without sound, 5 servos",
          {"Receivers": 2, "SoundModules": 0, "Battery": 1, "Battery2": 2, "Servos": 5}),
-        ("2 zvukove moduly, bez znacky",
+        ("2 sound modules, no mark",
          {"SoundModules": 2, "DiscMark": 0, "ShowModules": 0}),
-        ("AAA, 15 ml, 4 LED, bez okraje a pasku",
+        ("AAA, 15 ml, 4 LEDs, no rim and strap",
          {"Battery": 2, "SpeakerBox": 15, "LedsPerHub": 4, "RimHeight": 0.0, "Strap": 0}),
     ],
 }
@@ -126,10 +128,10 @@ def main():
         vals.update(over)
         S.generate(vals)
     text = "\n".join(LOG) + "\n"
-    errs = [ln for ln in LOG if "Chyba" in ln]
+    errs = [ln for ln in LOG if "messageBox('Error:" in ln]
     if out:
         out.write_text(text, encoding="utf-8")
-    print(f"{prod}: {len(LOG)} radku zaznamu, chyb {len(errs)}" + (f" -> {out}" if out else ""))
+    print(f"{prod}: {len(LOG)} record lines, errors {len(errs)}" + (f" -> {out}" if out else ""))
     for e in errs:
         print(e[:2000])
     sys.exit(1 if errs else 0)

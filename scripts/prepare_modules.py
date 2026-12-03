@@ -1,13 +1,15 @@
-"""Pripravi data modulu CyberBrick pro Fusion skripty vyrobku (spolecna data ve fusion/common/modules).
+"""Prepares the data of the CyberBrick modules for the product Fusion scripts (shared data in
+fusion/common/modules).
 
-Pro kazdou soucastku z resources/cad:
-  - prevede STL do "ramce desky": X/Y = rovina desky plosneho spoje, stred desky v pocatku,
-    Z nahoru, spodni plocha desky plosneho spoje Z = 0 (u baterii spodek tela Z = 0),
-  - zmeri obrys desky (obdelnik), montazni diry (d 2.4-3.0 mm), presah soucastek pod a nad deskou,
-  - ulozi zjednoduseny nahled (shlukovani vrcholu) do fusion/common/modules/<kod>.stl,
-  - zapise cestu k STEP souboru (step) a prevod z puvodniho STL do ramce desky (stl_to_board,
-    matice 4x4 v mm); prevod STEP -> deska dopocita scripts/align_step.py,
-  - vse zapise do fusion/common/modules/modules.json.
+For each part from resources/cad it:
+  - transforms the STL into the "board frame": X/Y = plane of the PCB, PCB centre at the origin,
+    Z up, bottom face of the PCB at Z = 0 (for the batteries the bottom of the body at Z = 0),
+  - measures the PCB outline (rectangle), the mounting holes (d 2.4-3.0 mm), and how far the
+    components reach below and above the PCB,
+  - saves a simplified preview (vertex clustering) to fusion/common/modules/<code>.stl,
+  - records the path of the STEP file (step) and the transform from the original STL into the board
+    frame (stl_to_board, 4x4 matrix in mm); the STEP -> board transform is added by scripts/align_step.py,
+  - writes everything to fusion/common/modules/modules.json.
 """
 import json
 from pathlib import Path
@@ -19,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CAD = ROOT / "resources" / "cad"
 OUT = ROOT / "fusion" / "common" / "modules"
 
-# kod: (vzor nazvu STL, osa kolmo k desce, smer "nahoru" +1/-1, osa X desky, popis)
+# code: (STL name pattern, axis normal to the PCB, "up" direction +1/-1, board X axis, label)
 PCB_MODULES = {
     "TX": ("Remote Control Transmitter-XA003-XA005", 1, +1, 0, "Transmitter XA003 + XA005"),
     "J2": ("Dual-Axis Channel Joystick", 1, +1, 0, "Dual-axis joystick XA011"),
@@ -27,11 +29,11 @@ PCB_MODULES = {
     "BTN": ("Button Board with 2Pin", 1, +1, 0, "Button XA008"),
     "RCK": ("Rocker Switch Board", 1, +1, 0, "Three-position rocker XA010"),
     "SW": ("Power Switch Board", 1, +1, 0, "Switch XA007"),
-    # prijimac: kolikove listy S1..S4, M1, M2 a napajeni nahoru, jadro XA003 visi pod deskou XA004
+    # receiver: pin headers S1..S4, M1, M2 and power facing up, the XA003 core hangs below the XA004 PCB
     "RX": ("Remote Control Receiver-XA003-XA004", 1, +1, 0, "Receiver XA003 + XA004"),
-    # LED hub: uzky prouzek 6 x 28 mm, v CAD stoji svisle (delka = CAD Z), soucastky na +Y
+    # LED hub: narrow strip 6 x 28 mm, standing upright in the CAD (length = CAD Z), components on +Y
     "LH": ("Connector-XA006", 1, +1, 2, "LED hub WS2812 XA006"),
-    # RGBW LED: desticka 6 x 6 mm tloustky 1 mm, LED a konektor IDC na +Y
+    # RGBW LED: 6 x 6 mm board 1 mm thick, LED and IDC connector on +Y
     "LED": ("IDC-KB003", 1, +1, 2, "RGBW LED WS2812 KB003", 1.0),
 }
 PCB_T = 1.6
@@ -192,7 +194,7 @@ def battery_aaa():
     mesh = trimesh.Trimesh(v, m.faces, process=False)
     wire = "+x" if v[:, 0].max() > (x1 - x0) / 2 + 1 else "-x"
     sw = v[v[:, 2] > v[:, 2].max() - 0.05]
-    print(f"AAA telo {x1 - x0:.1f} mm, kabel {wire}, vypinac nahore x {sw[:, 0].min():.1f}..{sw[:, 0].max():.1f}"
+    print(f"AAA body {x1 - x0:.1f} mm, cable {wire}, switch on top x {sw[:, 0].min():.1f}..{sw[:, 0].max():.1f}"
           f" y {sw[:, 1].min():.1f}..{sw[:, 1].max():.1f}")
     return mesh, {
         "label": "Battery box 3x AAA XA012", "kind": "battery",
@@ -306,8 +308,8 @@ def main():
         if "step_to_board" in old.get(code, {}):          # from scripts/align_step.py
             info["step_to_board"] = old[code]["step_to_board"]
         data[code] = info
-        print(f"{code:4s} {info['label']:32s} {info['w']:6.2f} x {info['h']:6.2f}  pod {info['below']:5.2f}"
-              f"  nad {info['above']:5.2f}  diry {info['holes']}  nahled {len(small.faces)} troj.")
+        print(f"{code:4s} {info['label']:32s} {info['w']:6.2f} x {info['h']:6.2f}  below {info['below']:5.2f}"
+              f"  above {info['above']:5.2f}  holes {info['holes']}  preview {len(small.faces)} triangles")
     (OUT / "modules.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     motor_standing_preview()
     servo_horn_previews()
@@ -345,7 +347,7 @@ def servo_horn_previews():
         out = trimesh.Trimesh(v, m.faces[:, ::-1], process=False)
         out.export(OUT / name)
         horns[k] = name
-        print(f"{name}: {np.ptp(v[:, 0]):.1f} x {np.ptp(v[:, 1]):.1f} mm, naboj {hub_h:.2f} mm, z {v[:, 2].min():.2f}..{v[:, 2].max():.2f}")
+        print(f"{name}: {np.ptp(v[:, 0]):.1f} x {np.ptp(v[:, 1]):.1f} mm, hub {hub_h:.2f} mm, z {v[:, 2].min():.2f}..{v[:, 2].max():.2f}")
     srv["horns"] = horns
     (OUT / "modules.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
 
@@ -365,7 +367,7 @@ def motor_standing_preview():
     data = json.loads((OUT / "modules.json").read_text(encoding="utf-8"))
     data["MOT"]["preview_standing"] = "MOT_standing.stl"
     (OUT / "modules.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"MOT_standing.stl: {len(m.faces)} troj., x od {m.bounds[0][0]:.2f} mm")
+    print(f"MOT_standing.stl: {len(m.faces)} triangles, x from {m.bounds[0][0]:.2f} mm")
 
 
 if __name__ == "__main__":

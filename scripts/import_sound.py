@@ -1,30 +1,33 @@
-"""Prevezme podklady zvukoveho modulu z projektu CyberBrickSound do resources/sound/.
+"""Takes the data of the sound module from the CyberBrickSound project into resources/sound/.
 
-Projekt CyberBrickSound se hleda ve vedlejsi slozce (../CyberBrickSound), jinou cestu jde zadat:
-    python scripts/import_sound.py [cesta/k/CyberBrickSound] [--no-3d]
+The CyberBrickSound project is looked for in the sibling folder (../CyberBrickSound); another path can
+be given:
+    python scripts/import_sound.py [path/to/CyberBrickSound] [--no-3d]
 
-Zapise (soubory v resources/sound se rucne neupravuji, po zmene stitu nebo ozvucnice staci skript spustit
-znovu a zmeny jsou videt v git diff):
-  shield.json       z hardware/shield/shield.kicad_pcb: obrys desky, montazni diry, soucastky (poloha, strana,
-                    obrys podle courtyard), konektory J1 (vstup S, V, G), J2 (reproduktor), patice J3 a J4
-                    a z nich deska ESP32-S3-Zero s USB-C; s 3D exportem i vysky soucastek nad deskou a pod ni
-  speaker_box.json  z hardware/speaker_box/speaker_box.scad: rozmery ozvucnice 15 a 30 ml, vicko, otvor
-                    pro kabel (stejne vzorce jako v OpenSCAD)
-  SOURCE.md         odkud podklady jsou, hash commitu CyberBrickSound, datum, licence
-  *.stl             jen lokalne (git je ignoruje): stit z KiCadu (kicad-cli, modely .step) i s deskou
-                    ESP32-S3-Zero, ozvucnice a vicko zkopirovane z hardware/speaker_box
+It writes (the files in resources/sound are not edited by hand; after a change of the shield or the
+speaker box just run the script again and the changes show in git diff):
+  shield.json       from hardware/shield/shield.kicad_pcb: board outline, mounting holes, components
+                    (position, side, outline from the courtyard), connectors J1 (input S, V, G),
+                    J2 (speaker), sockets J3 and J4 and from them the ESP32-S3-Zero board with USB-C;
+                    with the 3D export also the heights of the components above and below the board
+  speaker_box.json  from hardware/speaker_box/speaker_box.scad: sizes of the 15 and 30 ml speaker box,
+                    cap, cable hole (the same formulas as in OpenSCAD)
+  SOURCE.md         where the data comes from, CyberBrickSound commit hash, date, licence
+  *.stl             local only (ignored by git): the shield from KiCad (kicad-cli, .step models) with the
+                    ESP32-S3-Zero board, the speaker boxes and the cap copied from hardware/speaker_box
 
-ESP32-S3-Zero: model STEP od Waveshare se stahuje rucne do resources/sound/ESP32-S3-Zero_v2.stp
-(odkaz ZERO_URL, git ho ignoruje). Kdyz tam je, prevede se pres kicad-cli na sit a vlozi se do
-shield.stl na sve misto v paticich; bez nej je stit bez Zero.
+ESP32-S3-Zero: the STEP model from Waveshare is downloaded by hand to resources/sound/ESP32-S3-Zero_v2.stp
+(link ZERO_URL, ignored by git). When it is there, it is converted to a mesh by kicad-cli and put into
+shield.stl at its place in the sockets; without it the shield has no Zero.
 
-Ramec (mm): pocatek ve stredu ctyr montaznich der, x vpravo, y nahoru (pri pohledu shora na stit),
-z = 0 spodni strana desky stitu. KiCad ma y dolu, tady je otocene.
+Frame (mm): origin in the centre of the four mounting holes, x to the right, y up (looking at the shield
+from the top), z = 0 the underside of the shield board. KiCad has y down, here it is flipped.
 
-Deska Zero neni v KiCadu nakreslena (sedi v paticich J3 a J4). Jeji poloha je z patic: konec patic
-s vyvodem 1 (5V, GND, 3V3 na Zero) je strana s USB-C. Spodek desky Zero je nad paticemi o plast jejich
-vlastni listy (2,5 mm, jako fab/shield_3d_check.md v CyberBrickSound). Tlacitka Boot a Reset jsou na
-Zero vedle USB-C (docs/shield-pcb.md), jejich presna poloha neni v podkladech: pas u USB-C (priblizne).
+The Zero board is not drawn in KiCad (it sits in the sockets J3 and J4). Its position comes from the
+sockets: the socket end with pin 1 (5V, GND, 3V3 on the Zero) is the USB-C side. The bottom of the Zero
+board is above the sockets by the plastic of its own pin header (2.5 mm, as in fab/shield_3d_check.md in
+CyberBrickSound). The Boot and Reset buttons are on the Zero next to the USB-C (docs/shield-pcb.md);
+their exact position is not in the data: a band at the USB-C (approximate).
 """
 import json
 import math
@@ -257,7 +260,7 @@ def zero_mesh(cli, zbox, z0, usb_dir):
     zbox, its bottom at z0 (headers below it, on the sockets), the USB-C towards usb_dir. None when
     the STEP is missing."""
     if not ZERO_STEP.exists():
-        print(f"model Zero chybi ({ZERO_STEP.name}, stahnout z {ZERO_URL}), stit bez Zero")
+        print(f"Zero model missing ({ZERO_STEP.name}, download from {ZERO_URL}), shield without the Zero")
         return None
     import numpy as np
     import trimesh
@@ -302,7 +305,7 @@ def export_shield_stl(pcb_path, stl, cx, cy, zbox=None, z0=None, usb_dir="top"):
     STEP is there; returns the heights of the parts (without the Zero)."""
     cli = KICAD / "bin" / "kicad-cli.exe"
     if not cli.exists():
-        print(f"kicad-cli nenalezen ({cli}), STL stitu vynechano")
+        print(f"kicad-cli not found ({cli}), shield STL left out")
         return None
     models = (KICAD / "share" / "kicad" / "3dmodels").as_posix()
     text = pcb_path.read_text(encoding="utf-8").replace('.wrl"', '.step"')
@@ -323,7 +326,7 @@ def export_shield_stl(pcb_path, stl, cx, cy, zbox=None, z0=None, usb_dir="top"):
     zm = zero_mesh(cli, zbox, z0, usb_dir) if zbox is not None else None
     (trimesh.util.concatenate([m, zm]) if zm is not None else m).export(stl)
     if zm is not None:
-        print(f"  Zero ze STEP vlozen do shield.stl: z {zm.bounds[0][2]:.2f} .. {zm.bounds[1][2]:.2f} mm")
+        print(f"  Zero from STEP put into shield.stl: z {zm.bounds[0][2]:.2f} .. {zm.bounds[1][2]:.2f} mm")
     return {"stl_bounds": [[round(v, 3) for v in lo], [round(v, 3) for v in hi]],
             "parts_top_z": round(float(hi[2]), 3), "parts_bottom_z": round(float(lo[2]), 3),
             "note": "from the KiCad STL of the shield with its parts (without the Zero); z = 0 bottom of the board"}
@@ -393,23 +396,24 @@ def source_md(src):
         remote = remote[:-4] if remote.endswith(".git") else remote
     h, d, *subj = head.split(" ", 2) if head else ("?", "?", "")
     lines = [
-        "# Podklady zvukoveho modulu",
+        "# Sound module data",
         "",
-        f"Prevzato skriptem `scripts/import_sound.py` dne {date.today().isoformat()} z projektu `CyberBrickSound`"
+        f"Taken by `scripts/import_sound.py` on {date.today().isoformat()} from the `CyberBrickSound` project"
         + (f" ({remote})" if remote else "") + ".",
         "",
         f"- commit `{h[:12]}` ({d}): {subj[0] if subj else ''}",
-        "- zmeny ve slozce hardware oproti commitu: " + ("ano, pozor (prevzata je pracovni kopie)" if dirty else "zadne"),
-        "- zdroje: `hardware/shield/shield.kicad_pcb`, `hardware/speaker_box/speaker_box.scad` a STL ozvucnice",
+        "- changes in the hardware folder against the commit: " + ("yes, careful (the working copy was taken)" if dirty else "none"),
+        "- sources: `hardware/shield/shield.kicad_pcb`, `hardware/speaker_box/speaker_box.scad` and the speaker box STL",
         "",
-        "Licence: hardware projektu CyberBrickSound je pod **CERN-OHL-S-2.0** (strongly reciprocal), plne zneni",
-        "v `LICENSE_HARDWARE` tohoto projektu. Prevzate rozmery a site zustavaji pod touto licenci.",
+        "Licence: the hardware of the CyberBrickSound project is under **CERN-OHL-S-2.0** (strongly reciprocal), full",
+        "text in `LICENSE_HARDWARE` of this project. The dimensions and meshes taken stay under this licence.",
         "",
-        "Soubory se rucne neupravuji: po zmene stitu nebo ozvucnice spustit skript znovu. Hodnoty, ktere v podkladech",
-        "nejsou (vule, poloha tlacitek Boot / Reset na Zero), patri do PARAMS platformy.",
+        "The files are not edited by hand: after a change of the shield or the speaker box run the script again. Values",
+        "that are not in the data (clearances, position of the Boot / Reset buttons on the Zero) belong to the PARAMS",
+        "of the platform.",
         "",
-        "V gitu jsou `shield.json`, `speaker_box.json` a tento soubor. Site (`*.stl`) jsou jen lokalne, vyrobi je",
-        "tento skript (STL stitu potrebuje KiCad 10 s kicad-cli).",
+        "In git are `shield.json`, `speaker_box.json` and this file. The meshes (`*.stl`) are local only, made by",
+        "this script (the shield STL needs KiCad 10 with kicad-cli).",
     ]
     return "\n".join(lines) + "\n"
 
@@ -419,7 +423,7 @@ def main():
     do_3d = "--no-3d" not in sys.argv
     src = Path(args[0]) if args else ROOT.parent / "CyberBrickSound"
     if not (src / "hardware" / "shield" / "shield.kicad_pcb").exists():
-        sys.exit(f"Projekt CyberBrickSound nenalezen: {src}")
+        sys.exit(f"CyberBrickSound project not found: {src}")
     OUT.mkdir(parents=True, exist_ok=True)
     shield = shield_data(src, do_3d)
     box = speaker_box_data(src)
@@ -428,15 +432,15 @@ def main():
     (OUT / "SOURCE.md").write_text(source_md(src), encoding="utf-8")
     b = shield["board"]
     z = shield["zero"]
-    print(f"stit: {b['w']} x {b['h']} x {b['thickness']} mm, diry {[(h['x'], h['y'], h['d']) for h in shield['holes']]}")
-    print(f"  J1 ven: {shield['connectors']['J1']['opens_to']}, J2 ven: {shield['connectors']['J2']['opens_to']}, "
+    print(f"shield: {b['w']} x {b['h']} x {b['thickness']} mm, holes {[(h['x'], h['y'], h['d']) for h in shield['holes']]}")
+    print(f"  J1 out: {shield['connectors']['J1']['opens_to']}, J2 out: {shield['connectors']['J2']['opens_to']}, "
           f"USB-C Zero: {z['usb_c']['edge']}, Zero {z['bbox']} z {z['z_bottom']}..{z['z_top']}")
     if "heights" in shield:
-        print(f"  soucastky stitu z {shield['heights']['parts_bottom_z']} .. {shield['heights']['parts_top_z']} mm")
+        print(f"  shield components z {shield['heights']['parts_bottom_z']} .. {shield['heights']['parts_top_z']} mm")
     for ml, bx in box["boxes_ml"].items():
-        print(f"ozvucnice {ml} ml: prumer {bx['outer_d']} (zavit {bx['thread_d']}), vyska {bx['total_h']}, s vickem {bx['with_cap_h']}, "
-              f"otvor kabelu z {bx['cable_hole']['z']}" + (f", STL {bx.get('stl_extents')}" if bx.get("stl_extents") else ""))
-    print(f"vystup: {OUT}")
+        print(f"speaker box {ml} ml: diameter {bx['outer_d']} (thread {bx['thread_d']}), height {bx['total_h']}, with cap {bx['with_cap_h']}, "
+              f"cable hole z {bx['cable_hole']['z']}" + (f", STL {bx.get('stl_extents')}" if bx.get("stl_extents") else ""))
+    print(f"output: {OUT}")
 
 
 if __name__ == "__main__":

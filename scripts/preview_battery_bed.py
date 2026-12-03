@@ -1,5 +1,5 @@
-"""Prurez luzkem baterie 14500 (stejny profil jako battery_cradle ve Fusion skriptu).
-Vystup: previews/battery_bed.png"""
+"""Section through the 14500 battery bed (the same profile as battery_cradle in the Fusion script).
+Output: previews/battery_bed.png"""
 import math
 import sys
 from pathlib import Path
@@ -55,8 +55,8 @@ ax.add_patch(pack)
 ax.set_aspect("equal")
 ax.set_xlim(-w, w)
 ax.set_ylim(-1, fl + pr["h"] + 3)
-ax.set_title(f"Prurez luzkem baterie 14500: zaobleni r {r:.2f} mm, vule {c} mm, deska {H:g} mm, dno {fl:g} mm\n"
-             f"pasek (fialova) {p['StrapWidth']:g} mm: otvory {p['StrapSlot']:g} mm, drazka zespodu {p['StrapDepth']:g} mm",
+ax.set_title(f"Section through the 14500 battery bed: rounding r {r:.2f} mm, clearance {c} mm, board {H:g} mm, floor {fl:g} mm\n"
+             f"strap (magenta) {p['StrapWidth']:g} mm: slots {p['StrapSlot']:g} mm, groove on the bottom {p['StrapDepth']:g} mm",
              fontsize=9)
 fig.savefig(ROOT / "previews" / "battery_bed.png", dpi=90)
-print("hotovo")
+print("done")

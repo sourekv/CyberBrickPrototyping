@@ -1,8 +1,9 @@
-"""Kontrola tenkych mist desky bez Fusion: z rozlozeni (layout.py) slozi vyrezy ve dvou urovnich
-a hleda material uzsi nez MIN_WALL mm. Vystup: seznam mist (x, y, plocha).
-  nahore : luzka pozic a vypinacu, kanaly, zaobleni rohu, ctverce rohu u luzek, otvory pro pasek,
-           luzko baterie,
-  pod luzky: kanaly se zaoblenymi rohy, zaobleni rohu, dutiny pozic a vypinacu, luzko baterie."""
+"""Check of the thin spots of the board without Fusion: from the layout (layout.py) it builds the cuts
+at two levels and looks for material narrower than MIN_WALL mm. Output: list of spots (x, y, area).
+  top        : beds of the slots and switches, channels, corner rounding, corner squares at the beds,
+               strap slots, battery bed,
+  below beds : channels with rounded corners, corner rounding, cavities of the slots and switches,
+               battery bed."""
 import sys
 from pathlib import Path
 
@@ -25,9 +26,9 @@ def thin(name, outline, cuts):
     h = MIN_WALL / 2
     bad = mat.difference(mat.buffer(-h).buffer(h))
     bad = [g for g in getattr(bad, "geoms", [bad]) if g.area > 0.05]
-    print(f"{name}: tenka mista pod {MIN_WALL} mm: {len(bad)}")
+    print(f"{name}: thin spots under {MIN_WALL} mm: {len(bad)}")
     for g in bad:
-        print(f"  x {g.centroid.x:7.1f}  y {g.centroid.y:7.1f}  plocha {g.area:.2f} mm2")
+        print(f"  x {g.centroid.x:7.1f}  y {g.centroid.y:7.1f}  area {g.area:.2f} mm2")
     return len(bad)
 
 
@@ -57,7 +58,7 @@ def check(name, p, test=None):
             for s in (L.strap_slot_paths(sl, p) if sl else []):
                 top.append(Polygon(L.path_outline(s)))
                 deep.append(Polygon(L.path_outline(s)))
-    return thin(f"{name} nahore", poly, top) + thin(f"{name} pod luzky", poly, deep)
+    return thin(f"{name} top", poly, top) + thin(f"{name} below beds", poly, deep)
 
 
 def check_blocks(p):
@@ -79,16 +80,16 @@ def check_blocks(p):
         if R > 0:                            # convex vertical corners rounded with BedRound
             mat = mat.buffer(-R, join_style=1).buffer(R, join_style=1)
         mat = mat.difference(holes)
-        n += thin(f"zvysene bloky pozice (dutina {key}, vyska {L.post_height(p):g} mm)", list(mat.exterior.coords)
+        n += thin(f"raised slot blocks (cavity {key}, height {L.post_height(p):g} mm)", list(mat.exterior.coords)
                   if mat.geom_type == "Polygon" else bed.exterior.coords, [] if mat.geom_type == "Polygon" else
                   [bed.difference(mat)])
     return n
 
 
 p = L.defaults()
-n = check("deska", p) + check_blocks(p)
-n += check("deska CableGap 0", dict(p, CableGap=0))
+n = check("board", p) + check_blocks(p)
+n += check("board CableGap 0", dict(p, CableGap=0))
 for bt in ((1, 1), (1, 2), (2, 2), (1, 0)):          # every test piece of every battery set
     p = dict(L.defaults(), BatteryLeft=bt[0], BatteryRight=bt[1])
-    n += sum(check(f"zkusebni dil {L.TEST_NAMES[t]} ({bt[0]}, {bt[1]})", p, t) for t in L.test_pieces(mods, slot, p))
+    n += sum(check(f"test piece {L.TEST_NAMES[t]} ({bt[0]}, {bt[1]})", p, t) for t in L.test_pieces(mods, slot, p))
 sys.exit(1 if n else 0)

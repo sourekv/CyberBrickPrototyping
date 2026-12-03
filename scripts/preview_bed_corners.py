@@ -1,6 +1,6 @@
-"""Zaobleni vnejsich rohu luzek (BedRound) proti skutecnym obrysum desek plosnych spoju
-a vnejsi rohy sten mezi kanaly (stejny polomer) na jednom krizeni kanalu.
-Vystup: previews/bed_corners.png"""
+"""Rounding of the outer corners of the beds (BedRound) against the real PCB outlines, and the outer
+corners of the walls between the channels (the same radius) at one channel crossing.
+Output: previews/bed_corners.png"""
 import json
 import sys
 from pathlib import Path
@@ -28,14 +28,14 @@ ax.fill(*zip(*L.path_outline(L.bed_path((e[0] - c, e[1] - c, e[2] + c, e[3] + c)
 for code, (dx, dy) in P.PLACE.items():
     ax.plot(*translate(P.pcb_outline(code), dx, dy).exterior.xy, lw=0.7, label=code)
 ax.legend(fontsize=7)
-ax.set_title(f"Luzko pozice (cerne) a obrysy desek, rohy {s['bed_fit']} mm (BedRound {p['BedRound']:g})", fontsize=9)
+ax.set_title(f"Slot bed (black) and PCB outlines, corners {s['bed_fit']} mm (BedRound {p['BedRound']:g})", fontsize=9)
 
 ax = axs[1]
 m = P.mods["SW"]
 ax.fill(*zip(*L.path_outline(L.bed_path((-m["w"] / 2 - c, -m["h"] / 2 - c, m["w"] / 2 + c, m["h"] / 2 + c),
                                         s["switch_bed_fit"], p))), fill=False, color="k", lw=1.2)
 ax.plot(*P.pcb_outline("SW").exterior.xy, lw=0.7)
-ax.set_title(f"Luzko vypinace a obrys desky, rohy {s['switch_bed_fit']} mm", fontsize=9)
+ax.set_title(f"Switch bed and PCB outline, corners {s['switch_bed_fit']} mm", fontsize=9)
 ax = axs[2]
 mods = P.mods
 placed, poly = L.layout(mods, s, p)
@@ -55,9 +55,9 @@ for cc in L.channel_corners(placed, mods, s, p):
 xs, ys = zip(*poly)
 ax.set_xlim(min(xs) + 3, min(xs) + 85)
 ax.set_ylim(min(ys) + 34, min(ys) + 116)
-ax.set_title("Roh mrizky: sede bloky s dirami, hnede dutiny, modre kanaly", fontsize=9)
+ax.set_title("Grid corner: grey blocks with holes, brown cavities, blue channels", fontsize=9)
 for ax in axs:
     ax.set_aspect("equal")
 fig.tight_layout()
 fig.savefig(ROOT / "previews" / "bed_corners.png", dpi=90)
-print("hotovo")
+print("done")

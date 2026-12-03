@@ -1,11 +1,12 @@
-"""Prevod STEP modulu do ramce desky pro ukazku osazeni ze STEP (ShowModules 2).
+"""Transform of the module STEP files into the board frame for the sample fitting from STEP (ShowModules 2).
 
-STEP a STL od Bambu maji jiny pocatek i natoceni. Fusion skript fusion/CyberBrickStepExport
-ulozi kazdy STEP jako STL do resources/step_stl/<kod>.stl; tento skript ho srovna s puvodnim STL
-(24 natoceni po osach, pak ICP) a do fusion/common/modules/modules.json zapise
-step_to_board = stl_to_board * (STEP -> STL), matice 4x4 v mm. Vypise zbytkovou odchylku.
+The STEP and STL from Bambu have a different origin and orientation. The Fusion script
+fusion/CyberBrickStepExport saves each STEP as STL to resources/step_stl/<code>.stl; this script
+aligns it with the original STL (24 axis rotations, then ICP) and writes
+step_to_board = stl_to_board * (STEP -> STL), a 4x4 matrix in mm, to fusion/common/modules/modules.json.
+It prints the remaining deviation.
 
-Poradi: prepare_modules.py, Fusion CyberBrickStepExport (jednou), align_step.py.
+Order: prepare_modules.py, Fusion CyberBrickStepExport (once), align_step.py.
 """
 import itertools
 import json
@@ -75,7 +76,7 @@ def main():
     for code, m in mods.items():
         src = STEP_STL / f"{code}.stl"
         if not m.get("step") or not src.exists():
-            print(f"{code:4s} chybi {src.relative_to(ROOT)} (spustit ve Fusion CyberBrickStepExport)")
+            print(f"{code:4s} missing {src.relative_to(ROOT)} (run CyberBrickStepExport in Fusion)")
             continue
         T, dev = align(trimesh.load_mesh(src), trimesh.load_mesh(ROOT / m["stl"]))
         B = np.array(m["stl_to_board"]) @ T
@@ -85,7 +86,7 @@ def main():
             m["step_to_board"] = [[round(float(v), 6) for v in row] for row in B]
         else:
             m.pop("step_to_board", None)
-        print(f"{code:4s} odchylka STEP proti STL {dev:.3f} mm {'ano' if ok else 'NE, vynechano'}")
+        print(f"{code:4s} deviation of STEP from STL {dev:.3f} mm {'yes' if ok else 'NO, left out'}")
     MODS.write_text(json.dumps(mods, indent=1, ensure_ascii=False), encoding="utf-8")
     sys.exit(1 if bad else 0)
 

@@ -1,7 +1,7 @@
-"""Najde v STL kazde soucastky desku plosneho spoje: osu kolmou na desku, uroven a tloustku
-desky, obrys desky a montazni diry (kruhove otvory v rezu deskou).
+"""Finds the PCB in the STL of each part: the axis normal to the PCB, the level and thickness of the
+PCB, its outline and the mounting holes (round holes in the section through the PCB).
 
-Vystup: tabulka do konzole + resources/pcb_analysis.json (souradnice v ramci STL).
+Output: a table in the console + resources/pcb_analysis.json (coordinates in the STL frame).
 """
 import json
 import math
@@ -85,16 +85,16 @@ def main():
         r = analyze(stl)
         out.append(r)
         print(f"\n== {stl.stem}")
-        print(f"  normala {r['normal_axis']}{r['pcb_side']}, deska {r['pcb_face']} / {r['pcb_other_face']}"
-              f" (tl. {r['pcb_thickness']}), osy roviny {r['plane_axes']}")
+        print(f"  normal {r['normal_axis']}{r['pcb_side']}, PCB {r['pcb_face']} / {r['pcb_other_face']}"
+              f" (thickness {r['pcb_thickness']}), plane axes {r['plane_axes']}")
         if "outline" in r:
             o = r["outline"]
             b = o["bbox"]
-            print(f"  obrys bbox {b}  ->  {b[2]-b[0]:.2f} x {b[3]-b[1]:.2f}, plocha {o['area']}, bodu {o['npts']}")
+            print(f"  outline bbox {b}  ->  {b[2]-b[0]:.2f} x {b[3]-b[1]:.2f}, area {o['area']}, points {o['npts']}")
             for h in r["holes"]:
-                print(f"  dira d={h['d']:.2f} stred {h['center']}")
+                print(f"  hole d={h['d']:.2f} centre {h['center']}")
             for l in r["other_loops"]:
-                print(f"  jiny otvor bbox {l['bbox']} plocha {l['area']}")
+                print(f"  other opening bbox {l['bbox']} area {l['area']}")
     (ROOT / "resources" / "pcb_analysis.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 

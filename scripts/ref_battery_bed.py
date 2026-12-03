@@ -1,5 +1,6 @@
-"""Rozbor lozka baterie v referencni desce MalcTheOracle (resources/OneButtonRocker_3mf):
-mapa hloubky shora a profily rezu pres nejhlubsi kapsu. Vystup: previews/battery_reference.png + vypis."""
+"""Analysis of the battery bed in the MalcTheOracle reference board (resources/OneButtonRocker_3mf):
+depth map from the top and section profiles through the deepest pocket.
+Output: previews/battery_reference.png + printout."""
 import re
 import sys
 from pathlib import Path
@@ -17,7 +18,7 @@ v = np.array(re.findall(r'<vertex x="([-\d.e]+)" y="([-\d.e]+)" z="([-\d.e]+)"',
 f = np.array(re.findall(r'<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"', text), int)
 m = trimesh.Trimesh(v, f, process=False)
 lo, hi = m.bounds
-print("rozmer", (hi - lo).round(2))
+print("size", (hi - lo).round(2))
 # depth map: first hit from above
 xs = np.arange(lo[0] + 0.25, hi[0], 0.5)
 ys = np.arange(lo[1] + 0.25, hi[1], 0.5)
@@ -31,14 +32,14 @@ fig, axs = plt.subplots(1, 3, figsize=(18, 6))
 im = axs[0].pcolormesh(X, Y, Z, shading="auto")
 fig.colorbar(im, ax=axs[0])
 axs[0].set_aspect("equal")
-axs[0].set_title("vyska povrchu shora")
+axs[0].set_title("surface height from the top")
 # deepest pocket region: z below 40 % of the height
 deep = Z < lo[2] + 0.4 * (hi[2] - lo[2])
 yy, xx = np.where(deep)
 if len(xx):
     cx, cy = xs[xx].mean(), ys[yy].mean()
-    print("hluboka kapsa: x", xs[xx].min(), "..", xs[xx].max(), " y", ys[yy].min(), "..", ys[yy].max(),
-          " nejnizsi z", np.nanmin(Z[deep]).round(2))
+    print("deep pocket: x", xs[xx].min(), "..", xs[xx].max(), " y", ys[yy].min(), "..", ys[yy].max(),
+          " lowest z", np.nanmin(Z[deep]).round(2))
     for ax, axis, val in ((axs[1], 0, cx), (axs[2], 1, cy)):
         n = np.eye(3)[axis]
         sec = m.section(plane_origin=n * val, plane_normal=n)
@@ -47,18 +48,18 @@ if len(xx):
             d = np.asarray(d)
             ax.plot(d[:, oth[0]], d[:, oth[1]], "k-", lw=0.8)
         ax.set_aspect("equal")
-        ax.set_title(f"rez {'xy'[axis]} = {val:.1f}")
+        ax.set_title(f"section {'xy'[axis]} = {val:.1f}")
 fig.tight_layout()
 fig.savefig(ROOT / "previews" / "battery_reference.png", dpi=80)
-print("hotovo")
+print("done")
 
 # profile of the battery bed across Y at several X (surface height from above)
-print("profil luzka baterie (y: z) pri x = -20, 0, 20")
+print("battery bed profile (y: z) at x = -20, 0, 20")
 for xv in (-20.0, 0.0, 20.0):
     i = np.argmin(np.abs(xs - xv))
     row = [(round(ys[j], 1), round(Z[j, i], 2)) for j in range(len(ys)) if -50 <= ys[j] <= -17]
     print(f" x={xv}:", " ".join(f"{y}:{z}" for y, z in row[::2]))
-print("delka luzka v ose x pri y = -35:")
+print("bed length along x at y = -35:")
 j = np.argmin(np.abs(ys + 35))
 row = [(round(xs[i], 1), round(Z[j, i], 2)) for i in range(len(xs)) if -32 <= xs[i] <= 32]
 print(" ", " ".join(f"{x}:{z}" for x, z in row[::2]))

@@ -1,4 +1,4 @@
-"""Nahled jedne pozice: dutina, vyrezy pro vyvody, teleso sloupku a diry. Vystup: previews/slot_posts.png"""
+"""Preview of one slot: cavity, cuts for the leads, post body and holes. Output: previews/slot_posts.png"""
 import sys
 from pathlib import Path
 
@@ -24,7 +24,7 @@ for x, y in slot["holes"]:
     ax.add_patch(plt.Circle((x, y), p["ScrewHoleDiameter"] / 2, color="k"))
 ax.set_aspect("equal")
 ax.autoscale()
-ax.set_title("Pozice: dutina jako jeden tvar (hneda), luzko (cara)", fontsize=9)
+ax.set_title("Slot: cavity as one shape (brown), bed (line)", fontsize=9)
 mods = P.mods
 m = mods["SW"]
 w, h = m["w"], m["h"]
@@ -35,6 +35,6 @@ for hx, hy, _ in m["holes"]:
     ax2.add_patch(plt.Circle((hx, hy), p["ScrewHoleDiameter"] / 2, color="k"))
 ax2.set_aspect("equal")
 ax2.autoscale()
-ax2.set_title("Luzko vypinace: dutina jako jeden tvar (hneda), luzko (cara)", fontsize=9)
+ax2.set_title("Switch bed: cavity as one shape (brown), bed (line)", fontsize=9)
 fig.savefig(ROOT / "previews" / "slot_posts.png", dpi=90)
-print("hotovo")
+print("done")

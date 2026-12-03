@@ -1,7 +1,8 @@
-"""Porovnani dvou exportu z Fusion (STL): rozmery, objem a nejvetsi vzdalenost povrchu jednoho
-dilu od druheho (body na povrchu obou siti, obe strany). Shodne dily = odchylka pod MAX_DEV.
+"""Comparison of two Fusion exports (STL): size, volume and the largest distance of the surface of
+one part from the other (points on the surface of both meshes, both ways). Equal parts = deviation
+under MAX_DEV.
 
-Pouziti: python scripts/compare_stl.py stary.stl novy.stl"""
+Usage: python scripts/compare_stl.py old.stl new.stl"""
 import sys
 from pathlib import Path
 
@@ -22,11 +23,11 @@ def main():
     a, b = (trimesh.load_mesh(Path(f)) for f in sys.argv[1:3])
     for name, m in (("A", a), ("B", b)):
         size = m.bounds[1] - m.bounds[0]
-        print(f"{name}: {size[0]:.3f} x {size[1]:.3f} x {size[2]:.3f} mm, objem {m.volume / 1000:.4f} cm3, "
-              f"uzavreny {'ano' if m.is_watertight else 'ne'}")
+        print(f"{name}: {size[0]:.3f} x {size[1]:.3f} x {size[2]:.3f} mm, volume {m.volume / 1000:.4f} cm3, "
+              f"watertight {'yes' if m.is_watertight else 'no'}")
     shift = a.bounds[0] - b.bounds[0]
     if np.abs(shift).max() > 1e-6:
-        print(f"posun B o {shift.round(3)} mm (jiny pocatek)")
+        print(f"shift B by {shift.round(3)} mm (other origin)")
         b = b.copy()
         b.apply_translation(shift)
     pa, pb = surface_points(a), surface_points(b)
@@ -34,10 +35,10 @@ def main():
     dev = max(float(np.abs(trimesh.proximity.signed_distance(b, pa[::4])).max()),
               float(np.abs(trimesh.proximity.signed_distance(a, pb[::4])).max()))
     near = max(float(cKDTree(pb).query(pa)[0].max()), float(cKDTree(pa).query(pb)[0].max()))
-    print(f"nejvetsi odchylka povrchu {dev:.4f} mm (nejblizsi vzorek {near:.3f} mm), "
-          f"rozdil objemu {abs(a.volume - b.volume):.3f} mm3")
+    print(f"largest surface deviation {dev:.4f} mm (nearest sample {near:.3f} mm), "
+          f"volume difference {abs(a.volume - b.volume):.3f} mm3")
     same = dev < MAX_DEV
-    print("SHODNE" if same else "ROZDILNE")
+    print("EQUAL" if same else "DIFFERENT")
     sys.exit(0 if same else 1)
 
 

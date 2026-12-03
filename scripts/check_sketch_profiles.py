@@ -1,6 +1,6 @@
-"""Kontrola profilu nacrtu kanalu: simuluje, jak Fusion sklada profily z obdelniku v jednom
-nacrtu (vsechny uzavrene plochy), a porovna vyrez se sjednocenim obdelniku.
-Kdyz je vyrez vetsi, nacrt uzavira navic plochu (napr. celou pozici)."""
+"""Check of the profiles of the channel sketch: simulates how Fusion makes profiles from rectangles in
+one sketch (all closed areas) and compares the cut with the union of the rectangles.
+When the cut is larger, the sketch closes an extra area (e.g. a whole slot)."""
 import sys
 from pathlib import Path
 
@@ -26,7 +26,7 @@ def cut_area(rects):
 
 
 a, b = cut_area(pas)
-print(f"vse v jednom nacrtu: vyrez {a:.0f} mm2, kanaly {b:.0f} mm2")
+print(f"all in one sketch: cut {a:.0f} mm2, channels {b:.0f} mm2")
 for i, g in enumerate(L.disjoint_groups(pas)):
     a, b = cut_area(g)
-    print(f"skupina {i + 1} ({len(g)} obdelniku): vyrez {a:.0f} mm2, kanaly {b:.0f} mm2")
+    print(f"group {i + 1} ({len(g)} rectangles): cut {a:.0f} mm2, channels {b:.0f} mm2")

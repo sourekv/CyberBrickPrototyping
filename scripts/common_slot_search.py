@@ -1,10 +1,10 @@
-"""Hleda posunuti tlacitka (BTN) a kolebky (RCK) v jednotne pozici tak, aby:
-  - jejich diry nekolidovaly s vyvody pod deskou zadneho jineho prvku (krouzek HOLE_R kolem diry),
-  - diry ostatnich prvku nekolidovaly s jejich vyvody,
-  - deska se vesla do obalky joysticku / vysilace (34 x 31,5 mm),
-  - pribylo co nejmene novych der (sdileni der s joystickem / vysilacem).
-Joysticky a vysilac jsou pevne (diry +-14 / 0 a +-14 / +-12,5).
-Varianty: s otocenim BTN / RCK o 0 / 90 / 180 / 270 stupnu."""
+"""Searches for the shift of the button (BTN) and the rocker (RCK) in the common slot so that:
+  - their holes do not collide with the leads under the PCB of any other module (ring HOLE_R around the hole),
+  - the holes of the other modules do not collide with their leads,
+  - the PCB fits into the envelope of the joystick / transmitter (34 x 31.5 mm),
+  - as few new holes as possible are added (sharing holes with the joystick / transmitter).
+The joysticks and the transmitter are fixed (holes +-14 / 0 and +-14 / +-12.5).
+Variants: BTN / RCK turned by 0 / 90 / 180 / 270 degrees."""
 import json
 import math
 from itertools import product
@@ -74,26 +74,26 @@ def search(code, others, with_tx):
 
 
 for with_tx in (False, True):
-    print(f"\n===== {'s vysilacem' if with_tx else 'bez vysilace'} =====")
+    print(f"\n===== {'with transmitter' if with_tx else 'without transmitter'} =====")
     others = dict(FIXED)
     for code in ("BTN", "RCK"):
         r = search(code, others, with_tx)
         if not r:
-            print(f"{code}: zadne platne umisteni")
+            print(f"{code}: no valid placement")
             break
         n, _, _, _, ang, cx, cy, holes = r[0]
-        print(f"{code}: otoceni {ang}, stred ({cx}, {cy}), diry {[(float(a), float(b)) for a, b in holes]}, "
-              f"novych der {n}  (moznosti {len(r)}, z toho bez otoceni {sum(1 for x in r if not x[1])})")
+        print(f"{code}: turn {ang}, centre ({cx}, {cy}), holes {[(float(a), float(b)) for a, b in holes]}, "
+              f"new holes {n}  (options {len(r)}, of them without turning {sum(1 for x in r if not x[1])})")
         others[code] = placed(code, cx, cy, ang)
         others[code] = others[code] + ((ang, cx, cy),)
     else:
         use = {k: v for k, v in others.items() if with_tx or k != "TX"}
         allh = sorted({(float(a), float(b)) for v in use.values() for a, b in v[0]})
-        print("Spolecna sada der:", allh)
+        print("Common hole set:", allh)
         # full cross check: every hole a module does not use must be clear of its parts below the PCB
         bad = [(k, h) for k, v in use.items() for h in allh
                if h not in [(float(a), float(b)) for a, b in v[0]] and v[2].intersects(Point(h).buffer(HOLE_R))]
         dmin = min(math.dist(a, b) for i, a in enumerate(allh) for b in allh[i + 1:])
-        print("Kolize:", bad or "zadne", f" nejmensi vzdalenost der {dmin:.2f} mm")
+        print("Collisions:", bad or "none", f" smallest hole distance {dmin:.2f} mm")
         rects = unary_union([v[1] for v in use.values()]).bounds
-        print("Obalka desek:", [round(x, 2) for x in rects])
+        print("PCB envelope:", [round(x, 2) for x in rects])

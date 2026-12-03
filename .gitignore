@@ -1,13 +1,13 @@
-# podklady od Bambu (CAD modulu) a cizi modely: velke, daji se stahnout znovu (viz NAVOD.md)
+# resources from Bambu (CAD of the modules) and third-party models: large, can be downloaded again (see MANUAL_EN.md)
 resources/cad/
 resources/step_stl/
 resources/*.3mf
 resources/OneButtonRocker_3mf/
 
-# exporty z Fusion pro tisk (vznikaji znovu ze skriptu)
+# Fusion exports for printing (made again by the scripts)
 /*.stl
 
-# site modulu odvozene z CAD od Bambu: jen lokalne, vyrobi je scripts/prepare_modules.py
+# module meshes derived from the Bambu CAD: local only, made by scripts/prepare_modules.py
 fusion/common/modules/*.stl
 verification/
 /*.3mf
@@ -16,7 +16,7 @@ verification/
 __pycache__/
 *.pyc
 
-# 3D modely (CAD od Bambu, exporty z Fusion, site): jen lokalne, nikde v projektu do gitu
+# 3D models (Bambu CAD, Fusion exports, meshes): local only, never in git anywhere in the project
 *.stl
 *.STL
 *.stp

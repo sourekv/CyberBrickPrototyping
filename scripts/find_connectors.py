@@ -1,5 +1,5 @@
-"""Vypise samostatna telesa zjednodusenych modulu (ramec modulu, spodek desky plosneho spoje Z = 0),
-aby slo najit konektory SH1.0 / XH2.54 a jejich stranu (nad / pod deskou)."""
+"""Lists the separate bodies of the simplified modules (module frame, bottom of the PCB at Z = 0),
+to find the SH1.0 / XH2.54 connectors and their side (above / below the PCB)."""
 import json
 import sys
 from pathlib import Path

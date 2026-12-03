@@ -1,5 +1,5 @@
-"""Nahled modulu v ramci desky: pohled shora (XY) a zepredu (XZ), obrys DPS a diry.
-Vystup: previews/modules.png"""
+"""Preview of the modules in the board frame: view from the top (XY) and the front (XZ), PCB outline
+and holes. Output: previews/modules.png"""
 import json
 from pathlib import Path
 
@@ -29,7 +29,7 @@ for i, (code, d) in enumerate(data.items()):
             ax.axhline(0, color="r")
         ax.autoscale()
         ax.set_aspect("equal")
-        ax.set_title(f"{code} {'shora' if row == 0 else 'zepredu'}", fontsize=9)
+        ax.set_title(f"{code} {'top' if row == 0 else 'front'}", fontsize=9)
 out = ROOT / "previews" / "modules.png"
 out.parent.mkdir(exist_ok=True)
 fig.tight_layout()

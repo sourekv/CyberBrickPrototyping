@@ -1,5 +1,5 @@
-"""Nahled moznosti spojeni sloupku a pruchodu pro kabely na dvou sousednich pozicich (pohled shora).
-Vystup: previews/boss_options.png"""
+"""Preview of the options for joining the posts and for the cable passages on two neighbouring slots
+(view from the top). Output: previews/boss_options.png"""
 import sys
 from pathlib import Path
 
@@ -107,7 +107,7 @@ def option(ax, kind):
             mx = (g[0] + g[2]) / 2 - 8
             pas.append(box(mx - 5, g[1] - EDGE - 14, mx + 5, g[1] + LED + 0.5))
         draw(ax, unary_union(pas), C_PASS, 0.9, 3)
-        ax.text(0, ey0 - c - EDGE - 12, "k vypinaci a baterii", ha="center", fontsize=7)
+        ax.text(0, ey0 - c - EDGE - 12, "to the switch and battery", ha="center", fontsize=7)
     for _, _, _, holes, _ in parts:
         for h in holes:
             ax.add_patch(plt.Circle(h, HOLE_R, color="k", zorder=5))
@@ -117,17 +117,17 @@ def option(ax, kind):
 
 
 TITLES = {
-    "ribs": "A  Zebra v pozici + pruchody\nsloupky spojene zebry s okrajem luzka,\nkabely pruchody ve stenach (modre)",
-    "common": "B  Jedna spolecna dutina\ncela deska dutá, okraje luzek a sloupky\njeden ram, zebra k obvodove stene",
-    "merge": "C  Sloucit blizke sloupky\nsloupky blizko sebe = jeden blok,\nkabely pruchody ve stenach (modre)",
+    "ribs": "A  Ribs in the slot + passages\nposts joined to the bed rim by ribs,\ncables through passages in the walls (blue)",
+    "common": "B  One common cavity\nthe whole board hollow, bed rims and posts\none frame, ribs to the outer wall",
+    "merge": "C  Merge close posts\nposts close together = one block,\ncables through passages in the walls (blue)",
 }
 fig, axs = plt.subplots(1, 3, figsize=(18, 6.2))
 for ax, k in zip(axs, TITLES):
     option(ax, k)
     ax.set_title(TITLES[k], fontsize=10)
 handles = [plt.Rectangle((0, 0), 1, 1, color=col) for col in (C_SOLID, C_CAV, C_BOSS, C_RIB, C_PASS)]
-fig.legend(handles, ["plny material / okraj luzka", "dutina", "sloupek", "zebro", "pruchod pro kabely"],
+fig.legend(handles, ["solid material / bed rim", "cavity", "post", "rib", "cable passage"],
            loc="lower center", ncol=5, fontsize=9)
 fig.tight_layout(rect=(0, 0.06, 1, 1))
 fig.savefig(ROOT / "previews" / "boss_options.png", dpi=80)
-print("hotovo")
+print("done")

@@ -1,9 +1,9 @@
-"""Navrh jednotne pozice: kazdy prvek se v pozici posune tak, aby jeho montazni diry padly
-na spolecnou sadu der. Kontroluje:
-  - deska plosneho spoje se vejde do spolecneho obdelniku pozice,
-  - diry jsou od sebe dost daleko,
-  - zadny sloupek pod dirou nekoliduje s vyvody pod deskou jineho prvku.
-Vystup: konzole + previews/common_slot.png"""
+"""Design of the common slot: each module is shifted in the slot so that its mounting holes fall on
+a common set of holes. It checks that:
+  - the PCB fits into the common rectangle of the slot,
+  - the holes are far enough apart,
+  - no post under a hole collides with the leads under the PCB of another module.
+Output: console + previews/common_slot.png"""
 import json
 from itertools import combinations
 from pathlib import Path
@@ -51,17 +51,17 @@ for code, (cx, cy) in PLACE.items():
     foot[code] = translate(fp, cx, cy)
 
 all_holes = sorted({h for hs in holes.values() for h in hs})
-print("Spolecne diry:", all_holes)
+print("Common holes:", all_holes)
 for a, b in combinations(all_holes, 2):
     d = np.hypot(a[0] - b[0], a[1] - b[1])
     if d < MIN_HOLE_DIST:
-        print(f"  PRILIS BLIZKO {a} {b}: {d:.2f}")
+        print(f"  TOO CLOSE {a} {b}: {d:.2f}")
 env = unary_union(list(rects.values())).bounds
-print("Obalka desek:", [round(v, 2) for v in env], f"-> {env[2] - env[0]:.2f} x {env[3] - env[1]:.2f}")
+print("PCB envelope:", [round(v, 2) for v in env], f"-> {env[2] - env[0]:.2f} x {env[3] - env[1]:.2f}")
 
-for sets_name, codes in (("bez vysilace", ["J2", "J1", "BTN", "RCK"]), ("s vysilacem", list(PLACE))):
+for sets_name, codes in (("without transmitter", ["J2", "J1", "BTN", "RCK"]), ("with transmitter", list(PLACE))):
     hs = sorted({h for c in codes for h in holes[c]})
-    print(f"\n== {sets_name}: {len(hs)} der")
+    print(f"\n== {sets_name}: {len(hs)} holes")
     bad = False
     for c in codes:
         for h in hs:
@@ -70,8 +70,8 @@ for sets_name, codes in (("bez vysilace", ["J2", "J1", "BTN", "RCK"]), ("s vysil
             inter = foot[c].intersection(Point(h).buffer(BOSS_R)).area
             if inter > 0.05:
                 bad = True
-                print(f"  {c}: sloupek diry {h} koliduje s vyvody pod deskou ({inter:.1f} mm2)")
-    print("  bez kolizi" if not bad else "")
+                print(f"  {c}: post of hole {h} collides with the leads under the PCB ({inter:.1f} mm2)")
+    print("  no collisions" if not bad else "")
 
 fig, axs = plt.subplots(1, len(PLACE), figsize=(3.4 * len(PLACE), 3.6))
 for ax, code in zip(axs, PLACE):
@@ -85,7 +85,7 @@ for ax, code in zip(axs, PLACE):
         own = h in holes[code]
         ax.add_patch(plt.Circle(h, BOSS_R, color="b" if own else "0.6", fill=False))
         ax.plot(*h, "b." if own else "k.")
-    ax.set_title(f"{code} (cervene = vyvody pod deskou)", fontsize=8)
+    ax.set_title(f"{code} (red = leads under the PCB)", fontsize=8)
     ax.set_aspect("equal")
     ax.set_xlim(x0 - 3, x1 + 3)
     ax.set_ylim(y0 - 3, y1 + 3)
