@@ -25,3 +25,6 @@ __pycache__/
 *.STEP
 *.3mf
 *.f3d
+
+# downloadable package (scripts/build_package.ps1)
+dist/
