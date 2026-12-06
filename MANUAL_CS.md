@@ -208,7 +208,7 @@ Výchozí hodnoty skupiny Manufacturing (díry pro šrouby, vůle, pásek) jsou 
 | `scripts/compare_stl.py` | porovná dva exporty z Fusion (rozměry, objem, největší odchylka povrchu) |
 | `scripts/trace_fusion.py` | spustí Fusion skript bez Fusion a zapíše volání API; dva záznamy před změnou kódu a po ní musí být stejné; argument `receiver` pro desku přijímače |
 | `scripts/rename_script_folders.py` | přejmenuje složky Fusion skriptů na `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (jednou, 1. 12. 2026); ve Fusion pak skripty odebrat a přidat znovu |
-| `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, viz `README.md`) |
+| `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, hotovo; postup v `DEVELOPMENT_SPEC_CS.md`, etapa 1) |
 
 Sítě modulů `fusion/common/modules/*.stl` jsou odvozené z CAD od Bambu, a proto nejsou v gitu. Po naklonování repozitáře je spolu se sítěmi zvukového modulu vyrobí `scripts/prepare_previews.ps1` (viz Sítě pro ukázku osazení); bez nich se nevloží ukázka osazení ze sítí (ShowModules 1).
 

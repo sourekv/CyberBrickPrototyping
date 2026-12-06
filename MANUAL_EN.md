@@ -208,7 +208,7 @@ The default values of the Manufacturing group (screw holes, clearance, strap) we
 | `scripts/compare_stl.py` | compares two Fusion exports (dimensions, volume, largest surface deviation) |
 | `scripts/trace_fusion.py` | runs a Fusion script without Fusion and records the API calls; two records before and after a code change must be equal; the argument `receiver` for the receiver board |
 | `scripts/rename_script_folders.py` | renames the Fusion script folders to `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (once, 2026-12-01); then remove the scripts in Fusion and add them again |
-| `scripts/rename_project.ps1` | renames the project folder to `CyberBrickPrototyping` and copies Claude's memory (once, see `README.md`) |
+| `scripts/rename_project.ps1` | renames the project folder to `CyberBrickPrototyping` and copies Claude's memory (once, done; steps in `DEVELOPMENT_SPEC_EN.md`, stage 1) |
 
 The module meshes `fusion/common/modules/*.stl` are derived from the Bambu CAD, so they are not in git. After cloning the repository, `scripts/prepare_previews.ps1` makes them together with the sound module meshes (see Meshes for the sample fitting); without them the sample fitting from meshes (ShowModules 1) is not inserted.
 
