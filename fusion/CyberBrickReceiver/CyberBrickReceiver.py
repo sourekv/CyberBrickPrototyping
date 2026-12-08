@@ -201,7 +201,7 @@ def add_preview(design, root, mods, placed, p, warn):
     missing = [c for c in ("SND",) if any(q["code"] == c for q in placed)
                and not os.path.exists(os.path.join(F.MOD_DIR, mods[c]["preview"]))]
     if missing:
-        warn.append("Sample fitting of the sound module: resources/sound/shield.stl missing (run scripts/import_sound.py)")
+        warn.append(f"Sample fitting of the sound module: {mods['SND']['preview']} missing (run scripts/import_sound.py)")
     for q in placed:
         code = q["code"]
         if code in missing:
@@ -218,7 +218,7 @@ def add_preview(design, root, mods, placed, p, warn):
             # the cap turned over (180 degrees about X) onto the thread
             m = mods[code]
             if not os.path.exists(os.path.join(F.MOD_DIR, m["preview"])):
-                warn.append("Sample fitting of the speaker box: resources/sound/speaker_box_*.stl missing (run scripts/import_sound.py)")
+                warn.append(f"Sample fitting of the speaker box: {m['preview']} missing (run scripts/import_sound.py)")
                 continue
             H = p["BoardThickness"]
             try:

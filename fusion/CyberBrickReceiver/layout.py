@@ -166,7 +166,11 @@ def defaults():
     return defaults_of(PARAMS)
 
 
-SOUND_DIR = Path(__file__).resolve().parent.parent.parent / "resources" / "sound"
+_PROJECT = Path(__file__).resolve().parent.parent.parent
+# sound module data: fusion/sound when there (a distribution may keep it next to the scripts),
+# otherwise resources/sound (the repository)
+SOUND_DIR = next((d for d in (_PROJECT / "fusion" / "sound", _PROJECT / "resources" / "sound")
+                  if (d / "shield.json").exists()), _PROJECT / "resources" / "sound")
 
 
 def extra_mods(sound_dir=SOUND_DIR):
@@ -182,9 +186,9 @@ def extra_mods(sound_dir=SOUND_DIR):
         "below": round(-sh["heights"]["parts_bottom_z"], 2), "above": round(sh["zero"]["z_top"] + 2.0, 2),
         "holes": [[h["x"], h["y"], h["d"]] for h in sh["holes"]],
         "connectors": sh["connectors"], "usb_c": usb, "outline": sh["board"]["outline"],
-        # mesh of the shield with its parts from KiCad (made by scripts/import_sound.py, only local),
-        # relative to fusion/common/modules like the other preview meshes
-        "preview": "../../../resources/sound/shield.stl"}}
+        # mesh of the shield with its parts from KiCad (made by scripts/import_sound.py, only local);
+        # an absolute path, os.path.join with fusion/common/modules keeps it as it is
+        "preview": str(Path(sound_dir) / "shield.stl")}}
     box = json.loads((Path(sound_dir) / "speaker_box.json").read_text(encoding="utf-8"))
     for ml, b in box["boxes_ml"].items():
         mods[f"BOX{ml}"] = {"label": f"Speaker box {ml} ml", "kind": "speaker", "d": b["outer_d"],
@@ -195,8 +199,8 @@ def extra_mods(sound_dir=SOUND_DIR):
                             # meshes of the box (standing on its bottom, cable hole at +x) and of the cap
                             # (printed top down) from CyberBrickSound; the cap goes on turned over, its
                             # top plate at cap_top_z above the bottom of the box (as speaker_box.scad)
-                            "preview": f"../../../resources/sound/speaker_box_{ml}ml.stl",
-                            "cap_preview": "../../../resources/sound/speaker_box_cap.stl",
+                            "preview": str(Path(sound_dir) / f"speaker_box_{ml}ml.stl"),
+                            "cap_preview": str(Path(sound_dir) / "speaker_box_cap.stl"),
                             "cap_top_z": round(b["total_h"] + box["scad_values"]["rim_proud"]
                                                + box["scad_values"]["cap_top"], 3)}
     return mods
