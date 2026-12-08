@@ -4,7 +4,7 @@
 
 A parametric remote control base board for Bambu Lab CyberBrick modules, built from identical slots. Inspired by the board by MalcTheOracle (`resources/PrototypingRemote_OneButtonRocker.3mf`).
 
-Names of the Fusion components, bodies, sketches and features are English since 2026-12-02 (for example `Remote_board`, `Test_piece_Slot`, `Sample_fitting`). Designs generated before keep their old Czech names until they are generated again. Since 2026-12-03 everything else in the project is English too (file names, code comments, script output, preview images); only the Czech documentation (`*_CS.md`) stays Czech. The renamed files: `fusion/common/modules/modules.json` and `slot.json` (formerly `moduly.json` and `pozice.json`), the previews in `previews/` and the local meshes `MOT_standing.stl` and `SRV_horn_*.stl`; `scripts/rename_files_en.py` lists them all. Local meshes made before should be renamed by that script or made again by `scripts/prepare_previews.py`.
+Names of the Fusion components, bodies, sketches and features are English since 2026-12-02 (for example `Remote_board`, `Test_piece_Slot`, `Sample_fitting`). Designs generated before keep their old Czech names until they are generated again. Since 2026-12-03 everything else in the project is English too (file names, code comments, script output, preview images); only the Czech documentation (`*_CS.md`) stays Czech. The renamed files: `fusion/common/modules/modules.json` and `slot.json` (formerly `moduly.json` and `pozice.json`), the previews in `previews/` and the local meshes `MOT_standing.stl` and `SRV_horn_*.stl`; `scripts/rename_files_en.py` lists them all. Local meshes made before should be renamed by that script or made again by `scripts/prepare_previews.ps1`.
 
 ## How it works
 
@@ -112,19 +112,17 @@ How firmly the disc holds on the shaft depends on the printer (small holes come 
 
 ## Meshes for the sample fitting
 
-The sample fitting (ShowModules 1) puts simplified meshes of the parts on the board. **The meshes are neither in git nor in the download package; everyone makes them with one script (in the cloned repository or in the unpacked package, on Windows, macOS or Linux):**
+The sample fitting (ShowModules 1) puts simplified meshes of the parts on the board. **The meshes are not in git; after cloning the repository everyone makes them with one script:**
 
+```powershell
+.\scripts\prepare_previews.ps1
 ```
-python scripts/prepare_previews.py
-```
 
-It needs Python 3 with the packages in `scripts/requirements.txt` (`pip install -r scripts/requirements.txt`); git is not needed. On macOS type `python3` and `pip3` instead of `python` and `pip`.
-
-The script can be run again, it downloads only what is missing. In turn it:
-1. downloads the Bambu module CAD (`scripts/download_cad.py`) and makes the module meshes from it (`scripts/prepare_modules.py`, `fusion/common/modules/*.stl`), including the three servo horns (straight, cross, single-sided) mounted on the shaft;
-2. downloads the sources of the [CyberBrickSound](https://github.com/sourekv/CyberBrickSound) project at the version (commit) named in `resources/sound/SOURCE.md` to `resources/sound/source/`, so the meshes match the project data;
+The script can be run again, it skips the finished steps. In turn it:
+1. downloads the Bambu module CAD (`scripts/download_cad.ps1`) and makes the module meshes from it (`scripts/prepare_modules.py`, `fusion/common/modules/*.stl`), including the three servo horns (straight, cross, single-sided) mounted on the shaft;
+2. clones the [CyberBrickSound](https://github.com/sourekv/CyberBrickSound) project next to this one when it is not there yet;
 3. downloads the Waveshare ESP32-S3-Zero model (STEP) to `resources/sound`;
-4. makes the mesh of the sound module shield with the Zero board and the speaker box meshes (`scripts/import_sound.py --meshes-only`, the data in git stay as they are). The shield mesh needs KiCad 8 or newer (`kicad-cli`; the script finds it in the usual install on Windows and macOS, otherwise through the `KICAD_DIR` variable); without it the script leaves it out and says so, the rest of the sample fitting works.
+4. makes the mesh of the sound module shield with the Zero board and copies the speaker box meshes (`scripts/import_sound.py`). The shield mesh needs KiCad 8 or newer (`kicad-cli`); without it the script leaves it out and says so.
 
 The servo horn in the receiver sample fitting is chosen by **Servo horn (sample)** (`ServoHorn`) in the Assembly group: none, straight (default), cross, single-sided. The horn is only in the sample fitting, it does not change the board.
 
@@ -179,8 +177,8 @@ The default values of the Manufacturing group (screw holes, clearance, strap) we
 
 | Script | What it does |
 |---|---|
-| `scripts/prepare_previews.py` | prepares all meshes for the sample fitting, also in the unpacked package (see Meshes for the sample fitting) |
-| `scripts/download_cad.py` | downloads the CAD models of the parts from the Bambu wiki to `resources/cad` |
+| `scripts/prepare_previews.ps1` | after cloning, prepares all meshes for the sample fitting (see Meshes for the sample fitting) |
+| `scripts/download_cad.ps1` | downloads the CAD models of the parts from the Bambu wiki to `resources/cad` |
 | `scripts/measure_parts.py` | dimensions of the part STLs |
 | `scripts/analyze_pcbs.py` | PCB outlines and holes (`resources/pcb_analysis.json`) |
 | `scripts/prepare_modules.py` | module data and simplified previews to `fusion/common/modules` (shared by all products) |
@@ -212,7 +210,7 @@ The default values of the Manufacturing group (screw holes, clearance, strap) we
 | `scripts/rename_script_folders.py` | renames the Fusion script folders to `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (once, 2026-12-01); then remove the scripts in Fusion and add them again |
 | `scripts/rename_project.ps1` | renames the project folder to `CyberBrickPrototyping` and copies Claude's memory (once, done; steps in `DEVELOPMENT_SPEC_EN.md`, stage 1) |
 
-The module meshes `fusion/common/modules/*.stl` are derived from the Bambu CAD, so they are not in git. `scripts/prepare_previews.py` makes them together with the sound module meshes (see Meshes for the sample fitting); without them the sample fitting from meshes (ShowModules 1) is not inserted.
+The module meshes `fusion/common/modules/*.stl` are derived from the Bambu CAD, so they are not in git. After cloning the repository, `scripts/prepare_previews.ps1` makes them together with the sound module meshes (see Meshes for the sample fitting); without them the sample fitting from meshes (ShowModules 1) is not inserted.
 
 Order after a data change: `prepare_modules.py`, then `prepare_slot.py`; for the STEP sample also `CyberBrickStepExport` in Fusion and `align_step.py`.
 

@@ -16,7 +16,7 @@ Stav 30. 11. 2026. Zadání pro další práci: přejmenování projektu, spole�
 
 - Celá výchozí deska je vytištěná a osazená. Moduly, vypínač i baterie 14500 s páskem sedí, výchozí hodnoty skupiny Manufacturing (výroba) platí.
 - Ověřené jsou i zkušební díly Box AAA a Pozice se zvýšenými bloky (CableGap 4,5 mm).
-- Data modulů: `modules/modules.json`, `modules/slot.json` a zjednodušené sítě `modules/*.stl`. Vyrábí je `scripts/prepare_modules.py` a `scripts/prepare_slot.py` z oficiálních CAD od Bambu (`scripts/download_cad.py`).
+- Data modulů: `modules/modules.json`, `modules/slot.json` a zjednodušené sítě `modules/*.stl`. Vyrábí je `scripts/prepare_modules.py` a `scripts/prepare_slot.py` z oficiálních CAD od Bambu (`scripts/download_cad.ps1`).
 
 **Zvukový modul** (projekt `CyberBrickSound` v sousední složce `..\CyberBrickSound`, samostatný git, licence hardware CERN-OHL-S-2.0):
 
@@ -28,7 +28,7 @@ Stav 30. 11. 2026. Zadání pro další práci: přejmenování projektu, spole�
 - Ozvučnice pro 40mm reproduktor (`hardware/speaker_box/`): válec se závitovým víčkem, průměr 46,7 mm, výška 53,8 mm (30 ml) nebo 39,2 mm (15 ml), víčko 51,5 x 10 mm. Kabel vychází bokem.
 - Odběr modulu je asi 57 mA naprázdno a 105 mA při plném plynu, napájení jde z konektoru S4 přijímače (4,94 V).
 
-**Přijímač XA003 + XA004**: model CAD stahuje `scripts/download_cad.py` (commit 705906b). Půdorys je 29 x 30 mm, výška sestavy 21,5 mm.
+**Přijímač XA003 + XA004**: model CAD stahuje `scripts/download_cad.ps1` (commit 705906b). Půdorys je 29 x 30 mm, výška sestavy 21,5 mm.
 
 ## Etapa 1: přejmenování projektu
 
@@ -137,7 +137,7 @@ Nový skript `fusion/CyberBrickReceiver` s vlastním `layout.py` (PARAMS, PREVIE
 **Podklady:**
 
 - **Stav 30. 11. 2026:** přijímač je v datech modulů jako `RX` (`prepare_modules.py`): deska XA004 29 x 30 mm, díry 2,7 mm na ±11,5 / ±12,0 mm, stejné jako u štítu zvukového modulu, takže oba sednou na stejné lůžko. Podle CAD jsou kolíkové lišty a konektory nad deskou (až 10,8 mm, hroty kolíků) a jádro XA003 visí pod ní (10,7 mm). Potvrzeno 30. 11. 2026: jádro XA003 je opravdu pod deskou XA004. Lůžko přijímače proto potřebuje pod deskou dutinu asi 11 mm (zvýšené bloky podle CableGap).
-- **Stav 30. 11. 2026:** serva, motory a světla jsou v datech modulů (CAD stahuje `download_cad.py`):
+- **Stav 30. 11. 2026:** serva, motory a světla jsou v datech modulů (CAD stahuje `download_cad.ps1`):
   - `SRV` servo 9g PG001/PG002: tělo 22,9 x 12,0 mm, úchyty 32,5 mm tloušťky 2,3 mm. Rámec má Z = 0 na spodku úchytů a hřídel nahoře (o 5,3 mm mimo střed těla). Pod úchyty je 16,3 mm těla, nad nimi 14,5 mm. Kabel vychází na +X, 11 mm pod úchyty.
   - `MOT` motor 030 LA024: plechovka 15,5 mm s ploškami na 12 mm, délka 18,6 mm. Hřídel má 1,5 x 8,4 mm, vzadu je 25 mm vývodů a konektoru SH1.0. Motor leží na plošce.
   - **Kotouč na motoru (schváleno 1. 12. 2026, místo kola s převodovkou):** tištěný kotouč nasazený přímo na hřídel motoru 030, aby byl vidět směr a rychlost otáčení. Průměr 24 mm, tloušťka 1,2 mm, náboj 4,5 x 6 mm s dírou 1,4 mm na hřídel 1,5 mm (nalisování, doladit zkušebním tiskem). Tři spirálové průřezy ukazují směr (při otáčení se zdají běžet dovnitř nebo ven), jeden zářez na obvodu je značka pro počítání otáček (zpomalené video, stroboskop, optický otáčkoměr). Rozhodnuto 1. 12. 2026: motor stojí vždy nastojato, varianta naležato je zrušená (parametr `MotorStanding` odpadl). 1 = motor stojí hřídelí nahoru ve vyvýšeném bloku (`MotorBlockHeight` 20,5 mm), kotouč je vodorovně nahoře a vývody vedou dnem bloku do kanálu; 0 = motor leží na plošce (spona přes plechovku), kotouč stojí svisle před ním a zasahuje do štěrbiny v desce hluboké asi 7 mm. Parametry `Disc*` v `layout.py`, náhled `python scripts/preview_motor_disc.py` (`previews/motor_disc.png`).

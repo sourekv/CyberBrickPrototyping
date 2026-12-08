@@ -259,7 +259,7 @@ def add_preview(design, root, mods, placed, p, warn):
                     warn.append("Preview of the servo horn could not be inserted: " + traceback.format_exc().splitlines()[-1])
             elif "SRVH" not in cache:
                 cache["SRVH"] = None
-                warn.append(f"Sample fitting of the servo horn: {horn} missing (run scripts/prepare_previews.py)")
+                warn.append(f"Sample fitting of the servo horn: {horn} missing (run scripts/prepare_previews.ps1)")
 
 
 def run(context):
