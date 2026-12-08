@@ -3,6 +3,8 @@
 The CyberBrickSound project is looked for in the sibling folder (../CyberBrickSound); another path can
 be given:
     python scripts/import_sound.py [path/to/CyberBrickSound] [--no-3d]
+--meshes-only makes only the local meshes (*.stl) and leaves the data files in git as they are
+(used by scripts/prepare_previews.py).
 
 It writes (the files in resources/sound are not edited by hand; after a change of the shield or the
 speaker box just run the script again and the changes show in git diff):
@@ -42,7 +44,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "resources" / "sound"
-KICAD = Path(os.environ.get("KICAD_DIR", r"C:\Program Files\KiCad"))
+
+
+def find_kicad():
+    """kicad-cli and the folder of the KiCad 3D models: KICAD_DIR, the usual install folder of Windows
+    or macOS, or kicad-cli on the PATH (Linux). (None, None) when KiCad is not installed."""
+    mac = Path("/Applications/KiCad/KiCad.app/Contents")
+    places = [Path(os.environ["KICAD_DIR"])] if "KICAD_DIR" in os.environ else []
+    places += [Path(r"C:\Program Files\KiCad"), mac]
+    for d in places:
+        for cli, models in ((d / "bin" / "kicad-cli.exe", d / "share" / "kicad" / "3dmodels"),
+                            (d / "MacOS" / "kicad-cli", d / "SharedSupport" / "3dmodels")):
+            if cli.exists():
+                return cli, models
+    cli = shutil.which("kicad-cli")
+    if cli:
+        return Path(cli), Path("/usr/share/kicad/3dmodels")
+    return None, None
 
 # ESP32-S3-Zero (Waveshare) and its sockets: values of CyberBrickSound tools/shield_layout.py
 ZERO_W, ZERO_H, ZERO_T = 18.0, 23.5, 1.6      # board of the Zero (the Waveshare STEP model)
@@ -303,11 +321,11 @@ def export_shield_stl(pcb_path, stl, cx, cy, zbox=None, z0=None, usb_dir="top"):
     """STL of the shield with the parts (kicad-cli, .wrl models replaced by .step like the project's own
     tools/make_shield_3d_kicad.py), placed in our frame, with the ESP32-S3-Zero in its sockets when its
     STEP is there; returns the heights of the parts (without the Zero)."""
-    cli = KICAD / "bin" / "kicad-cli.exe"
-    if not cli.exists():
-        print(f"kicad-cli not found ({cli}), shield STL left out")
+    cli, models = find_kicad()
+    if cli is None:
+        print("kicad-cli not found (KiCad not installed, or set KICAD_DIR), shield STL left out")
         return None
-    models = (KICAD / "share" / "kicad" / "3dmodels").as_posix()
+    models = models.as_posix()
     text = pcb_path.read_text(encoding="utf-8").replace('.wrl"', '.step"')
     for v in ("KICAD6_3DMODEL_DIR", "KICAD7_3DMODEL_DIR", "KICAD8_3DMODEL_DIR", "KICAD9_3DMODEL_DIR"):
         text = text.replace("${%s}" % v, models)
@@ -342,6 +360,23 @@ def scad_values(text):
     return vals
 
 
+def boxes_from_3mf(path, names):
+    """The speaker box STLs are local only in CyberBrickSound (a download of the repository has none);
+    the same meshes are in its speaker_box.3mf, centred there. Sorted by height: the cap, 15 ml, 30 ml;
+    each is put on z = 0, centred in x and y (the STLs differ by 0.04 mm, enough for the preview)."""
+    import trimesh
+    scene = trimesh.load(path)
+    meshes = sorted(scene.dump(), key=lambda m: m.extents[2])
+    if len(meshes) != 3:
+        print(f"  {path.name}: {len(meshes)} bodies instead of 3, speaker box meshes left out")
+        return
+    for name, m in zip((names[2], names[1], names[0]), meshes):
+        lo, hi = m.bounds
+        m.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
+        m.export(OUT / name)
+        print(f"  {name} from {path.name}")
+
+
 def speaker_box_data(src):
     d = src / "hardware" / "speaker_box"
     v = scad_values((d / "speaker_box.scad").read_text(encoding="utf-8"))
@@ -367,9 +402,12 @@ def speaker_box_data(src):
         "cap": {"d": round(cap_d, 3), "h": round(cap_h, 3), "opening_d": v["cap_opening_d"]},
         "scad_values": v,
     }
-    for name in ("speaker_box_30ml.stl", "speaker_box_15ml.stl", "speaker_box_cap.stl"):
+    names = ("speaker_box_30ml.stl", "speaker_box_15ml.stl", "speaker_box_cap.stl")
+    for name in names:
         if (d / name).exists():
             shutil.copyfile(d / name, OUT / name)
+    if not all((d / n).exists() for n in names) and (d / "speaker_box.3mf").exists():
+        boxes_from_3mf(d / "speaker_box.3mf", names)
     try:
         import trimesh
         for ml in ("15", "30"):
@@ -421,12 +459,16 @@ def source_md(src):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     do_3d = "--no-3d" not in sys.argv
+    meshes_only = "--meshes-only" in sys.argv     # only the local meshes, the data in git stay as they are
     src = Path(args[0]) if args else ROOT.parent / "CyberBrickSound"
     if not (src / "hardware" / "shield" / "shield.kicad_pcb").exists():
         sys.exit(f"CyberBrickSound project not found: {src}")
     OUT.mkdir(parents=True, exist_ok=True)
     shield = shield_data(src, do_3d)
     box = speaker_box_data(src)
+    if meshes_only:
+        print(f"meshes made in {OUT}, data files left as they are")
+        return
     (OUT / "shield.json").write_text(json.dumps(shield, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (OUT / "speaker_box.json").write_text(json.dumps(box, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (OUT / "SOURCE.md").write_text(source_md(src), encoding="utf-8")

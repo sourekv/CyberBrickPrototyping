@@ -16,7 +16,7 @@ State of 2026-11-30. Specification for the next work: renaming the project, shar
 
 - The full default board has been printed and fitted. The modules, the switch and the 14500 battery with its strap fit, and the Manufacturing defaults hold.
 - The Box AAA test piece and the Pozice (slot) test piece with raised blocks (CableGap 4.5 mm) are verified as well.
-- Module data: `modules/modules.json`, `modules/slot.json` and the simplified meshes `modules/*.stl`. `scripts/prepare_modules.py` and `scripts/prepare_slot.py` make them from Bambu's official CAD (`scripts/download_cad.ps1`).
+- Module data: `modules/modules.json`, `modules/slot.json` and the simplified meshes `modules/*.stl`. `scripts/prepare_modules.py` and `scripts/prepare_slot.py` make them from Bambu's official CAD (`scripts/download_cad.py`).
 
 **Sound module** (project `CyberBrickSound` in the sibling folder `..\CyberBrickSound`, its own git, hardware licence CERN-OHL-S-2.0):
 
@@ -28,7 +28,7 @@ State of 2026-11-30. Specification for the next work: renaming the project, shar
 - Speaker box for the 40 mm speaker (`hardware/speaker_box/`): a cylinder with a screw cap, diameter 46.7 mm, height 53.8 mm (30 ml) or 39.2 mm (15 ml), cap 51.5 x 10 mm. The cable leaves through the side.
 - The module draws about 57 mA idle and 105 mA at full throttle, powered from the receiver's S4 header (4.94 V).
 
-**Receiver XA003 + XA004**: `scripts/download_cad.ps1` fetches its CAD model (commit 705906b). Outline 29 x 30 mm, stack height 21.5 mm.
+**Receiver XA003 + XA004**: `scripts/download_cad.py` fetches its CAD model (commit 705906b). Outline 29 x 30 mm, stack height 21.5 mm.
 
 ## Stage 1: renaming the project
 
@@ -137,7 +137,7 @@ A new script `fusion/CyberBrickReceiver` with its own `layout.py` (PARAMS, PREVI
 **Sources:**
 
 - **State 2026-11-30:** the receiver is in the module data as `RX` (`prepare_modules.py`): board XA004 29 x 30 mm, 2.7 mm holes at ±11.5 / ±12.0 mm, the same as the sound module shield, so both fit the same bed. According to the CAD the pin headers and connectors are above the board (up to 10.8 mm, pin tips) and the core XA003 hangs below it (10.7 mm). Confirmed 2026-11-30: the core XA003 really is below the board XA004. The receiver bed therefore needs a cavity of about 11 mm below the board (raised blocks as set by CableGap).
-- **State 2026-11-30:** servos, motors and lights are in the module data (CAD downloaded by `download_cad.ps1`):
+- **State 2026-11-30:** servos, motors and lights are in the module data (CAD downloaded by `download_cad.py`):
   - `SRV` 9g servo PG001/PG002: body 22.9 x 12.0 mm, tabs 32.5 mm, 2.3 mm thick. The frame has Z = 0 at the underside of the tabs and the shaft up (5.3 mm off the body centre). 16.3 mm of the body is below the tabs and 14.5 mm above them. The cable leaves at +X, 11 mm below the tabs.
   - `MOT` 030 motor LA024: can 15.5 mm with flats at 12 mm, length 18.6 mm. The shaft is 1.5 x 8.4 mm, and there are 25 mm of leads and the SH1.0 connector at the rear. The motor lies on a flat.
   - **Disc on the motor (approved 2026-12-01, instead of a wheel with gearbox):** a printed disc pressed straight onto the shaft of the 030 motor, to show the direction and speed of rotation. Diameter 24 mm, thickness 1.2 mm, hub 4.5 x 6 mm with a 1.4 mm hole for the 1.5 mm shaft (press fit, tune by a test print). Three spiral slots show the direction (turning, they seem to run inwards or outwards), one notch on the rim is the mark for counting turns (slow motion video, strobe, optical tachometer). Decided 2026-12-01: the motor always stands, the lying variant is cancelled (the `MotorStanding` parameter is gone). 1 = the motor stands shaft up in a raised block (`MotorBlockHeight` 20.5 mm), the disc lies flat on top and the leads go through the bottom of the block into a channel; 0 = the motor lies on a flat (a clip over the can), the disc stands upright in front of it and dips into a slot in the board about 7 mm deep. Parameters `Disc*` in `layout.py`, preview `python scripts/preview_motor_disc.py` (`previews/motor_disc.png`).

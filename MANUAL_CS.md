@@ -4,7 +4,7 @@
 
 Parametrická deska ovladače pro moduly Bambu Lab CyberBrick s jednotnými pozicemi. Inspirace: deska od MalcTheOracle (`resources/PrototypingRemote_OneButtonRocker.3mf`).
 
-Od 3. 12. 2026 je v projektu anglicky všechno kromě české dokumentace (`*_CS.md`): názvy souborů, komentáře v kódu, výpisy skriptů, náhledové obrázky i názvy komponent a těles ve Fusion. Přejmenované soubory: `fusion/common/modules/modules.json` a `slot.json` (dřív `moduly.json` a `pozice.json`), náhledy v `previews/` a lokální sítě `MOT_standing.stl` a `SRV_horn_*.stl`; úplný seznam je ve skriptu `scripts/rename_files_en.py`. Dříve vyrobené lokální sítě přejmenuje ten skript, nebo je znovu vyrobí `scripts/prepare_previews.ps1`.
+Od 3. 12. 2026 je v projektu anglicky všechno kromě české dokumentace (`*_CS.md`): názvy souborů, komentáře v kódu, výpisy skriptů, náhledové obrázky i názvy komponent a těles ve Fusion. Přejmenované soubory: `fusion/common/modules/modules.json` a `slot.json` (dřív `moduly.json` a `pozice.json`), náhledy v `previews/` a lokální sítě `MOT_standing.stl` a `SRV_horn_*.stl`; úplný seznam je ve skriptu `scripts/rename_files_en.py`. Dříve vyrobené lokální sítě přejmenuje ten skript, nebo je znovu vyrobí `scripts/prepare_previews.py`.
 
 ## Jak to funguje
 
@@ -112,17 +112,19 @@ Jak pevně kotouč na hřídeli drží, záleží na tiskárně (díry malého p
 
 ## Sítě pro ukázku osazení
 
-Ukázka osazení (ShowModules 1) vkládá na desku zjednodušené sítě součástek. **Sítě nejsou v gitu a po naklonování repozitáře si je každý vyrobí sám jedním skriptem:**
+Ukázka osazení (ShowModules 1) vkládá na desku zjednodušené sítě součástek. **Sítě nejsou v gitu ani v balíčku ke stažení; každý si je vyrobí sám jedním skriptem (v naklonovaném repozitáři i v rozbaleném balíčku, na Windows, macOS i Linuxu):**
 
-```powershell
-.\scripts\prepare_previews.ps1
+```
+python scripts/prepare_previews.py
 ```
 
-Skript jde spustit znovu, hotové kroky přeskočí. Postupně:
-1. stáhne CAD modulů od Bambu (`scripts/download_cad.ps1`) a vyrobí z něj sítě modulů (`scripts/prepare_modules.py`, `fusion/common/modules/*.stl`), včetně tří pák serva (rovná, křížová, jednostranná) nasazených na hřídeli;
-2. naklonuje projekt [CyberBrickSound](https://github.com/sourekv/CyberBrickSound) vedle tohoto projektu, když tam ještě není;
+Potřebuje Python 3 s balíčky ze `scripts/requirements.txt` (`pip install -r scripts/requirements.txt`); git není potřeba. Na macOS se místo `python` a `pip` píše `python3` a `pip3`.
+
+Skript jde spustit znovu, stahuje jen to, co chybí. Postupně:
+1. stáhne CAD modulů od Bambu (`scripts/download_cad.py`) a vyrobí z něj sítě modulů (`scripts/prepare_modules.py`, `fusion/common/modules/*.stl`), včetně tří pák serva (rovná, křížová, jednostranná) nasazených na hřídeli;
+2. stáhne podklady projektu [CyberBrickSound](https://github.com/sourekv/CyberBrickSound) ve verzi (commitu) uvedené v `resources/sound/SOURCE.md` do `resources/sound/source/`, aby sítě odpovídaly datům projektu;
 3. stáhne model ESP32-S3-Zero od Waveshare (STEP) do `resources/sound`;
-4. vyrobí síť štítu zvukového modulu i s deskou Zero a zkopíruje sítě ozvučnice (`scripts/import_sound.py`). Síť štítu potřebuje KiCad 8 nebo novější (`kicad-cli`); bez něj ji skript vynechá a napíše to.
+4. vyrobí síť štítu zvukového modulu i s deskou Zero a sítě ozvučnice (`scripts/import_sound.py --meshes-only`, data v gitu nemění). Síť štítu potřebuje KiCad 8 nebo novější (`kicad-cli`; skript ho najde v obvyklé instalaci na Windows i macOS, jinak přes proměnnou `KICAD_DIR`); bez něj ji skript vynechá a napíše to, zbytek ukázky funguje.
 
 Páku serva v ukázce přijímače vybírá volba **Servo horn (sample)** (`ServoHorn`) ve skupině Assembly: none = žádná, straight = rovná (výchozí), cross = křížová, single-sided = jednostranná. Páka je jen v ukázce, desku nemění.
 
@@ -177,8 +179,8 @@ Výchozí hodnoty skupiny Manufacturing (díry pro šrouby, vůle, pásek) jsou 
 
 | Skript | Co dělá |
 |---|---|
-| `scripts/prepare_previews.ps1` | po naklonování připraví všechny sítě pro ukázku osazení (viz Sítě pro ukázku osazení) |
-| `scripts/download_cad.ps1` | stáhne CAD modely součástek z Bambu wiki do `resources/cad` |
+| `scripts/prepare_previews.py` | připraví všechny sítě pro ukázku osazení, i v rozbaleném balíčku (viz Sítě pro ukázku osazení) |
+| `scripts/download_cad.py` | stáhne CAD modely součástek z Bambu wiki do `resources/cad` |
 | `scripts/measure_parts.py` | rozměry STL součástek |
 | `scripts/analyze_pcbs.py` | obrysy desek a díry (`resources/pcb_analysis.json`) |
 | `scripts/prepare_modules.py` | data modulů a zjednodušené náhledy do `fusion/common/modules` (společné pro všechny výrobky) |
@@ -210,7 +212,7 @@ Výchozí hodnoty skupiny Manufacturing (díry pro šrouby, vůle, pásek) jsou 
 | `scripts/rename_script_folders.py` | přejmenuje složky Fusion skriptů na `CyberBrickRemote`, `CyberBrickReceiver`, `CyberBrickStepExport` (jednou, 1. 12. 2026); ve Fusion pak skripty odebrat a přidat znovu |
 | `scripts/rename_project.ps1` | přejmenuje složku projektu na `CyberBrickPrototyping` a zkopíruje paměť Claude (jednou, hotovo; postup v `DEVELOPMENT_SPEC_CS.md`, etapa 1) |
 
-Sítě modulů `fusion/common/modules/*.stl` jsou odvozené z CAD od Bambu, a proto nejsou v gitu. Po naklonování repozitáře je spolu se sítěmi zvukového modulu vyrobí `scripts/prepare_previews.ps1` (viz Sítě pro ukázku osazení); bez nich se nevloží ukázka osazení ze sítí (ShowModules 1).
+Sítě modulů `fusion/common/modules/*.stl` jsou odvozené z CAD od Bambu, a proto nejsou v gitu. Spolu se sítěmi zvukového modulu je vyrobí `scripts/prepare_previews.py` (viz Sítě pro ukázku osazení); bez nich se nevloží ukázka osazení ze sítí (ShowModules 1).
 
 Pořadí při změně dat: `prepare_modules.py`, pak `prepare_slot.py`; pro ukázku ze STEP navíc `CyberBrickStepExport` ve Fusion a `align_step.py`.
 

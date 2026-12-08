@@ -1,0 +1,7 @@
+numpy
+trimesh
+scipy
+shapely
+networkx
+rtree
+lxml

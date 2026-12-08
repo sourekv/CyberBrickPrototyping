@@ -1,6 +1,7 @@
 # resources from Bambu (CAD of the modules) and third-party models: large, can be downloaded again (see MANUAL_EN.md)
 resources/cad/
 resources/step_stl/
+resources/sound/source/
 resources/*.3mf
 resources/OneButtonRocker_3mf/
 
