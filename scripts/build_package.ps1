@@ -5,7 +5,7 @@
 #   fusion\CyberBrickRemote, fusion\CyberBrickReceiver   Fusion scripts of the products
 #   fusion\common                                        shared code and module data (modules.json, slot.json)
 #   resources\sound\*.json, SOURCE.md                    sound module data read by the receiver
-#   README.md, MANUAL_*.md, LICENSE*                     overview, manual, licences
+#   README.md, INSTALL_*.md, MANUAL_*.md, LICENSE*       overview, install guide, manual, licences
 # Not included: CyberBrickStepExport and scripts\ (they need the Bambu CAD of a full clone).
 #
 # Usage (PowerShell, in the project folder):  .\scripts\build_package.ps1 [-Version 2026-12-06]
@@ -22,7 +22,7 @@ if (Test-Path $zip) { Remove-Item $zip }
 
 $paths = @('fusion/CyberBrickRemote', 'fusion/CyberBrickReceiver', 'fusion/common',
            'resources/sound/shield.json', 'resources/sound/speaker_box.json', 'resources/sound/SOURCE.md',
-           'README.md', 'MANUAL_EN.md', 'MANUAL_CS.md', 'LICENSE', 'LICENSE_HARDWARE', 'LICENSE_DOCS',
+           'README.md', 'INSTALL_EN.md', 'INSTALL_CS.md', 'MANUAL_EN.md', 'MANUAL_CS.md', 'LICENSE', 'LICENSE_HARDWARE', 'LICENSE_DOCS',
            ':(glob,exclude)**/.vscode/**')
 git -C $root archive --format=zip --prefix="$name/" -o $zip HEAD -- @paths
 if ($LASTEXITCODE -ne 0) { throw 'git archive failed' }
