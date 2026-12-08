@@ -31,6 +31,8 @@ $paths = @('fusion/CyberBrickRemote', 'fusion/CyberBrickReceiver', 'fusion/commo
            'scripts/prepare_previews.py', 'scripts/download_cad.py', 'scripts/prepare_modules.py', 'scripts/import_sound.py', 'scripts/requirements.txt',
            'README.md', 'INSTALL_EN.md', 'INSTALL_CS.md', 'MANUAL_EN.md', 'MANUAL_CS.md', 'LICENSE', 'LICENSE_HARDWARE', 'LICENSE_DOCS',
            ':(glob,exclude)**/.vscode/**')
+# the full package needs no mesh-making scripts: only the Fusion scripts, data, meshes and docs
+if ($WithMeshes) { $paths = @($paths | Where-Object { $_ -notlike 'scripts/*' }) }
 git -C $root archive --format=zip --prefix="$name/" -o $zip HEAD -- @paths
 if ($LASTEXITCODE -ne 0) { throw 'git archive failed' }
 
