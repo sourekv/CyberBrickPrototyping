@@ -42,19 +42,16 @@ The part meshes for the sample fitting are not in git (third-party models, see [
 
 ### Licence
 
-The project has three licences, by kind of work, the same as the `CyberBrickSound` project (hardware decided 2026-11-30, scripts and documentation 2026-12-01):
+The project has two licences: one for code, one for everything else (simplified 2026-12-08; before, the Fusion scripts were under CERN-OHL-S-2.0):
 
 | What | Licence | Where |
 |---|---|---|
-| Hardware: the design sources of the printed parts, that is the products' Fusion scripts with their `layout.py` (`fusion/`), and the parts made from them (STL, 3MF) | **CERN-OHL-S-2.0** (CERN Open Hardware Licence Version 2 - Strongly Reciprocal) | [LICENSE_HARDWARE](LICENSE_HARDWARE) |
-| Software: the helper scripts (`scripts/`) | **GNU GPL v3 or later** | [LICENSE](LICENSE) |
-| Documentation and pictures (`*_CS.md`, `*_EN.md`, `previews/`) | **CC BY-SA 4.0** | [LICENSE_DOCS](LICENSE_DOCS) |
+| Code: the Fusion scripts of the products with their `layout.py` and the shared code (`fusion/`), and the helper scripts (`scripts/`) | **GNU GPL v3 or later** | [LICENSE](LICENSE) |
+| Everything else: documentation, pictures (`previews/`) and the printed parts made by the scripts (STL, 3MF) | **CC BY-SA 4.0** | [LICENSE_DOCS](LICENSE_DOCS) |
 
 Third-party sources keep their own licences:
 - the Bambu module CAD (`resources/cad/`, downloaded, not in git) and the meshes derived from it (`fusion/common/modules/*.stl`, not in git, made by `scripts/prepare_modules.py`) are subject to Bambu Lab's terms;
-- the sound module sources copied from `CyberBrickSound` (`resources/sound/`) stay under CERN-OHL-S-2.0.
-
-Hardware notice (CERN-OHL-S v2): The hardware design sources in `fusion/` describe Open Hardware and are licensed under the CERN-OHL-S v2. You may redistribute and modify them and make products using them under the terms of the CERN-OHL-S v2 (https://ohwr.org/cern_ohl_s_v2.txt). They are distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE. Please see the CERN-OHL-S v2 for applicable conditions.
+- the sound module sources copied from `CyberBrickSound` (`resources/sound/`) stay under CERN-OHL-S-2.0, the hardware licence of that project ([LICENSE_HARDWARE](LICENSE_HARDWARE)).
 
 ## Česky
 
@@ -96,19 +93,16 @@ Sítě součástek pro ukázku osazení nejsou v gitu (cizí modely, viz [MANUAL
 
 ### Licence
 
-Projekt má tři licence podle druhu díla, stejně jako projekt `CyberBrickSound` (hardware rozhodnuto 30. 11. 2026, skripty a dokumentace 1. 12. 2026):
+Projekt má dvě licence: jednu pro kód, druhou pro všechno ostatní (zjednodušeno 8. 12. 2026; dřív byly Fusion skripty pod CERN-OHL-S-2.0):
 
 | Co | Licence | Kde |
 |---|---|---|
-| Hardware: podklady pro výrobu tištěných dílů, tedy Fusion skripty výrobků s jejich `layout.py` (`fusion/`), a díly z nich vyrobené (STL, 3MF) | **CERN-OHL-S-2.0** (CERN Open Hardware Licence Version 2 - Strongly Reciprocal) | [LICENSE_HARDWARE](LICENSE_HARDWARE) |
-| Software: pomocné skripty (`scripts/`) | **GNU GPL v3 nebo novější** | [LICENSE](LICENSE) |
-| Dokumentace a obrázky (`*_CS.md`, `*_EN.md`, `previews/`) | **CC BY-SA 4.0** | [LICENSE_DOCS](LICENSE_DOCS) |
+| Kód: Fusion skripty výrobků s jejich `layout.py` a společný kód (`fusion/`) a pomocné skripty (`scripts/`) | **GNU GPL v3 nebo novější** | [LICENSE](LICENSE) |
+| Všechno ostatní: dokumentace, obrázky (`previews/`) a tištěné díly vyrobené skripty (STL, 3MF) | **CC BY-SA 4.0** | [LICENSE_DOCS](LICENSE_DOCS) |
 
 Cizí podklady si nechávají vlastní licenci:
 - CAD modulů od Bambu (`resources/cad/`, stahuje se, není v gitu) a sítě z něj odvozené (`fusion/common/modules/*.stl`, nejsou v gitu, vyrobí je `scripts/prepare_modules.py`) podléhají podmínkám Bambu Lab;
-- podklady zvukového modulu převzaté z `CyberBrickSound` (`resources/sound/`) zůstávají pod CERN-OHL-S-2.0.
-
-Upozornění k hardwaru (CERN-OHL-S v2): The hardware design sources in `fusion/` describe Open Hardware and are licensed under the CERN-OHL-S v2. You may redistribute and modify them and make products using them under the terms of the CERN-OHL-S v2 (https://ohwr.org/cern_ohl_s_v2.txt). They are distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE. Please see the CERN-OHL-S v2 for applicable conditions.
+- podklady zvukového modulu převzaté z `CyberBrickSound` (`resources/sound/`) zůstávají pod CERN-OHL-S-2.0, licencí hardwaru toho projektu ([LICENSE_HARDWARE](LICENSE_HARDWARE)).
 
 ## AI Disclosure
 
