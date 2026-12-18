@@ -98,6 +98,10 @@ Cizí podklady si nechávají vlastní licenci:
 
 ## AI Disclosure
 
+Tento projekt vznikl s pomocí nástrojů AI (Claude od Anthropicu), včetně pomoci s kódem, dokumentací a commitovými zprávami. Všechny výstupy AI autor zkontroloval a otestoval a za výsledek odpovídá.
+
+Software je poskytován „tak jak je“, bez jakékoli záruky. Protože jeho části vznikly s pomocí AI, může obsahovat chyby nebo se chovat neočekávaně. Než se na něj spolehneš, důkladně ho otestuj.
+
 This project was developed with the assistance of AI tools (Anthropic's Claude), including help with code, documentation, and commit messages. All AI-generated output was reviewed and tested by the author, who remains responsible for the final result.
 
 The software is provided "as is", without warranty of any kind. Because parts of it were AI-assisted, it may contain errors or unexpected behavior. Test it carefully before relying on it.
